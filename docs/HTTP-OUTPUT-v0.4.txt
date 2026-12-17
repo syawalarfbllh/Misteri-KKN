@@ -1,0 +1,2 @@
+PASS ['local'] on loopback, 8 runtime responses and blocked project metadata
+PASS ['--lan'] on loopback, 8 runtime responses and blocked project metadata

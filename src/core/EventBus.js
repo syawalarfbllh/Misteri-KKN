@@ -17,6 +17,8 @@ export class EventBus {
   clear() { this.#listeners.clear(); }
 }
 export const EVENTS = Object.freeze({
+  SPIRIT:'spirit:state', CUE:'horror:cue', LURE:'player:lure', HIT:'player:hit',
+  QUEST:'story:choice', LOOP:'story:loop', AREA:'area:enter',
   SESSION_START: 'session:start', CHECKPOINT: 'world:checkpoint',
   COLLECT: 'world:collect', DEFEAT: 'world:enemy-defeated',
   RESET: 'world:reset', COMPLETE: 'session:complete', SAVE: 'save:write'

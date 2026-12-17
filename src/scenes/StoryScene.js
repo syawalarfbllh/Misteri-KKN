@@ -45,7 +45,7 @@ export default class StoryScene extends Phaser.Scene {
         actorX: 230,
         actorY: 275,
         actorScale: 0.17,
-        text: 'Kamu bermain sebagai Rangga. Ikuti jejak Naya melewati desa, hutan, dan candi sampai ke posko utama.\n\nCatatan yang tercecer menyimpan petunjuk tentang jalan pintas dan ruang rahasia.'
+        text: 'Kamu bermain sebagai Rangga. Ikuti jejak Naya melewati desa, hutan, dan candi sampai ke posko utama.\n\nTemui Dimas di dekat peti. Hanya radio gardu yang masih menangkap suara Naya.'
       }
     ];
 

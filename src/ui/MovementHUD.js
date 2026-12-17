@@ -26,6 +26,7 @@ export class MovementHUD {
     if(p.x>292)tip=touch?'Naik tangga dengan ▲. Cari catatan di jalur atas.':'Naiki tangga dengan W. Cari catatan di jalur atas.';
     if(p.x>560)tip=this.triedHide?'Buka peta untuk membaca kembali catatan.':'Pondok bermata hijau adalah tempat bersembunyi.';
     if(p.x>800)tip=touch?'Tahan ▶ dan LOMPAT sebelum patok jingga.':'Tahan D dan Spasi sebelum patok jingga.';
+    if(this.scene.quest?.target==='dimas'&&p.x<260)tip=touch?'Dekati Dimas di dekat peti dan ketuk AKSI.':'Dekati Dimas di dekat peti lalu tekan E.';
     this.hint.setText(tip);
     // Tutorial is guidance only, never blocks progress.
     this.hint.setVisible(this.timer<32000 && !this.scene.interaction.prompt.visible && !p.isDead && p.x<1060 && !this.scene.exploration?.toast.visible);

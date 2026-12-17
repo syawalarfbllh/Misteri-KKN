@@ -1,3 +1,4 @@
+import RadioScene from './scenes/RadioScene.js';
 import Phaser from 'phaser';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
@@ -50,6 +51,7 @@ export const GameConfig = {
     LevelSelectScene, // pilih level & rating bintang
     LevelEditorScene, // editor level (dev)
     SecretRoom,
+    RadioScene,
     RouteMap,
     GameScene,        // gameplay inti
     PauseMenuScene,   // overlay: menu jeda

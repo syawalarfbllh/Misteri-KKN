@@ -1,5 +1,5 @@
-export const BUILD_VERSION = '0.3.0';
-export const SAVE_SCHEMA = 3;
+export const BUILD_VERSION = '0.4.0';
+export const SAVE_SCHEMA = 4;
 export const LEVEL_IDS = Object.freeze([1, 2, 3]);
 export const SLOT_IDS = Object.freeze([1, 2, 3]);
 export const GAME_MODES = Object.freeze({ CAMPAIGN: 'campaign', PRACTICE: 'practice', EDITOR: 'editor' });

@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.3
+# Kredit aset Misteri KKN v0.4
+
+- Sprite Dimas, radio HT, Pocong dan Bayangan digambar per piksel dalam kode di `src/horror/PixelArt.js`. Sorot senter, umpan, kabut, penanda sergapan dan panel dialog digambar dengan Phaser. Nada peringatan, detak dan sinyal baru disintesis oleh AudioManager.
 
 - Ketiga panorama di `assets/world/` dibuat untuk proyek ini dengan ImageGen. Di paket source, prompt tersimpan di `docs/PROMPTS-v0.3.md`. Tim dapat mengganti tiap PNG dengan gambar lain berasio 3 banding 1.
 - Permukaan tanah, pijakan, penanda jurang, vegetasi dekat, jembatan, ikon peta, tuas, pondok kecil dan lambang ruang rahasia digambar secara terprogram. Kodenya berada di `src/world/` dan `src/scenes/`.

@@ -360,7 +360,7 @@ export default class TitleScene extends Phaser.Scene {
     const left = 58;
     this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
     this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
-    this.titleSub.setText('JEJAK YANG HILANG').setFontSize('13px').setPosition(left+3,139);
+    this.titleSub.setText('SINYAL MAGRIB   •   BABAK PERTAMA').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
     this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 

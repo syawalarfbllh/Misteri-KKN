@@ -1,3 +1,6 @@
+import {preparePixels} from '../horror/PixelArt.js';
+import {HuntSystem} from '../horror/HuntSystem.js';
+import {FieldMission} from '../story/FieldMission.js';
 import {isTouch} from '../ui/MobileShell.js';
 import { Exploration } from '../world/Exploration.js';
 import Phaser from 'phaser';
@@ -86,6 +89,8 @@ export default class GameScene extends Phaser.Scene {
     createGoal(this);
 
     // 8. Karakter Mahasiswa KKN
+    preparePixels(this);
+    this.quest=null;this.hunt=null;
     this.exploration=null;
     this.interaction = null;
     this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
@@ -113,6 +118,11 @@ export default class GameScene extends Phaser.Scene {
     this.touchControls = new TouchControls(this,this.player.controls);
 
     if(this.levelConfig.exploration)this.exploration=new Exploration(this);
+    this.hunt=new HuntSystem(this);
+    if(this.session.mode===GAME_MODES.CAMPAIGN){
+      this.quest=new FieldMission(this);
+      this.exploration?.syncLabel();
+    }
     this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
@@ -129,7 +139,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (this.transitioning) return;
+    if (this.transitioning||this.isPaused) return;
     if(this.exploration&&Phaser.Input.Keyboard.JustDown(this.keyMap)&&!this.isLevelCompleted){
       this.exploration.openMap();return;
     }
@@ -183,6 +193,9 @@ export default class GameScene extends Phaser.Scene {
 
     // Perbarui pergerakan & animasi karakter
     this.player.update(time, delta);
+    if(this.isPaused)return;
+    this.quest?.update(delta);
+    if(this.isPaused)return;
     this.exploration?.update(delta);
     this.movementHUD.update(delta);
     const cam=this.cameras.main;
@@ -190,9 +203,7 @@ export default class GameScene extends Phaser.Scene {
     cam.followOffset.x=Phaser.Math.Linear(cam.followOffset.x,-offset,.08);
 
     // Perbarui pergerakan patroli hantu
-    if (this.ghosts) {
-      this.ghosts.getChildren().forEach(ghost => { if (ghost.active) ghost.update(); });
-    }
+    this.hunt.update(delta);
 
     // Tick combo koin & aura jamu (berbasis waktu nyata, bukan frame)
     if (!this.isPaused) {
@@ -283,7 +294,7 @@ export default class GameScene extends Phaser.Scene {
     const diffSpeed = DifficultyManager.settings.ghostSpeed;
     ghostList.forEach((gCfg, id) => {
       // Kecepatan patroli dikalikan tingkat kesulitan aktif
-      const ghost = new Ghost(this, gCfg.x, gCfg.y, gCfg.patrol, gCfg.speed * diffSpeed);
+      const ghost = new Ghost(this, gCfg.x, gCfg.y, gCfg.patrol, gCfg.speed * diffSpeed,id);
       ghost.worldId = id;
       this.ghosts.add(ghost);
     });
@@ -469,11 +480,13 @@ export default class GameScene extends Phaser.Scene {
 
     AudioManager.playJamu();
 
-    this.score += 50;
+    const awards=this.session.world.state.earnedJamus;
+    const fresh=!awards.includes(jamu.worldId);
+    if(fresh){awards.push(jamu.worldId);this.score+=50;}
     this.collectedJamus += 1;
     this.updateHUD();
 
-    this.showFloatingText(jamu.x, jamu.y - 10, 'JAMU +50', '#9cc98a');
+    this.showFloatingText(jamu.x, jamu.y - 10, fresh?'JAMU +50':'JAMU', '#9cc98a');
 
     // AURA TOLAK BALA: 6 detik kebal + memburu hantu
     this.activateJamuAura();
@@ -514,8 +527,8 @@ export default class GameScene extends Phaser.Scene {
     this.jamuAuraFx.setAlpha(remaining < 0.17 ? remaining / 0.17 : 1);
 
     const viewW = this.scale.width;
-    this.auraBarBg.setPosition(viewW / 2 - 66, 104);
-    this.auraBarFill.setPosition(viewW / 2 - 64, 106);
+    this.auraBarBg.setPosition(viewW / 2 - 66, 112);
+    this.auraBarFill.setPosition(viewW / 2 - 64, 114);
     this.auraBarFill.width = Math.max(2, 128 * remaining);
 
     if (this.jamuAuraTime <= 0) {
@@ -552,6 +565,8 @@ export default class GameScene extends Phaser.Scene {
 
   reachGoal(player, zone) {
     if (this.isLevelCompleted || player.isDead || this.transitioning) return;
+    if(this.isPaused||this.quest&&!this.quest.permitGoal())return;
+    this.hunt.finish();this.quest?.finish();
     this.isLevelCompleted = true;
     this.interaction.clear();
     this.touchControls?.visible(false);
@@ -766,6 +781,7 @@ export default class GameScene extends Phaser.Scene {
     this.time.delayedCall(380, () => {
       this.scene.start('EndingScene', {
         score: this.score,
+        story: this.session.world.snapshot().story,
         coins: this.collectedCoins,
         jamus: this.collectedJamus,
         mode: this.session.mode,
@@ -850,6 +866,7 @@ export default class GameScene extends Phaser.Scene {
     const rp = this.getRespawnPoint();
     this.player.respawn(rp.x, rp.y);
     this.exploration?.reset();
+    this.hunt?.reset();this.quest?.refresh();
     this.updateHUD();
     this.saveProgress();
   }
@@ -863,12 +880,16 @@ export default class GameScene extends Phaser.Scene {
       ghost.setActive(false).setVisible(false);
       if (ghost.body) ghost.body.enable = false;
       AudioManager.playGoal(); // fanfare pendek sebagai SFX disapu (sementara)
-      this.showFloatingText(ghost.x, ghost.y - 10, 'HANTU DISAPU! +50', '#bfe8b0');
-      this.score += 50;
+      const earned=this.session.world.state.earnedGhosts;
+      const first=!earned.includes(ghost.worldId);
+      if(first){earned.push(ghost.worldId);this.score+=50;}
+      this.showFloatingText(ghost.x,ghost.y-10,first?'HANTU SIRNA +50':'HANTU SIRNA','#bfe8b0');
+      this.hunt.signs[ghost.worldId]?.setVisible(false);
       this.updateHUD();
       return;
     }
 
+    if(!this.hunt.canHarm(ghost))return;
     // COMBO PECAH: kena hantu memutus rantai multiplier
     if (this.comboMultiplier > 1) {
       this.comboMultiplier = 1;
@@ -879,6 +900,8 @@ export default class GameScene extends Phaser.Scene {
     // Sistem 3 nyawa: hit hanya berlaku bila pemain tidak sedang kebal
     const damageAccepted = this.player.takeHit(null, ghost.x);
     if (!damageAccepted) return;
+    this.session.bus.emit('player:hit',{id:ghost.worldId});
+    this.hunt.protect();
 
     this.playerLives -= 1;
     this.updateHearts();
@@ -918,6 +941,7 @@ export default class GameScene extends Phaser.Scene {
         if (this.playerLives > 0) {
           const rp = this.getRespawnPoint();
           this.player.respawn(rp.x, rp.y);
+          this.hunt.protect();
           this.showFloatingText(rp.x, rp.y - 40, `SISA NYAWA ${this.playerLives}`, '#e3c87f');
           this.saveProgress();
         } else {

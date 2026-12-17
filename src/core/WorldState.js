@@ -1,3 +1,4 @@
+import { cleanStory } from '../story/Signal.js';
 import { asInt, validLevel } from './GameRules.js';
 import { EventBus, EVENTS } from './EventBus.js';
 const kinds = ['coins', 'jamus', 'ghosts', 'checkpoints'];
@@ -7,6 +8,8 @@ export function sanitizeSnapshot(input = {}) {
   const raw = input && typeof input === 'object' ? input : {};
   const levelStartScore = asInt(raw.levelStartScore);
   const result = {
+    story:cleanStory(raw.story,validLevel(raw.level)),
+    earnedJamus:ids(raw.earnedJamus??raw.jamus),earnedGhosts:ids(raw.earnedGhosts??raw.ghosts),
     level: validLevel(raw.level), levelStartScore,
     score: Math.max(levelStartScore, asInt(raw.score, levelStartScore)),
     deaths: asInt(raw.deaths), lives: asInt(raw.lives, 3, 1, 5),
@@ -22,6 +25,9 @@ export function sanitizeSnapshot(input = {}) {
 export function fitSnapshot(input, config) {
   const result = sanitizeSnapshot(input);
   for (const kind of kinds) result[kind] = result[kind].filter(id => id < (config[kind]?.length ?? 0));
+  for (const [paid,kind] of [['earnedJamus','jamus'],['earnedGhosts','ghosts']]) {
+    result[paid]=ids([...result[paid],...result[kind]]).filter(id=>id<(config[kind]?.length??0));
+  }
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoint = null;
   if(!config.exploration){ result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
   return result;
@@ -56,7 +62,7 @@ export class WorldState {
   }
   reset(lives, keepDeaths = false) {
     this.state = sanitizeSnapshot({ level: this.state.level, levelStartScore: this.state.levelStartScore,
-      score: this.state.levelStartScore, archive:this.state.archive, lives, deaths: keepDeaths ? this.state.deaths : 0 });
+      score: this.state.levelStartScore, archive:this.state.archive, story:this.state.story, lives, deaths: keepDeaths ? this.state.deaths : 0 });
     this.bus.emit(EVENTS.RESET, this.snapshot());
   }
 }

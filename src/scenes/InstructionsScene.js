@@ -46,11 +46,11 @@ export default class InstructionsScene extends Phaser.Scene {
     this.add.text(width/2,33,isBriefing?'Bekal perjalanan':'Panduan permainan',{
       fontSize:'25px',fontStyle:'bold',fontFamily:'Georgia,serif',color:'#ffdea0'
     }).setOrigin(.5);
-    this.add.text(width/2,64,'Capai posko di ujung kanan. Pilih jalur tanah atau naiki gardu untuk mencari jejak Naya.',{
+    this.add.text(width/2,64,'Petualangan dimulai di dekat peti. Bicara dengan Dimas, cari sinyal Naya, lalu capai posko.',{
       fontSize:'14px',fontFamily:'Georgia,serif',color:'#ecdabb'
     }).setOrigin(.5);
     const touch=isTouch(this);
-    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI'};
+    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',J:'MISI',L:'SENTER',C:'UMPAN'};
     const card=(x,y,title,items)=>this.createInstructionCard(x,y,430,175,title,'#f4d188',touch?
       items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>labels[k]||k),
         desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items);
@@ -72,11 +72,11 @@ export default class InstructionsScene extends Phaser.Scene {
       {keycaps:['E'],desc:'Dua catatan membuka pintu berlambang wajik.'},
       {note:'Sentuh bendera untuk merekam titik aman. Saat berpijak, pilih bendera aktif di peta untuk kembali.'}
     ]);
-    card(705,368,'BERTAHAN SAMPAI POSKO',[
-      {keycaps:['JAMU'],desc:'Kebal sementara. Sentuh hantu untuk mengusirnya.'},
-      {keycaps:['KOIN'],desc:'Ambil berturut-turut untuk meningkatkan skor.'},
-      {keycaps:['ESC','R'],desc:'Buka menu jeda atau ulangi level dari awal.'},
-      {note:'Di layar sentuh, gunakan tombol arah dan AKSI. Peta dan menu tersedia di kanan atas.'}
+    card(705,368,'SINYAL MAGRIB',[
+      {keycaps:['E','J'],desc:'Bicara atau buka jurnal misi dalam petualangan.'},
+      {keycaps:['L'],desc:'Sorot Kuntilanak. Tatap Bayangan agar ia diam.'},
+      {keycaps:['C'],desc:'Alihkan Pocong dengan suara di belakangmu.'},
+      {note:'Hindari arah panah merah saat hantu menyergap. Ambil jamu agar kebal sementara.'}
     ]);
 
     // 4. Tombol Aksi Bawah

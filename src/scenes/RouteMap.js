@@ -46,6 +46,10 @@ export default class RouteMap extends Phaser.Scene{
       const X=px(cp.x),Y=py(cp.y);
       g.fillStyle(cp.active?0x92d8ab:0x8b9698).fillRect(X,Y-14,2,14).fillTriangle(X,Y-14,X+9,Y-10,X,Y-6);
     }
+    if(s.quest?.targetX!=null){
+      const x=px(s.quest.targetX);
+      g.fillStyle(0xffb86a).fillTriangle(x-6,115,x+6,115,x,124);
+    }
     const me=px(s.player.x),my=py(s.player.body.bottom)-6;
     g.fillStyle(0x13232c).fillCircle(me,my,7).fillStyle(0x76efff).fillCircle(me,my,5);
     text(68,211,'●  Kamu',13,'#76efff');text(159,211,'■  Catatan',13,'#ffda88');
@@ -81,7 +85,7 @@ export default class RouteMap extends Phaser.Scene{
       button(202+278*cp.id,451,259,(cp.id+1)+'  ·  '+(cp.active?name:'Belum aktif'),allowed,()=>this.travel(cp.id));
     }
     button(732,490,304,touch?'Kembali ke permainan':'Kembali ke permainan  [Esc]',true,()=>this.close());
-    text(68,490,'Catatan memberi poin tambahan. Tujuan utama tetap posko.',13,'#aabcb8');
+    text(68,490,s.quest?'▼  Misi  •  '+s.quest.label:'Catatan memberi poin tambahan. Tujuan utama tetap posko.',13,'#aabcb8');
     this.input.keyboard.on('keydown',this.onKey,this);
     this.events.once('shutdown',()=>this.input.keyboard.off('keydown',this.onKey,this));
   }

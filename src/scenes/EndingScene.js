@@ -16,6 +16,7 @@ export default class EndingScene extends Phaser.Scene {
   init(data = {}) {
     this.gameMode = data.mode === 'practice' ? 'practice' : 'campaign';
     this.gameSlot = data.slot;
+    this.story=data.story;
     this.finalScore = data.score || 0;
     this.totalCoins = data.coins || 0;
     this.totalJamus = data.jamus || 0;
@@ -44,7 +45,11 @@ export default class EndingScene extends Phaser.Scene {
         actorKey: 'player',
         actorScale: 0.17,
         actorY: 270,
-        text: 'Pintu posko terbuka lebar. Seluruh rekan mahasiswa KKN menyambutmu dengan penuh kelegaan dan rasa haru.\n\nBerkat botol jamu tolak bala dan bekal yang kamu kumpulkan sepanjang perjalanan, seluruh regu berhasil selamat melewati malam paling mencekam dalam sejarah KKN!'
+        text: this.story?.rescued
+          ? this.story.choice==='proof'
+            ? 'Naya dan Dimas menunggu di posko. Di kaset itu, ada suara Rangga yang lain. Suara itu masih menghitung mundur menuju pukul enam. Naya menyimpan kasetnya sebagai bukti.'
+            : 'Teras posko berkedip. Naya membalas tanda dari balik pintu. Dimas mengeluarkan daftar hadir dan Naya membubuhkan tanda tangannya. Akhirnya lengkap. Lima nama, lima tanda tangan.'
+          : 'Pintu posko terbuka lebar. Seluruh rekan mahasiswa KKN menyambutmu dengan penuh kelegaan dan rasa haru.\n\nBerkat botol jamu tolak bala dan bekal yang kamu kumpulkan sepanjang perjalanan, seluruh regu berhasil selamat melewati malam paling mencekam dalam sejarah KKN!'
       },
       {
         chapter: 'EPILOG III • LAPORAN AKHIR & PENGHARGAAN MAHASISWA',

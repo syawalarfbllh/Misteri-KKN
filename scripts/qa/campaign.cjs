@@ -1,0 +1,93 @@
+const assert=require('node:assert/strict');
+module.exports=async({game,s,step,shot})=>{
+ const path=+process.env.LVL===2?1:0,slot=2;
+ const render=game.scene.render.bind(game.scene);
+ const skip=()=>{game.scene.isProcessing=false};
+ game.scene.render=skip;
+ function snap(name){
+   if(!process.env.KKN_SHOTS)return;
+   s.cameras.main.centerOn(s.player.x,270);game.scene.render=render;step(2);shot(name);game.scene.render=skip;
+ }
+ const restart=resume=>{
+   game.scene.stop('GameScene');game.scene.start('GameScene',{level:1,mode:'campaign',slot,resume});step(35);
+ };
+ restart();
+ const radio=()=>game.scene.getScene('RadioScene');
+ function open(name){
+   const p=s.player;
+   console.log('visit',name,s.currentLevel,Math.round(p.x),Math.round(p.body.bottom),s.quest.target,p.motionState);
+   if(name==='journal')s.quest.box.list[0].emit('pointerdown');else p.controls.touch={action:true};
+   step(2);p.controls.touch={};step(4);
+   assert.ok(game.scene.isActive('RadioScene'),'dialogue '+name);
+   if(s.touchControls.enabled)assert.equal(s.touchControls.pad.hidden,true);
+   assert.equal(radio().site,name);assert.ok(game.scene.isPaused('GameScene'));
+   const t=s.quest.memory.remaining,d=s.hunt.director.elapsed;
+   step(50);assert.equal(s.quest.memory.remaining,t);assert.equal(s.hunt.director.elapsed,d);
+   assert.ok(radio().bodyText.height<135,'dialogue too tall');
+   for(const row of radio().rows)if(row.label.visible)assert.ok(row.label.width<492,'option too wide');
+ }
+ const pick=i=>{radio().rows[i].bg.emit('pointerdown');step(5);};
+ function walk(target){
+   let jump=-100,dodge=-100;
+   const p=s.player;
+   for(let i=0;i<2500&&p.x<target-10&&!s.isLevelCompleted;i++){
+     const x=p.x,grounded=p.body.blocked.down||p.body.touching.down;
+     const low=s.geometry.ledges[s.exploration.data.crawl],t={right:true};
+     const gap=s.geometry.pits.find(g=>x<g.left+6&&x>=g.left-40);
+     if(i-jump<34)t.space=true;
+     if((gap||target>200&&x>140&&x<176)&&grounded){t.space=true;jump=i;}
+     if(x>low.left-59&&x<low.left+low.w+19)t.down=true;
+     const ghost=s.ghosts.getChildren().some(g=>g.active&&g.x-x>=0&&g.x-x<40);
+     if(ghost&&target-x>170&&grounded&&i-dodge>35&&!t.down&&p.controller.cooldown<=0){t.dodge=true;dodge=i;}
+     if(s.interaction.active==='ledge')t.up=true;
+     p.controls.touch=t;step();
+   }
+   p.controls.touch={};step(36);
+   assert.equal(s.deathCount,0,'death on route');
+   assert.ok(s.isLevelCompleted||Math.abs(p.x-target)<37,'stuck at '+p.x+' en route to '+target);
+ }
+ function finish(level){
+   walk(s.levelConfig.goalX);
+   assert.ok(s.isLevelCompleted,'goal blocked');assert.equal(s.currentLevel,level);
+   const saved=s.session.repository.load(slot);
+   if(level===3){assert.equal(saved,null);return;}
+   assert.equal(saved.level,level+1);
+   s.switchLevel(level+1,s.score);step(45);
+   assert.equal(s.currentLevel,level+1);
+   assert.equal(s.quest.memory.kit,path?'echo':'light');
+ }
+ assert.equal(s.quest.target,'dimas');assert.equal(s.quest.permitGoal(),false);
+ restart();snap('village');
+ if(path){
+   walk(500);open('journal');assert.equal(radio().page.options[0][0],'home');pick(0);
+   assert.equal(s.player.x,88);assert.equal(s.quest.memory.kit,null);
+ }
+ walk(149);open('dimas');snap('dimas');pick(path);
+ assert.equal(s.quest.target,'tower');
+ if(path){
+   s.quest.memory.remaining=36;step(6);assert.equal(s.quest.memory.loops,1);
+   assert.equal(s.player.x,88);assert.equal(s.quest.target,'tower');
+ }
+ walk(2046);snap('gardu');open('tower');snap('tower');
+ const score=s.score,coins=[...s.session.world.state.coins];pick(path);
+ if(path){
+   assert.equal(s.quest.target,'rewind');restart(s.session.repository.load(slot));
+   assert.equal(s.quest.target,'rewind');open('journal');snap('journal');pick(0);
+ }
+ assert.equal(s.quest.target,'dimas');assert.equal(s.quest.memory.loops,1+path);
+ assert.equal(s.score,score);assert.deepEqual(s.session.world.state.coins,coins);
+ assert.equal(s.player.x,88);assert.equal(s.session.world.state.checkpoint,null);
+ walk(149);open('dimas');pick(2);assert.ok(game.scene.isActive('RadioScene'));
+ assert.equal(s.quest.memory.warned,false);snap('hint');pick(path);assert.equal(s.quest.memory.warned,true);
+ open('journal');pick(0);assert.equal(radio().site,'guide');snap('guide');pick(1);
+ assert.equal(s.quest.target,'goal');finish(1);
+ assert.equal(s.quest.target,'cabin');walk(2265);open('cabin');snap('cabin');pick(path);
+ assert.equal(s.quest.memory.choice,path?'proof':'guide');assert.equal(s.quest.target,'goal');finish(2);
+ assert.equal(s.quest.target,'gate');walk(4000);open('gate');snap('gate');pick(1);
+ assert.ok(game.scene.isActive('RadioScene'));assert.equal(s.quest.memory.rescued,false);
+ radio().key({code:path?'Digit1':'Digit3'});step(5);
+ assert.equal(s.quest.memory.rescued,true);assert.equal(s.quest.target,'goal');finish(3);
+ s.goToEndingStory();step(45);assert.ok(game.scene.isActive('EndingScene'));
+ assert.match(game.scene.getScene('EndingScene').slides[1].text,path?/kaset/:/tanda tangan/);
+ console.log('PASS campaign',path?'echo and proof':'light and guide','3 levels, no deaths, pause, choices, rewind, gate, epilogue');
+};
