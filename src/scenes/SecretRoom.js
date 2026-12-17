@@ -1,3 +1,4 @@
+import {prefs,hintKeys} from '../ui/Preferences.js';
 import Phaser from 'phaser';
 import {createPlatforms} from '../world/WorldGeometry.js';
 import {ROOMS,roomConfig,readSymbol,drawRune} from '../world/Secrets.js';
@@ -39,7 +40,7 @@ export default class SecretRoom extends Phaser.Scene{
   refresh(wrong=false){
     const g=this.runes;g.clear();
     const complete=this.matched===3;
-    this.status.setText(complete?'Segel terbuka. Kembali ke jalur utama saat siap.':wrong?'Urutannya keliru. Ikuti lambang dari kiri ke kanan.':'Tekan E / AKSI di atas pijakan sesuai urutan lambang.');
+    this.status.setText(complete?'Segel terbuka. Kembali ke jalur utama saat siap.':wrong?'Urutannya keliru. Ikuti lambang dari kiri ke kanan.':hintKeys('Tekan E / AKSI di atas pijakan sesuai urutan lambang.'));
     this.room.sequence.forEach((symbol,i)=>{
       const x=421+i*59;
       g.fillStyle(this.matched>i?0x345b4e:0x2f2930).fillCircle(x,92,17);
@@ -68,7 +69,7 @@ export default class SecretRoom extends Phaser.Scene{
       this.refresh(this.matched<=old);
       if(this.matched===3){this.host.exploration.solve();AudioManager.playGoal();}
       else if(this.matched>old)AudioManager.playCoin();
-      else this.cameras.main.shake(90,.002);
+      else if(!prefs.steady)this.cameras.main.shake(90,.002);
     }
     return true;
   }

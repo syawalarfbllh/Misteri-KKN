@@ -1,8 +1,8 @@
 # Riwayat pengembangan Misteri KKN
 
-[Beranda](../README.md) · [Panduan Tahap 8](TAHAP-8.md) · [Hasil pengujian](TEST-REPORT-v0.8.md)
+[Beranda](../README.md) · [Panduan Tahap 9](TAHAP-9.md) · [Hasil pengujian](TEST-REPORT-v0.9.md)
 
-Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP** untuk mengambil seluruh sumber versi tersebut. Versi terbaru untuk langsung dimainkan di Windows tersedia [di sini](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.8.zip).
+Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP** untuk mengambil seluruh sumber versi tersebut. Versi terbaru untuk langsung dimainkan di Windows tersedia [di sini](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.9.zip).
 
 | Versi | Perubahan yang bisa diperiksa | Kode sumber |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP
 | v0.6.1 | [Jalur Panjang](https://github.com/syawalarfbllh/Misteri-KKN/blob/1a2034e90e43ed06da44a124ba16d37b6f658e5a/docs/JALUR-PANJANG.md) · Tiga bab dengan 18 area, sembilan segel dan perjalanan cepat. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/arsip/v0.6.1) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/arsip/v0.6.1.zip) |
 | v0.7 | [Penjaga Kutukan](https://github.com/syawalarfbllh/Misteri-KKN/blob/cdc937801d69e9a51ea9c91a81310ca1a7235e72/docs/TAHAP-7.md) · Tiga boss bertahap, kejaran terakhir dan arena latihan. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/arsip/v0.7) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/arsip/v0.7.zip) |
 | v0.8 | [Jejak Pulang](TAHAP-8.md) · Radio interaktif, penjelasan akibat pilihan, 12 lencana, Ulang Bab dan Perjalanan+. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.8) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/v0.8.zip) |
+| v0.9 | [Gema Senja](TAHAP-9.md) · Cuaca, senter, musik adaptif, petunjuk suara, tampilan ringkas dan tombol khusus. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.9) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/v0.9.zip) |
 
 ## Pemeriksaan progres
 
@@ -30,6 +31,7 @@ Gunakan perbandingan berikut untuk memeriksa kode yang ditambahkan tiap tahap. V
 - [v0.6 → v0.6.1](https://github.com/syawalarfbllh/Misteri-KKN/compare/c40e4b32f40b3a0eea9f6bd9f24521b27d361b9e...1a2034e90e43ed06da44a124ba16d37b6f658e5a) · Jalur Panjang
 - [v0.6.1 → v0.7](https://github.com/syawalarfbllh/Misteri-KKN/compare/1a2034e90e43ed06da44a124ba16d37b6f658e5a...cdc937801d69e9a51ea9c91a81310ca1a7235e72) · Penjaga Kutukan
 - [v0.7 → v0.8](https://github.com/syawalarfbllh/Misteri-KKN/compare/cdc937801d69e9a51ea9c91a81310ca1a7235e72...v0.8) · Jejak Pulang
+- [v0.8 → v0.9](https://github.com/syawalarfbllh/Misteri-KKN/compare/v0.8...v0.9) · Gema Senja
 
 ## Asal berkas
 
@@ -39,4 +41,9 @@ GitHub membuat ZIP baru setiap kali mengemas cabang. Untuk memeriksa isi, gunaka
 
 Cabang sumber lengkap v0.6.1 dan v0.7 menggunakan awalan `arsip/`. Dua cabang pendek yang sudah ada tetap tersedia sebagai [edisi luring v0.6.1](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.6.1) dan [edisi luring v0.7](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.7).
 
-[Versi Windows v0.8](https://github.com/syawalarfbllh/Misteri-KKN/tree/windows-v0.8) menyertakan halaman luring dan media terkompresi. [Versi web v0.8](https://github.com/syawalarfbllh/Misteri-KKN/tree/web-v0.8) berisi berkas untuk hosting. Cabang `main` menyimpan sumber, tes, panduan dan folder Windows.
+[Versi Windows v0.8](https://github.com/syawalarfbllh/Misteri-KKN/tree/windows-v0.8) menyertakan halaman luring dan media terkompresi. [Versi web v0.8](https://github.com/syawalarfbllh/Misteri-KKN/tree/web-v0.8) berisi berkas untuk hosting. Untuk Gema Senja tersedia [Windows v0.9](https://github.com/syawalarfbllh/Misteri-KKN/tree/windows-v0.9) dan [web v0.9](https://github.com/syawalarfbllh/Misteri-KKN/tree/web-v0.9). Cabang `main` menyimpan sumber, tes, panduan dan folder Windows.
+
+
+## Acuan Tahap 9
+
+Versi v0.8 diambil langsung dari [commit 8300a34](https://github.com/syawalarfbllh/Misteri-KKN/commit/8300a34cdfbb851f11c77f336e51f298dc4809c6). Sebanyak 297 berkas menghasilkan Git tree `ff9ec18ca2f60ad802de28e62efeb911e3c64405`. Salinan v0.8 tetap di cabang aslinya. Rincian pengujian dan sidik digital HTML v0.9 tersedia di [laporan pengujian](TEST-REPORT-v0.9.md).

@@ -63,6 +63,10 @@ export default class PackScene extends Phaser.Scene{
     this.text(360,63,'WARAS   '+Math.floor(v.sanity),15,teal);
     this.text(500,63,'KUTUK   '+Math.floor(v.curse),15,pink);
     this.text(637,63,'HATI   '+this.host.playerLives,15,gold);
+    for(const [x,value,color] of [[361,v.sanity,0x82daba],[501,v.curse,0xeb8778]]){
+      this.rect(x+51,82,102,4,0x384c50);
+      this.rect(x+value*.51,82,value*1.02,4,color);
+    }
     this.button('close',836,63,132,42,this.touch?'Tutup':'Tutup    Esc',()=>this.close());
     if(help)this.helpView();
     else if(basket)this.basketView();
@@ -87,7 +91,8 @@ export default class PackScene extends Phaser.Scene{
       this.hit(id,bg,()=>this.pickRaw(i));
       this.icon(x-21,165,id,1.55);
       this.text(x+20,167,v.bag[id]+'/9',14,v.bag[id]?gold:muted,true);
-      this.text(x,200,NAMES[id],15,pale,true);
+      for(let n=0;n<9;n++)this.rect(x-40+n*10,213,8,3,n<v.bag[id]?0xf3c575:0x375158);
+      this.text(x,198,NAMES[id],15,pale,true);
     });
     this.text(60,241,'RACIKAN',14,teal);
     this.text(233,241,'Pintasan   •   '+NAMES[v.quick],14,gold);
@@ -100,8 +105,13 @@ export default class PackScene extends Phaser.Scene{
       if(!this.touch)this.text(x-56,y-27,String(i+1),12,muted);
       this.text(x+44,y-26,'×'+v.bag[id],14,v.bag[id]?gold:muted,true);
       if(id===v.quick)this.rect(x-64,y,4,64,0x83ccaf);
+      const canMake=this.available(id)>0;
+      if(canMake)this.rect(x+46,y-11,22,3,0x82daba);
       this.text(x,y+26,NAMES[id],15,chosen?gold:pale,true);
     });
+  }
+  available(id){
+    return Math.min(limit(id)-this.v.bag[id],...Object.entries(RECIPES[id].cost).map(([k,n])=>Math.floor(this.v.bag[k]/n)));
   }
   recipeView(){
     const id=this.selected,v=this.v,info=RECIPES[id];
@@ -109,7 +119,11 @@ export default class PackScene extends Phaser.Scene{
     this.text(622,146,NAMES[id],24,gold,false,serif);
     this.text(622,179,'Tersimpan   '+v.bag[id]+' / '+limit(id),15,teal);
     this.description=this.text(539,210,info.detail,16,pale,false,'Arial,sans-serif',339);
-    this.text(539,293,'BAHAN    •    STOK / PERLU',12,muted);
+    this.text(539,293,'STOK / PERLU',12,muted);
+    const capacity=this.available(id);
+    const status=v.bag[id]>=limit(id)?'Tas penuh':capacity?'Bisa racik  ×'+capacity:'Bahan kurang';
+    this.capacity=this.text(810,293,status,14,capacity?teal:pink,true);
+    for(let n=0;n<limit(id);n++)this.rect(808+n*31,179,25,6,n<v.bag[id]?0x82daba:0x405557);
     Object.entries(info.cost).forEach(([key,n],i)=>{
       const x=553+i*168;
       this.icon(x,324,key,1.1);

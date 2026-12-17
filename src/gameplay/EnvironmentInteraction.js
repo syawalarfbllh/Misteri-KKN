@@ -1,3 +1,4 @@
+import {hintKeys} from '../ui/Preferences.js';
 import { traversalLayout, intersects, findLedge } from './TraversalLayout.js';
 import { MOVEMENT } from './MovementController.js';
 /** Scene adapter for traversal. These props are reset on restart, not saved. */
@@ -32,7 +33,7 @@ export class EnvironmentInteraction {
   clear(){this.active=null;this.ledge=null;this.grabSide=0;this.player.hidden=false;this.setGravity(true);this.player.visual?.setVisible(true);this.prompt?.setVisible(false);}
   reset(){this.clear();this.lockout=200;if(this.crate)this.moveCrate(this.layout.crate.x);}
   moveCrate(x){this.crate.setX(x);this.crate.body.updateFromGameObject();this.crateMark.setX(x);}
-  offer(text){this.prompt.setText(text);
+  offer(text){this.prompt.setText(hintKeys(text));
     const cam=this.scene.cameras.main,margin=this.prompt.width/2+6;
     this.prompt.setPosition(Math.max(cam.scrollX+margin,Math.min(cam.scrollX+cam.width-margin,this.player.x)),this.player.y-43).setVisible(true);}
   update(input,dt){

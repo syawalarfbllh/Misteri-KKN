@@ -1,3 +1,4 @@
+import {prefs} from '../ui/Preferences.js';
 import Phaser from 'phaser';
 import {dialogue} from '../story/Dialogues.js';
 import {clock,CODES,codeIndex} from '../story/Signal.js';
@@ -24,6 +25,7 @@ export default class RadioScene extends Phaser.Scene {
     picture.setCrop(Math.round(picture.width/2)-120,Math.round(picture.height/2)-120,240,240);
     box(186,193,240,240,0x091320).setAlpha(.32);
     for(let y=74;y<313;y+=4)box(186,y,240,1,0x09131d).setAlpha(.22);
+    this.tuner=this.add.graphics();
     this.actor=this.add.image(186,205,'radio').setScale(7);
     box(186,333,214,1,0x987747);
     this.speaker=text(186,357,'',20,'#ffe3a0','Georgia,serif').setOrigin(.5);
@@ -64,7 +66,13 @@ export default class RadioScene extends Phaser.Scene {
       page.options.unshift(['home','Kembali ke Dimas di awal desa']);
     }
     const actor=page.actor||(site==='dimas'?'dimas':'radio');
-    this.actor.setTexture(actor).setScale(actor==='radio'?7:6);
+    this.actor.setTexture(actor);
+    const fit=Math.min(205/this.actor.width,193/this.actor.height);
+    this.actor.setScale(fit);
+    this.intro=this.time.now;
+    this.channel=actor==='radio';
+    this.tweens.killTweensOf(this.actor);
+    if(!prefs.steady)this.tweens.add({targets:this.actor,scale:{from:fit*.88,to:fit},duration:340,ease:'Cubic.easeOut'});
     this.feedback.setColor('#b5c8c7');
     this.title.setText(page.title);this.speaker.setText(page.name);
     this.bodyText.setText(page.text).setFontSize(17);
@@ -135,6 +143,16 @@ export default class RadioScene extends Phaser.Scene {
     else if(/^Digit[123]$/.test(k))this.pick(+k.slice(-1)-1);
   }
   update(t){
+    const motion=prefs.steady?0:t-this.intro;
+    this.actor.y=198+Math.sin(motion/540)*(this.channel?3:1.7);
+    const frame=this.tuner.clear();
+    frame.lineStyle(2,0xffd186,.85);
+    for(const dx of [-1,1])for(const dy of [-1,1]){
+      const x=186+dx*108,y=193+dy*108;
+      frame.lineBetween(x,y,x-dx*18,y).lineBetween(x,y,x,y-dy*18);
+    }
+    for(let i=0;i<4;i++)frame.fillStyle(0xbaf4cd,.92).fillRect(98+5*i,108-i*3,3,3+i*3);
+    if(prefs.steady)t=0;
     this.meter.clear();
     for(let i=0;i<38;i++){
       const h=3+Math.abs(Math.sin(i*.73+t/312)*Math.cos(i*.46-t/231))*31;

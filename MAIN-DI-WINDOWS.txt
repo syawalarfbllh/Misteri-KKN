@@ -1,4 +1,4 @@
-MISTERI KKN • JEJAK PULANG  |  v0.8  |  17 Desember 2026
+MISTERI KKN • GEMA SENJA  |  v0.9  |  17 Desember 2026
 
 Klik kanan ZIP dan pilih Extract All. Buka folder hasil ekstraksi.
 
@@ -10,6 +10,11 @@ Klik sekali pada menu untuk mengaktifkan suara. Tekan F untuk layar penuh.
 Gunakan A/D untuk berjalan, S untuk menunduk, Spasi untuk melompat, Shift untuk berlari, Q untuk menghindar dan E untuk berinteraksi.
 Tekan J untuk misi, K untuk bukti, Tab untuk peta, I untuk tas dan M untuk suara.
 Tekan Esc untuk jeda. Tekan A di menu utama untuk membuka Jejak Pulang.
+
+Atur tombol karakter lewat Tampilan & kontrol (O) di menu utama atau saat jeda.
+Tekan B atau ketuk panel nyawa saat bermain untuk mengganti tampilan status.
+Pilihan Kurangi kilatan dan Kamera stabil tersedia di menu yang sama.
+Volume suasana mengatur langkah, angin dan detak jantung. Pastikan efek suara aktif.
 
 Baru mencoba? Mulai Petualangan lalu dekati Dimas di samping peti.
 Untuk demonstrasi, pilih Latihan Boss dan tekan 1, 2 atau 3.

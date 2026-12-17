@@ -1,3 +1,4 @@
+import {hintKeys,prefs} from '../ui/Preferences.js';
 import {Effigy} from './Effigy.js';
 import {POSTS,FLOOR,RUN,EXIT,ATTACK} from './Trials.js';
 import {drawRune} from '../world/Secrets.js';
@@ -212,15 +213,15 @@ export class Arena {
         const roots=t.attack==='roots',wave=t.attack==='wave';
         const x=roots?t.targetX-86:0,w=roots?172:960;
         const y=FLOOR-(roots?90:wave?25:66),h=roots?90:wave?25:31;
-        fx.fillStyle(red,impact? .65:.22).fillRect(x,y,w,h).lineStyle(2,red).strokeRect(x,y,w,h);
+        fx.fillStyle(red,impact&&!prefs.reduced? .65:.22).fillRect(x,y,w,h).lineStyle(2,red).strokeRect(x,y,w,h);
         for(let j=0;j<w-14;j+=21)fx.lineStyle(2,0xffbc83,.75).lineBetween(x+j,y+h,x+j+14,y);
         if(warn)meter(t.progress,red);
         info=roots?'Jauhi bidang merah.':wave?jump+'   Lompat sebelum garis penuh.':duck+'   Tetap menunduk sampai bilah lewat.';
       }else info='Perhatikan tanda serangan di atas.';
       help=s.touch?'Gunakan HINDAR untuk mengelak':'Spasi   Lompat     •     S   Tunduk     •     Q   Hindar';
     }
-    this.task.setText(task);
-    this.info.setColor(t.notice?'#ffb5a3':'#f8ead1').setText(t.notice||info);
-    this.help.setText(help);
+    this.task.setText(hintKeys(task));
+    this.info.setColor(t.notice?'#ffb5a3':'#f8ead1').setText(hintKeys(t.notice||info));
+    this.help.setText(hintKeys(help));
   }
 }

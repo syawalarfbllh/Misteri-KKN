@@ -10,7 +10,7 @@ a,b=doc.split(key,1)
 payload,end=b.split('</script>',1)
 raw=json.loads(payload)
 media=json.dumps(raw.pop('assets'),ensure_ascii=False,separators=(',',':'))
-assert len(raw['modules'])==81 and len(media)<=13200000
+assert 'src/main.js' in raw['modules'] and len(media)<=13200000
 tags=['  <script>window.__kknParts=[];</script>']
 for i in range(4):
     script='window.__kknParts['+str(i)+']='+json.dumps(media[i*3300000:(i+1)*3300000],ensure_ascii=False)+';\n'

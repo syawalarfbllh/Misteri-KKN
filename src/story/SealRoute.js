@@ -1,3 +1,4 @@
+import {hintKeys} from '../ui/Preferences.js';
 import {atSeal,BOOK} from '../encounters/Trials.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
 import {SEALS} from './Seals.js';
@@ -38,9 +39,9 @@ export class SealRoute {
   get hint(){
     if(this.trial){
       const b=BOOK[this.trial.key];
-      return b.name+' menunggu di '+b.area+'. Dekati pilar dan tekan AKSI atau E.\n\n'+b.rules;
+      return b.name+' menunggu di '+b.area+'. Dekati pilar dan tekan AKSI atau '+hintKeys('E')+'.\n\n'+b.rules;
     }
-    return this.spec.intro+'\n\nSegel '+(this.done+1)+' di '+this.scene.exploration.data.zones[this.done+3].name+'. Dekati pilar dan tekan '+(this.scene.touchControls.enabled?'AKSI.':'E.');}
+    return this.spec.intro+'\n\nSegel '+(this.done+1)+' di '+this.scene.exploration.data.zones[this.done+3].name+'. Dekati pilar dan tekan '+(this.scene.touchControls.enabled?'AKSI.':hintKeys('E.'));}
   sync(){
     const mark=this.done+':'+(this.trial?.key||'');
     if(this.last===mark)return;

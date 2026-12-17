@@ -24,7 +24,7 @@ export class HuntSystem {
       const label=draw(x,y-5,'',12);
       const bar=scene.add.rectangle(x-37,y+10,74,4,0xffd077).setOrigin(0,.5);
       this.panel.add([bg,label,scene.add.rectangle(x,y+10,74,4,0x394149),bar]);
-      return {bg,label,bar};
+      return {bg,label,bar,parts:this.panel.list.slice(-4)};
     };
     this.panel=scene.add.container(0,0).setScrollFactor(0).setDepth(105);
     this.lamp=box(309,37,()=>this.toggleLamp());
@@ -165,16 +165,13 @@ export class HuntSystem {
     last(this.bait.label,this.cooldown?'UMPAN '+Math.ceil(this.cooldown/1000)+' dtk':'UMPAN'+(touch?'':'  C'));
     this.bait.bar.width=74*(1-this.cooldown/(this.kit==='echo'?5200:8900));
     const label=p.hidden?'SEMBUNYI':safe?'TITIK AMAN':pursuing.length?'DIKEJAR':dir.pressure>54?'TEGANG':'WASPADA';
-    last(this.levelText,label+'    /    Suara '+Math.round(hero.noise*100)+'%');
+    last(this.levelText,label+(s.fieldHUD?.compact?'\n':'    /    ')+'Suara '+Math.round(hero.noise*100)+'%');
     const mode=dir.current;
     this.tint.setAlpha(mode==='mist' ? .16:0);
     const cue=mode==='warning'?(dir.event.type==='mist'?'Kabut turun…':'Langkahmu mulai bergema…'):
       mode==='mist'?'Kabut menutupi pandangan hantu':mode==='echo'?'Gema menguat. Berjalanlah merunduk.':'';
     this.caution.setVisible(Boolean(cue));if(cue)last(this.caution,cue);
-    this.beat-=dt;
-    if(!protectedZone&&dir.pressure>=48&&this.beat<=0){
-      audio(89,39,.18,.12);this.beat=1100-6*dir.pressure;
-    }
+    s.soundscape.update(dt,dir.pressure,pursuing.length,protectedZone);
   }
   finish(){this.apparitions.reset();this.panel.setVisible(false);this.signs.forEach(t=>t.setVisible(false));this.fx.clear();this.tint.setVisible(false);}
 }

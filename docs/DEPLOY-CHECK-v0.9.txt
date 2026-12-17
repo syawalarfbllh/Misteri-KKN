@@ -1,0 +1,2 @@
+PASS ZIP web CRC. HTTP local 200 and byte comparison for 115 files plus root.
+PASS 262 local module/asset paths. JS MIME, four audio/mpeg tracks and Phaser import map verified.

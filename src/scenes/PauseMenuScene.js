@@ -41,7 +41,7 @@ export default class PauseMenuScene extends Phaser.Scene {
 
     // Panel utama (bingkai ganda tipis ala jendela dialog RPG)
     const pw = 400;
-    const ph = 404;
+    const ph = 448;
     this.add.rectangle(width / 2, height / 2, pw + 14, ph + 14, 0x0b0d12, 0.97)
       .setStrokeStyle(1, 0x2a2d35).setDepth(1);
     this.add.rectangle(width / 2, height / 2, pw, ph, 0x10131a, 1)
@@ -66,6 +66,7 @@ export default class PauseMenuScene extends Phaser.Scene {
       { label: `TINGKAT: ${DifficultyManager.label}`, hint: '◀ ▶', cb: () => this.cycleDifficulty(), desc: DifficultyManager.settings.desc },
       { label: 'BANTUAN', hint: '', cb: () => this.openHelp() },
       { label: 'ULANGI LEVEL', hint: 'R', cb: () => this.restartLevel() },
+      { label:'TAMPILAN & KONTROL',hint:'O',cb:()=>this.preferences() },
       { label: 'MENU UTAMA', hint: '', cb: () => this.goTitle(), danger: true }
     ];
 
@@ -107,6 +108,7 @@ export default class PauseMenuScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(2);
 
     // Papan ketuntas
+    this.keyOptions=this.input.keyboard.addKey('O');
     this.keyLeft = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT);
     this.keyRight = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT);
 
@@ -130,7 +132,11 @@ export default class PauseMenuScene extends Phaser.Scene {
     // FIT keeps the logical viewport fixed during phone rotation.
   }
 
+  preferences(){
+    this.scene.pause();this.scene.launch('PreferencesScene',{returnTo:'PauseMenuScene'});
+  }
   update() {
+    if(Phaser.Input.Keyboard.JustDown(this.keyOptions)){this.preferences();return;}
     const up = Phaser.Input.Keyboard.JustDown(this.keyUp);
     const down = Phaser.Input.Keyboard.JustDown(this.keyDown);
     const confirm = Phaser.Input.Keyboard.JustDown(this.keyEnter);

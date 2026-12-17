@@ -1,3 +1,4 @@
+import {hintKeys} from '../ui/Preferences.js';
 export class MovementHUD {
   constructor(scene){
     this.scene=scene;this.root=scene.add.container(17,72).setScrollFactor(0).setDepth(102);
@@ -28,7 +29,7 @@ export class MovementHUD {
     if(p.x>800)tip=touch?'Tahan ▶ dan LOMPAT sebelum patok jingga.':'Tahan D dan Spasi sebelum patok jingga.';
     if(this.scene.quest?.target==='dimas'&&p.x<260)tip=touch?'Dekati Dimas di dekat peti dan ketuk AKSI.':'Dekati Dimas di dekat peti lalu tekan E.';
     if(this.scene.quest?.target==='goal'&&p.x<190)tip='Bicara lagi dengan Dimas untuk menyelidiki jam gardu.';
-    this.hint.setText(tip);
+    this.hint.setText(hintKeys(tip));
     // Tutorial is guidance only, never blocks progress.
     this.hint.setVisible(this.timer<32000 && !this.scene.interaction.prompt.visible && !p.isDead && p.x<1060 && !this.scene.exploration?.toast.visible);
   }

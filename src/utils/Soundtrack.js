@@ -33,7 +33,7 @@ export function score(ctx,key){
 export class Soundtrack{
   constructor({create=()=>new Audio(),context=()=>null}={}){
     this.create=create;this.context=context;
-    this.key=null;this.el=null;this.volume=.7;this.enabled=true;
+    this.key=null;this.el=null;this.volume=.7;this.factor=1;this.enabled=true;
     this.paused=false;this.hidden=false;this.preview=false;this.gesture=false;
     this.state='idle';this.serial=0;this.attempt=false;this.backup=null;
   }
@@ -92,6 +92,12 @@ export class Soundtrack{
     if(this.el&&this.key){this.el.src=tracks[this.key];this.el.load();}
     this.state='waiting';this.sync();
   }
+  duck(value){
+    if(this.factor===value)return;
+    this.factor=value;
+    try{if(this.el)this.el.volume=this.volume*this.factor;}catch{/* hardware volume */}
+    if(this.backup)this.backup.gain.gain.value=this.volume*this.factor;
+  }
   setMix(enabled,volume){
     this.enabled=enabled;this.volume=volume;
     this.sync();
@@ -100,7 +106,7 @@ export class Soundtrack{
     if(!this.key)return;
     if(this.el){
       this.el.muted=!this.enabled||!this.volume;
-      try{this.el.volume=this.volume;}catch{/* device volume only */}
+      try{this.el.volume=this.volume*this.factor;}catch{/* device volume only */}
     }
     if(!this.audible){this.cancel();this.state='waiting';return;}
     if(!this.gesture){this.state='waiting';return;}
@@ -120,13 +126,13 @@ export class Soundtrack{
   fallback(){
     this.failed=true;
     if(!this.gesture||!this.audible||!this.key)return;
-    if(this.backup){this.backup.gain.gain.value=this.volume;this.context();return;}
+    if(this.backup){this.backup.gain.gain.value=this.volume*this.factor;this.context();return;}
     this.cancel();
     try{
       const ctx=this.context();
       if(!ctx||ctx.state==='closed')throw Error('Audio output unavailable');
       const node=ctx.createBufferSource(),gain=ctx.createGain();
-      node.buffer=score(ctx,this.key);node.loop=true;gain.gain.value=this.volume;
+      node.buffer=score(ctx,this.key);node.loop=true;gain.gain.value=this.volume*this.factor;
       node.connect(gain);gain.connect(ctx.destination);node.start();
       this.backup={node,gain};this.state='backup';
     }catch{this.state='error';}

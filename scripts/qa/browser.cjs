@@ -25,7 +25,7 @@ async function test(browser,url,touch,full=true){
  console.log('START',touch?'touch':'desktop',url.split('/').pop());
  try{
    await page.goto(url);await active('TitleScene');await snap('menu');
-   assert.ok(await page.evaluate(()=>document.title.includes('v0.8')));
+   assert.ok(await page.evaluate(()=>document.title.includes('v0.9')));
    if(!full){assert.deepEqual(errors,[]);return}
    if(!touch){
      await page.keyboard.press('f');await page.waitForTimeout(340);

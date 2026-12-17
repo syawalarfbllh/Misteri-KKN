@@ -1,3 +1,7 @@
+import {Atmosphere} from '../world/Atmosphere.js';
+import {Soundscape} from '../utils/Soundscape.js';
+import {FieldHUD} from '../ui/FieldHUD.js';
+import {prefs,hintKeys} from '../ui/Preferences.js';
 import {rememberStart,finishChapter,medals} from '../story/Journey.js';
 import {FieldPack} from '../survival/FieldPack.js';
 import {preparePixels} from '../horror/PixelArt.js';
@@ -127,11 +131,14 @@ export default class GameScene extends Phaser.Scene {
       this.exploration?.syncLabel();
     }
     if(this.exploration)this.pack=new FieldPack(this);
+    this.soundscape=new Soundscape(this);
+    this.atmosphere=new Atmosphere(this);
+    this.fieldHUD=this.pack?new FieldHUD(this):null;
     if(this.session.variant==='gate'&&this.quest?.target==='verdict'&&this.session.world.state.relays===3){
       const gate=this.quest.site;
       this.player.respawn(gate.x-10,gate.y-30);this.cameras.main.centerOn(gate.x,270);this.hunt.protect(2000);
     }
-    if(this.session.variant)this.exploration?.notify({replay:'Ulang bab  •  Progres utama aman.',gate:'Panggilan terakhir  •  Tekan AKSI atau E di gerbang.',plus:'Perjalanan+  •  Pola baru dan pengejaran lebih cepat.'}[this.session.variant]);
+    if(this.session.variant)this.exploration?.notify({replay:'Ulang bab  •  Progres utama aman.',gate:hintKeys('Panggilan terakhir  •  Tekan AKSI atau E di gerbang.'),plus:'Perjalanan+  •  Pola baru dan pengejaran lebih cepat.'}[this.session.variant]);
     this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
@@ -210,12 +217,14 @@ export default class GameScene extends Phaser.Scene {
     this.exploration?.update(delta);
     this.movementHUD.update(delta);
     const cam=this.cameras.main;
-    const offset=this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
+    const offset=prefs.steady||this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
     cam.followOffset.x=Phaser.Math.Linear(cam.followOffset.x,-offset,.08);
 
     // Perbarui pergerakan patroli hantu
     this.hunt.update(delta);
     this.pack?.update(delta);
+    this.fieldHUD?.update();
+    this.atmosphere.update(delta);
 
     // Tick combo koin & aura jamu (berbasis waktu nyata, bukan frame)
     if (!this.isPaused) {
@@ -579,6 +588,8 @@ export default class GameScene extends Phaser.Scene {
   reachGoal(player, zone) {
     if (this.isLevelCompleted || player.isDead || this.transitioning) return;
     if(this.isPaused||this.quest&&!this.quest.permitGoal())return;
+    this.soundscape.dispose();this.atmosphere.finish();
+    this.fieldHUD?.root.setVisible(false);
     this.pack?.finish();this.hunt.finish();this.quest?.finish();
     this.isLevelCompleted = true;
     this.interaction.clear();
@@ -609,7 +620,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.player.setVelocity(0, 0);
     this.physics.pause();
-    this.cameras.main.flash(350, 255, 255, 255);
+    if(!prefs.reduced)this.cameras.main.flash(350, 255, 255, 255);
 
     const cam = this.cameras.main;
     const centerX = cam.width / 2;
@@ -939,8 +950,8 @@ export default class GameScene extends Phaser.Scene {
     this.playerLives -= 1;
     this.updateHearts();
 
-    this.cameras.main.shake(250, 0.015);
-    this.cameras.main.flash(200, 180, 20, 20);
+    if(!prefs.steady)this.cameras.main.shake(250, 0.015);
+    if(!prefs.reduced)this.cameras.main.flash(200, 180, 20, 20);
 
     if (this.playerLives > 0) {
       this.showFloatingText(this.player.x, this.player.y - 30, `NYAWA -1  (SISA ${this.playerLives})`, '#ef4444');
@@ -1022,7 +1033,7 @@ export default class GameScene extends Phaser.Scene {
 
     const panel = this.add.rectangle(14, 14, 242, 98, 0x0d121a, 0.86)
       .setOrigin(0, 0);
-    panel.setStrokeStyle(1,0x867552,.8);this.hudRoot.add(panel);
+    panel.setStrokeStyle(1,0x867552,.8).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.fieldHUD?.toggle());this.hudRoot.add(panel);
 
     // Baris 1: nyawa — hati sebanyak pengaturan kesulitan
     this.heartIcons = [];
