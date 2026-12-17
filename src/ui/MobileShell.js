@@ -111,6 +111,7 @@ export function mountShell(game){
   window.visualViewport?.addEventListener('resize',resize,opts);
   for(const type of ['fullscreenchange','webkitfullscreenchange'])doc.addEventListener(type,controller.sync,opts);
   doc.addEventListener('visibilitychange',()=>{
+    if(doc.hidden&&game.scene.isActive('TrialScene'))game.scene.getScene('TrialScene').pauseTrial();
     if(doc.hidden&&game.scene.isActive('GameScene'))game.scene.getScene('GameScene').openPauseMenu();
     if(!doc.hidden)resize();
   },opts);

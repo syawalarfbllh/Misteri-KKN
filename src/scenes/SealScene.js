@@ -93,9 +93,9 @@ export default class SealScene extends Phaser.Scene {
     this.cue=-1;tone(i);this.draw();
     if(outcome==='win'){
       this.route.unlock(p.index);
-      this.heading.setText('Segel terbuka');
+      this.heading.setText(this.route.trial?'Sesuatu terbangun…':'Segel terbuka');
       this.instruction.setText(this.route.spec.messages[p.index]);
-      this.info.setColor(mint).setText('Segel tersimpan   •   '+this.host.quest.label+'  →');
+      this.info.setColor(mint).setText(this.route.trial?'Pola tersimpan. '+this.host.quest.label+' untuk membuka jalan.':'Segel tersimpan   •   '+this.host.quest.label+'  →');
       for(const btn of [this.resetButton,this.helpButton]){btn.area.disableInteractive().setVisible(false);btn.label.setVisible(false);}
       this.leave.area.setX(480);this.leave.label.setX(480).setText(this.touch?'Lanjutkan':'Lanjutkan   [Enter]');
       return;
@@ -160,6 +160,11 @@ export default class SealScene extends Phaser.Scene {
     const s=this.host;
     s.player.controls.clear();s.touchControls.visible(true);s.interaction.lockout=250;
     s.input.keyboard.resetKeys();s.isPaused=false;s.hunt.protect(1700);
-    this.scene.resume('GameScene');this.scene.stop();
+    if(this.puzzle.won&&this.route.trial){
+      s.isPaused=true;s.touchControls.visible(false);
+      this.scene.setVisible(false,'GameScene');
+      this.scene.launch('TrialScene',{campaign:true});
+    }else this.scene.resume('GameScene');
+    this.scene.stop();
   }
 }

@@ -1,3 +1,4 @@
+import {atSeal,BOOK} from "kkn:src/encounters/Trials.js";
 import DifficultyManager from "kkn:src/utils/DifficultyManager.js";
 import {SEALS} from "kkn:src/story/Seals.js";
 import {drawRune} from "kkn:src/world/Secrets.js";
@@ -32,15 +33,22 @@ export class SealRoute {
   get next(){return this.points[this.done];}
   get ready(){return ['goal','gate','verdict'].includes(this.q.target);}
   get active(){return this.ready&&this.next;}
-  get label(){return this.spec.verb+'  '+(this.done+1)+'/3';}
-  get hint(){return this.spec.intro+'\n\nSegel '+(this.done+1)+' di '+this.scene.exploration.data.zones[this.done+3].name+'. Dekati pilar dan tekan '+(this.scene.touchControls.enabled?'AKSI.':'E.');}
+  get trial(){return this.q.world.state.trial;}
+  get label(){return this.trial?BOOK[this.trial.key].verb:this.spec.verb+'  '+(this.done+1)+'/3';}
+  get hint(){
+    if(this.trial){
+      const b=BOOK[this.trial.key];
+      return b.name+' menunggu di '+b.area+'. Dekati pilar dan tekan AKSI atau E.\n\n'+b.rules;
+    }
+    return this.spec.intro+'\n\nSegel '+(this.done+1)+' di '+this.scene.exploration.data.zones[this.done+3].name+'. Dekati pilar dan tekan '+(this.scene.touchControls.enabled?'AKSI.':'E.');}
   sync(){
-    if(this.last===this.done)return;
-    this.last=this.done;
+    const mark=this.done+':'+(this.trial?.key||'');
+    if(this.last===mark)return;
+    this.last=mark;
     this.gates.forEach(({block,beam,tag},i)=>{
       const active=i>=this.done;
       block.body.enable=active;beam.setVisible(active);
-      tag.setText(active?'SEGEL  0'+(i+1):'TERBUKA').setColor(active?'#ffdc95':'#9ae1c9');
+      tag.setText(this.trial&&i===this.done?'AMBANG':active?'SEGEL  0'+(i+1):'TERBUKA').setColor(active?'#ffdc95':'#9ae1c9');
     });
   }
   near(){
@@ -55,16 +63,39 @@ export class SealRoute {
       if(input.actionPressed)this.q.open('journal');
       return true;
     }
-    s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'  •  '+this.spec.action);
+    s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'  •  '+(this.trial?BOOK[this.trial.key].name:this.spec.action));
     if(input.actionPressed&&!s.isPaused&&!s.player.isDead&&!s.transitioning){
       s.isPaused=true;s.player.setVelocity(0,0);s.saveProgress();s.touchControls.visible(false);
-      s.scene.launch('SealScene');s.scene.pause();
+      if(this.trial){s.scene.setVisible(false);s.scene.launch('TrialScene',{campaign:true});}
+      else s.scene.launch('SealScene');
+      s.scene.pause();
     }
     return true;
   }
   unlock(index){
-    if(index!==this.done||!this.active)return false;
-    const s=this.scene;
+    if(index!==this.done||!this.active||this.trial)return false;
+    const key=atSeal(this.q.level,index);
+    if(key){
+      this.q.world.state.trial={key,stage:0};
+      this.scene.activateCheckpoint(this.scene.checkpointFlags[index+3]);
+      this.sync();this.q.refresh();this.scene.saveProgress();
+      return true;
+    }
+    return this.complete();
+  }
+  advance(key,stage){
+    const t=this.trial;
+    if(!t||t.key!==key||stage!==t.stage+1||!this.active)return false;
+    if(stage===BOOK[key].stages){
+      this.q.world.state.trial=null;
+      return this.complete();
+    }
+    t.stage=stage;
+    this.scene.saveProgress();
+    return true;
+  }
+  complete(){
+    const s=this.scene,index=this.done;
     this.q.world.state.relays++;
     // Even a jump over the previous flag leaves a safe, reachable respawn.
     s.activateCheckpoint(s.checkpointFlags[index+3]);

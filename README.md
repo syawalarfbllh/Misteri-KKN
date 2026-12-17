@@ -1,6 +1,6 @@
-# Misteri KKN · v0.6.1 · Jalur Panjang
+# Misteri KKN · v0.7 · Penjaga Kutukan
 
-Tiga bab dengan total 18 area, 18 bendera dan 9 segel.
+Tiga boss menghadang perjalanan Rangga. Pilih **Latihan Boss** untuk mencoba setiap pertemuan tanpa mengubah slot cerita.
 
 ## Main di Windows
 

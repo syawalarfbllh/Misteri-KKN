@@ -1,3 +1,5 @@
+import TrialScene from "kkn:src/scenes/TrialScene.js";
+import TrialSelect from "kkn:src/scenes/TrialSelect.js";
 import SealScene from "kkn:src/scenes/SealScene.js";
 import ArchiveScene from "kkn:src/scenes/ArchiveScene.js";
 import CaseScene from "kkn:src/scenes/CaseScene.js";
@@ -49,6 +51,8 @@ export const GameConfig = {
     EndingScene,      // cerita penutup
     LevelSelectScene, // pilih level & rating bintang
     LevelEditorScene, // editor level (dev)
+    TrialSelect,
+    TrialScene,
     SealScene,
     SecretRoom,
     RadioScene,
