@@ -1,0 +1,129 @@
+# 💡 REKOMENDASI PENGEMBANGAN — MISTERI KKN
+**Dokumen ide & prioritas • Pelengkap GDD.md • Untuk tim & pengembangan lanjutan**
+
+> Cara membaca tabel: **Effort** = S (<1 hari) / M (1–3 hari) / L (>3 hari) • **Dampak** = seberapa besar efek ke keseruan • **Prioritas** = urutan saran pengerjaan
+
+---
+
+## 1. GAMEPLAY CORE — membuat loop inti terasa hidup
+
+Loop sekarang: *jalan → ambil koin → hindari hantu → finish*. Ini perlu diperkaya agar tiap detik ada keputusan.
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 1.1 | **Combo koin beruntun** | Ambil koin <2 detik satu sama lain = multiplier ×2→×3→×4. Pecah saat kena hit. Tampilkan "COMBO ×3!" melayang | S | ⭐⭐⭐⭐ |
+| 1.2 | **Jamu jadi power-up aktif** | Saat diambil: 6 detik aura "Tolak Bala" — kebal, dan menyentuh hantu = hantu lenyap +50 skor. Sekarang jamu tidak mengubah gameplay sama sekali | S | ⭐⭐⭐⭐⭐ |
+| 1.3 | **Variasi hantu folklor Indonesia** | Pocong (lompat melengkung melewati pijakan), Tuyul (nyolong 1 koin lalu kabur — pemain mengejar!), Genderuwo (charge saat melihat pemain) | M | ⭐⭐⭐⭐⭐ |
+| 1.4 | **Mini-boss penjaga Posko** | Genderuwo penjaga gerbang di akhir Level 3: pola charge → lelah → lemah 2 detik. Gameplay butuh klimaks, bukan sekadar pintu | M | ⭐⭐⭐⭐ |
+| 1.5 | **Pijakan rapuh & bergerak** | Pijakan kayu lapuk (pecah setelah 1 detik dipijak), pijakan bergerak vertikal/horizontal | S | ⭐⭐⭐ |
+| 1.6 | **Trap lingkungan** | Kabut hitam sesekali menyelimuti layar (visibilitas turun 2 detik), lilin yang bisa dinyalakan membuka area gelap | M | ⭐⭐⭐ |
+| 1.7 | **Rantai pindai (scan) area** | Tekan tombol → kilat sementara menampakkan posisi hantu & rahasia di sekitar, cooldown panjang | S | ⭐⭐⭐ |
+
+---
+
+## 2. RETENSI — alasan pemain kembali & betah lama
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 2.1 | **Bintang rating 1–3 per level** | Dari % koin + jumlah mati. Tampil di save & level select. "Koin aku baru 17/30" = alasan replay instan | S | ⭐⭐⭐⭐⭐ |
+| 2.2 | **Best time per level** | Simpan lewat SaveManager yang sudah ada; tampil di HUD opsional & panel level select | S | ⭐⭐⭐⭐ |
+| 2.3 | **Toko Posko (ekonomi koin)** | Belanjakan koin sebelum level: +1 nyawa (200 koin), magnet koin permanen (500), aura jamu +3 detik (350) | M | ⭐⭐⭐⭐⭐ |
+| 2.4 | **Achievement sederhana** | "Kolektor" (100 koin total), "Tak Terjamah" (level tanpa kena hit), "Kilat" (level <90 detik) — toast kecil saat tercapai, tersimpan di save | M | ⭐⭐⭐⭐ |
+| 2.5 | **Rahasia & lore** | Jalur tersembunyi berisi tumpukan koin atau "Surat dari Warga" (potongan cerita pendek, 5-6 surat tersebar) — memperkuat syarat Cerita GDD | M | ⭐⭐⭐⭐ |
+| 2.6 | **Mode Tantangan** | 1 nyawa, level acak dari koleksi editor, skor tertinggi tersimpan — konten tak terbatas dari level editor yang sudah kalian punya | M | ⭐⭐⭐⭐ |
+| 2.7 | **Daily whispers** | Kalimat horor acak berbeda tiap hari di menu utama ("Malam ini, hantu bergerak lebih cepat...") — murah tapi bikin game terasa hidup | S | ⭐⭐⭐ |
+| 2.8 | **Endless mode "Jalan Malam"** | Level yang di-generate sepanjang apapun dari segmen editor, skor sejauh mungkin — leaderboard lokal | L | ⭐⭐⭐⭐ |
+
+---
+
+## 3. GAME FEEL / JUICE — murah tapi dampak persepsi terbesar
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 3.1 | **Screen shake saat hit** | 150ms shake kecil saat kena hantu; shake besar saat tamat/jatuh | S | ⭐⭐⭐⭐ |
+| 3.2 | **Partikel koin** | Percikan kuning saat koin diambil + hitungan skor melayang (+10) | S | ⭐⭐⭐⭐ |
+| 3.3 | **Debu lari & mendarat** | Puff debu kecil di kaki saat lari & saat mendarat dari lompatan tinggi | S | ⭐⭐⭐ |
+| 3.4 | **Koin magnet halus** | Koin dalam radius 60px tertarik perlahan ke pemain | S | ⭐⭐⭐⭐ |
+| 3.5 | **Hit-stop** | 60ms freeze frame saat kena hit — memberi rasa "benturan" | S | ⭐⭐⭐ |
+| 3.6 | **Flash & vignette merah** | Vignette merah mepet di tepi layar saat nyawa tinggal 1 — tension tanpa teks | S | ⭐⭐⭐⭐ |
+| 3.7 | **Musik dinamis sederhana** | Nyawa 1 = BGM diberi filter low-pass (tense); aura jamu = BGM volume musik sedikit naik | M | ⭐⭐⭐ |
+| 3.8 | **Hantu bereaksi ke pemain** | Kuntilanak menoleh & teriak kecil (partikel) saat pemain masuk radius — sekarang mereka buta arah | S | ⭐⭐⭐ |
+
+---
+
+## 4. NARASI & DUNIA — memperkuat syarat Cerita
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 4.1 | **Dialogue trigger desa** | Teks melayang saat lewat titik di Level 1: "Kamu juga KKN? Jangan keluar malam..." — dunia terasa hidup dengan effort kecil | S | ⭐⭐⭐⭐ |
+| 4.2 | **Ending berbeda berdasar performa** | Tamat dengan semua jamu = ending "Penjaga Baru Desa"; koin sedikit = ending "Kabur Sendiri" — 2 varian ending memotivasi replay | M | ⭐⭐⭐⭐ |
+| 4.3 | **Papan tulis & poster di background** | Asset dekoratif bertuliskan lore ("WASPADA — JANGAN TERIMA TAWARAN SESUDAH MAGHRIB") | S | ⭐⭐⭐ |
+| 4.4 | **Interlude mini antar level** | 1 panel pendek (bukan cutscene penuh) antara level 1→2 dan 2→3: satu gambar + dua kalimat — menjaga momentum cerita | S | ⭐⭐⭐ |
+
+---
+
+## 5. UI / UX — kenyamanan pemain
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 5.1 | **Level select screen** | Peta 3 zona dengan bintang & best time — etalase progres pemain, terasa seperti RPG pada umumnya | M | ⭐⭐⭐⭐ |
+| 5.2 | **Indikator suara di menu** | Ikon 🔇 kecil di TitleScene saat music/SFX dimatikan — kasus "game bisu karena setting lama" terlihat sekilas | S | ⭐⭐⭐ |
+| 5.3 | **Pause auto saat kehilangan fokus** | Saat window blur di tengah gameplay, auto-pause + tampilkan menu jeda — mencegah mati tak sengaja saat demo/multitask | S | ⭐⭐⭐ |
+| 5.4 | **Ghost input buffer** | Lompatan yang ditekan 100ms sebelum mendarat tetap dieksekusi saat mendarat — platformer modern wajib, terasa jauh lebih enak | S | ⭐⭐⭐⭐ |
+| 5.5 | **Coyote time** | Masih bisa lompat 80ms setelah keluar dari tepi pijakan — mengurangi frustrasi jatuh "padahal sudah tekan" | S | ⭐⭐⭐⭐ |
+| 5.6 | **Tutorial di dunia** | Teks kecil di tanah Level 1 awal: "← → jalan", "SPASI lompat" — tidak perlu layar tutorial terpisah | S | ⭐⭐⭐ |
+
+---
+
+## 6. TEKNIS & KUALITAS — pondasi jangka panjang
+
+| # | Rekomendasi | Detail | Effort | Dampak |
+|---|---|---|---|---|
+| 6.1 | **Muat beratnya asset** | Level 3.m4a berukuran 9MB — kompres bitrate ke ~96kbps (turun ke ~2-3MB); load pertama jauh lebih cepat | S | ⭐⭐⭐ |
+| 6.2 | **Layar loading dengan tips** | Progress bar + tips acak ("Hantu menoleh saat kamu dekat") — menyembunyikan load & menambah lore | S | ⭐⭐ |
+| 6.3 | **Objek pooling** | Koin & partikel pakai object pool bila jumlah besar — antisipasi sebelum menambah efek | M | ⭐⭐ |
+| 6.4 | **Autotest level editor** | Validasi otomatis saat UJI MAIN: "goal tak terjangkau — ada jurang 260px tanpa pijakan" — editor jadi ramah pemula | M | ⭐⭐⭐ |
+| 6.5 | **Share level (JSON copy)** | Tombol salin JSON level ke clipboard — teman bisa saling tukar level lewat IMPORT JSON yang sudah ada | S | ⭐⭐⭐ |
+
+---
+
+## 7. YANG TIDAK SAYA SARANKAN (jebakan umum)
+
+| Jangan | Kenapa |
+|---|---|
+| Multiplayer/co-op | Effort L, butuh server/Netcode — tidak realistis untuk skala ini |
+| Ganti engine/framework | Phaser 3 sudah memadai; migrasi = mulai dari nol |
+| Open world / free roam | Bertentangan dengan desain platformer linear; memecah scope |
+| Banyak seni baru kompleks | Manfaatkan tint & variasi perilaku (lihat 1.3) — murah dan efektif |
+| Fitur "bijak" ala game besar (save cloud, akun) | Overkill untuk UTS; localStorage sudah tepat |
+
+---
+
+## 8. PETA KE SYARAT GDD (nilai tambah untuk UTS)
+
+| Syarat GDD | Diperkuat Oleh |
+|---|---|
+| **Idea** | Identitas folklor: hantu Pocong/Tuyul (1.3), dialogue desa (4.1), daily whispers (2.7) |
+| **Cerita** | Lore surat warga (2.5), ending ganda (4.2), interlude (4.4) |
+| **Feedback Loop** | Combo (1.1), jamu power-up (1.2), toko koin (2.3), bintang & best time (2.1-2.2) |
+| **Difficulty** | Mode Tantangan 1 nyawa (2.6), endless mode (2.8) |
+
+---
+
+## 9. ROADMAP SARAN (3 FASE)
+
+### Fase 1 — "Terasa Enak" (±1 minggu)
+1.1 Combo koin • 1.2 Jamu power-up • 3.1–3.4 Juice paket • 5.4–5.5 Buffer & coyote time
+→ Hasil: game yang sudah ada terasa jauh lebih enak dimainkan.
+
+### Fase 2 — "Ada Alasan Balik" (±1–2 minggu)
+2.1 Bintang • 2.2 Best time • 2.3 Toko Posko • 5.1 Level select • 6.1 Kompres audio
+→ Hasil: pemain punya tujuan replay & progres terlihat.
+
+### Fase 3 — "Dunia Hidup" (±2 minggu, opsional)
+1.3 Variasi hantu • 1.4 Mini-boss • 2.5 Lore • 4.2 Ending ganda • 2.6 Mode Tantangan
+→ Hasil: game punya kepribadian & konten yang memanjang.
+
+---
+
+*Dokumen ini sengaja memakai sistem yang sudah ada (skor, jamu, save, editor) — tidak ada rekomendasi yang menuntut rewrite arsitektur. Pilih dari Fase 1 dahulu; satu fitur selesai & terasakan lebih bernilai daripada lima fitur setengah jadi.*

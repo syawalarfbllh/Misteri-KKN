@@ -1,0 +1,19 @@
+{
+  "name": "misteri-kkn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game 2D horror adventure platformer bertema KKN Indonesia",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
+

@@ -1,0 +1,427 @@
+// ============================================================
+// FILE: src/scenes/TitleScene.js
+// Menu Utama bergaya RPG klasik:
+// - Layout rata-kiri dengan penanda selektor (panah)
+// - Navigasi papan tuntas: panah atas/bawah atau W/S, Enter/Spasi memilih
+// - Tipografi serif, palet kalem (parchment & emas pudar)
+// - Responsif penuh: mengikuti ukuran jendela (Scale.RESIZE)
+// ============================================================
+import Phaser from 'phaser';
+import AudioManager from '../utils/AudioManager.js';
+import DifficultyManager from '../utils/DifficultyManager.js';
+import SaveManager from '../utils/SaveManager.js';
+import SkinStoreScene from './SkinStoreScene.js';
+
+/** Item menu dibangun dinamis — LANJUTKAN hanya muncul bila ada save */
+function buildMenuItems() {
+  const items = [
+    { label: 'MULAI PETUALANGAN', action: 'start' }
+  ];
+  if (SaveManager.hasSave()) {
+    items.push({
+      label: 'LANJUTKAN PERJALANAN',
+      action: 'continue',
+      summary: SaveManager.getSummaryText()
+    });
+  }
+  const totalStars = SaveManager.getTotalStars();
+  items.push(
+    {
+      label: totalStars.earned > 0
+        ? `PILIH LEVEL (${totalStars.earned}/${totalStars.max} ★)`
+        : 'PILIH LEVEL',
+      action: 'levelselect'
+    },
+    { label: 'TOKO SKIN', action: 'skinstore' },
+    { label: 'PETUNJUK PERMAINAN', action: 'instructions' },
+    { label: 'PENGATURAN SUARA', action: 'audio' },
+    { label: 'TINGKAT KESULITAN: ' + DifficultyManager.label, action: 'difficulty' },
+    { label: 'LEVEL EDITOR', action: 'editor' },
+    { label: 'KELUAR', action: 'exit' }
+  );
+  return items;
+}
+
+let MENU_ITEMS = buildMenuItems();
+
+// Palet warna kalem bergaya RPG
+const C = {
+  text: '#d8d0ba',        // parchment
+  textDim: '#8a8574',     // parchment redup
+  accent: '#e3c87f',      // emas pudar
+  accentSoft: '#b39b62',
+  danger: '#c96a5a',      // merah bata kalem
+  overlay: 0x05070a
+};
+
+export default class TitleScene extends Phaser.Scene {
+  constructor() {
+    super('TitleScene');
+  }
+
+  create() {
+    // Bangun ulang menu tiap masuk scene — daftar LANJUTKAN mengikuti ada/tidaknya save
+    MENU_ITEMS = buildMenuItems();
+    this.selectedIndex = 0;
+    this.menuEntries = [];
+
+    this.input.mouse.disableContextMenu();
+
+    // Musik pembuka tetap sama
+    AudioManager.playMusic(this, 'bgm_opening', true);
+    this.input.once('pointerdown', () => AudioManager.unlockAudio(this));
+
+    // Latar
+    const bgKey = this.textures.exists('bg_outpost') ? 'bg_outpost' : 'bg_level_2';
+    this.bg = this.add.image(0, 0, bgKey).setOrigin(0, 0);
+
+    // Lapisan pencahayaan (digambar ulang saat resize)
+    this.shade = this.add.graphics().setDepth(1);
+
+    // Blok judul (kiri atas)
+    this.titleTop = this.add.text(0, 0, '', {
+      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontSize: '20px',
+      color: C.accentSoft,
+      letterSpacing: 6
+    }).setDepth(3);
+
+    this.titleMain = this.add.text(0, 0, '', {
+      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontSize: '72px',
+      fontStyle: 'bold',
+      color: C.text,
+      stroke: '#000000',
+      strokeThickness: 5,
+      shadow: { offsetX: 3, offsetY: 4, color: '#000000', fill: true }
+    }).setDepth(3);
+
+    this.titleSub = this.add.text(0, 0, '', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '16px',
+      color: C.textDim,
+      letterSpacing: 3
+    }).setDepth(3);
+
+    // Garis aksen di bawah judul
+    this.ruleLine = this.add.graphics().setDepth(3);
+
+    // Daftar menu
+    MENU_ITEMS.forEach((item, i) => {
+      const marker = this.add.text(0, 0, '', {
+        fontFamily: 'Georgia, serif',
+        fontSize: '22px',
+        color: C.accent
+      }).setDepth(4);
+
+      const label = this.add.text(0, 0, item.label, {
+        fontFamily: 'Georgia, serif',
+        fontSize: '24px',
+        letterSpacing: 2,
+        color: C.text
+      }).setDepth(4);
+
+      label.setInteractive({ useHandCursor: true });
+      label.on('pointerover', () => this.setIndex(i));
+      label.on('pointerdown', () => { this.setIndex(i); this.activate(); });
+
+      // Ringkasan progres di bawah item LANJUTKAN: "Level 2 - Skor 340"
+      const summary = item.summary
+        ? this.add.text(0, 0, item.summary, {
+          fontFamily: 'Georgia, serif',
+          fontSize: '13px',
+          color: C.textDim,
+          letterSpacing: 1
+        }).setDepth(4)
+        : null;
+
+      this.menuEntries.push({ item, marker, label, summary });
+    });
+
+    // Footer
+    this.footerLeft = this.add.text(0, 0, '', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '13px',
+      color: C.textDim
+    }).setDepth(3);
+
+    this.footerRight = this.add.text(0, 0, '', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '13px',
+      color: C.textDim,
+      align: 'right'
+    }).setOrigin(1, 1).setDepth(3);
+
+    // Kontrol papan ketuntasan
+    this.keyUp = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.UP);
+    this.keyDown = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.DOWN);
+    this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+    this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+    this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.keyLeft = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT);
+    this.keyRight = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT);
+
+    // Responsif: tata ulang seluruh elemen saat jendela berubah
+    this.layout();
+    const onResize = () => this.layout();
+    this.scale.on('resize', onResize, this);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize, this));
+  }
+
+  update() {
+    const up = Phaser.Input.Keyboard.JustDown(this.keyUp) || Phaser.Input.Keyboard.JustDown(this.keyW);
+    const down = Phaser.Input.Keyboard.JustDown(this.keyDown) || Phaser.Input.Keyboard.JustDown(this.keyS);
+    const confirm = Phaser.Input.Keyboard.JustDown(this.keyEnter) || Phaser.Input.Keyboard.JustDown(this.keySpace);
+    const leftRight = Phaser.Input.Keyboard.JustDown(this.keyLeft) || Phaser.Input.Keyboard.JustDown(this.keyRight);
+
+    if (up) {
+      this.setIndex((this.selectedIndex - 1 + MENU_ITEMS.length) % MENU_ITEMS.length);
+      AudioManager.playButtonClick();
+    } else if (down) {
+      this.setIndex((this.selectedIndex + 1) % MENU_ITEMS.length);
+      AudioManager.playButtonClick();
+    } else if (leftRight && MENU_ITEMS[this.selectedIndex].action === 'difficulty') {
+      // Panah kiri/kanan memutar tingkat kesulitan langsung
+      this.cycleDifficulty();
+    } else if (confirm) {
+      this.activate();
+    }
+  }
+
+  /** Putar tingkat kesulitan mudah → sedang → sulit → mudah ... */
+  cycleDifficulty() {
+    DifficultyManager.cycle();
+    const idx = MENU_ITEMS.findIndex(m => m.action === 'difficulty');
+    if (idx >= 0 && this.menuEntries[idx]) {
+      MENU_ITEMS[idx].label = `TINGKAT KESULITAN: ${DifficultyManager.label}`;
+      this.menuEntries[idx].label.setText(MENU_ITEMS[idx].label);
+    }
+    AudioManager.playButtonClick();
+  }
+
+  setIndex(i) {
+    this.selectedIndex = i;
+    this.menuEntries.forEach((entry, idx) => {
+      const selected = idx === i;
+      entry.marker.setText(selected ? '▸' : '');
+      entry.label.setColor(selected ? C.accent : C.text);
+      entry.label.setFontStyle(selected ? 'bold' : 'normal');
+    });
+  }
+
+  activate() {
+    const action = MENU_ITEMS[this.selectedIndex].action;
+    AudioManager.playButtonClick();
+
+    switch (action) {
+      case 'start':
+        // Ada save aktif? Mulai baru akan menghapusnya — minta konfirmasi dulu
+        if (SaveManager.hasSave()) {
+          this.showNewGameConfirm();
+        } else {
+          this.go('StoryScene');
+        }
+        break;
+      case 'continue':
+        this.continueGame();
+        break;
+      case 'levelselect':
+        this.go('LevelSelectScene');
+        break;
+      case 'skinstore':
+        this.go('SkinStoreScene');
+        break;
+      case 'instructions':
+        this.go('InstructionsScene', { returnTo: 'TitleScene', mode: 'menu' });
+        break;
+      case 'audio':
+        this.scene.launch('AudioSettingsScene', { returnTo: 'TitleScene' });
+        break;
+      case 'difficulty':
+        this.cycleDifficulty();
+        break;
+      case 'editor':
+        this.go('LevelEditorScene', { level: 1 });
+        break;
+      case 'exit':
+        this.showExitNotice();
+        break;
+    }
+  }
+
+  go(sceneKey, data) {
+    this.cameras.main.fade(280, 0, 0, 0);
+    this.time.delayedCall(300, () => this.scene.start(sceneKey, data));
+  }
+
+  /** Lanjutkan perjalanan dari save: langsung ke level tersimpan tanpa cutscene */
+  continueGame() {
+    const save = SaveManager.load();
+    if (!save) return;
+    this.go('GameScene', { level: save.level, score: save.score });
+  }
+
+  // ==================================================
+  // KONFIRMASI MULAI BARU (save aktif akan dihapus)
+  // ==================================================
+  showNewGameConfirm() {
+    const { width, height } = this.scale;
+
+    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.72)
+      .setInteractive().setDepth(200);
+
+    const boxW = 500;
+    const boxH = 200;
+    const box = this.add.rectangle(width / 2, height / 2, boxW, boxH, 0x0c0e12, 0.97)
+      .setStrokeStyle(1, 0x4a4436).setDepth(201);
+
+    const title = this.add.text(width / 2, height / 2 - 58, 'MULAI PERJALANAN BARU?', {
+      fontFamily: 'Georgia, serif', fontSize: '18px', color: C.accent
+    }).setOrigin(0.5).setDepth(202);
+
+    const summary = SaveManager.getSummaryText() || '';
+    const msg = this.add.text(width / 2, height / 2 - 12,
+      'Progres tersimpan (' + summary + ') akan dihapus\ndan perjalanan dimulai dari awal.', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: C.text,
+      align: 'center', lineSpacing: 6
+    }).setOrigin(0.5).setDepth(202);
+
+    const yesBtn = this.add.text(width / 2 - 70, height / 2 + 52, 'MULAI BARU', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: C.danger,
+      letterSpacing: 2
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(202);
+
+    const noBtn = this.add.text(width / 2 + 70, height / 2 + 52, 'BATAL', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: C.textDim,
+      letterSpacing: 2
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(202);
+
+    yesBtn.on('pointerover', () => yesBtn.setColor('#e88474'));
+    yesBtn.on('pointerout', () => yesBtn.setColor(C.danger));
+    noBtn.on('pointerover', () => noBtn.setColor(C.accent));
+    noBtn.on('pointerout', () => noBtn.setColor(C.textDim));
+
+    const close = () => {
+      AudioManager.playButtonClick();
+      [overlay, box, title, msg, yesBtn, noBtn].forEach(o => o.destroy());
+    };
+
+    yesBtn.on('pointerdown', () => {
+      SaveManager.clearSave();
+      close();
+      this.go('StoryScene');
+    });
+    noBtn.on('pointerdown', close);
+  }
+
+  // ==================================================
+  // TATA LETAK (dipanggil saat create & resize)
+  // ==================================================
+  layout() {
+    const w = this.scale.width;
+    const h = this.scale.height;
+
+    // Latar menutupi seluruh jendela (crop tengah)
+    const bgNativeW = this.bg.width || 1620;
+    const bgNativeH = this.bg.height || 540;
+    const cover = Math.max(w / bgNativeW, h / bgNativeH) * 1.04;
+    this.bg.setScale(cover).setPosition(
+      (w - bgNativeW * cover) / 2,
+      (h - bgNativeH * cover) / 2
+    );
+
+    // Pencahayaan halus: gelap menyatu ke bawah + bingkai tepi tipis
+    const g = this.shade;
+    g.clear();
+    g.fillStyle(0x000000, 0.30);
+    g.fillRect(0, 0, w, h);
+    g.fillStyle(0x000000, 0.55);
+    g.fillRect(0, h * 0.55, w, h * 0.45);
+    g.fillStyle(0x000000, 0.35);
+    g.fillRect(0, 0, w, 90);
+
+    // Kolom kiri
+    const left = Math.max(72, w * 0.07);
+    const titleY = Math.max(36, Math.min(90, h * 0.12));
+
+    this.titleTop.setText('SEBUAH PETUALANGAN DARI INDONESIA');
+    this.titleTop.setPosition(left + 2, titleY);
+
+    this.titleMain.setText('MISTERI KKN');
+    this.titleMain.setPosition(left, titleY + 34);
+
+    this.titleSub.setText('TEROR MAHASISWA DI BATAS DESA KERAMAT');
+    this.titleSub.setPosition(left + 3, titleY + 126);
+
+    // Garis emas pendek di bawah judul
+    this.ruleLine.clear();
+    this.ruleLine.fillStyle(Phaser.Display.Color.HexStringToColor(C.accent).color, 0.75);
+    this.ruleLine.fillRect(left + 2, titleY + 158, 210, 2);
+
+    // Menu: mulai di bawah blok judul, memakai sisa tinggi layar
+    const menuTop = Math.max(titleY + 178, Math.min(titleY + 210, h * 0.43));
+    const availableH = Math.max(220, h - menuTop - 52);
+    const spacing = Math.max(26, Math.min(54, availableH / MENU_ITEMS.length));
+    const compact = spacing < 40;
+
+    this.menuEntries.forEach((entry, idx) => {
+      const y = menuTop + idx * spacing;
+      entry.marker.setFontSize(compact ? '18px' : '22px').setPosition(left - 34, y + 1);
+      entry.label.setFontSize(compact ? '19px' : '24px').setPosition(left, y);
+      if (entry.summary) {
+        if (compact) {
+          entry.summary.setPosition(left + entry.label.width + 18, y + 4);
+        } else {
+          entry.summary.setPosition(left + 16, y + 27);
+        }
+      }
+    });
+
+    // Footer
+    this.footerLeft.setText('v1.1.0  •  Dibuat dengan Phaser 3');
+    this.footerLeft.setPosition(left, h - 30);
+
+    this.footerRight.setText('Pilih dengan panah atas-bawah\nTekan ENTER untuk mulai');
+    this.footerRight.setPosition(w - left, h - 26);
+
+    this.setIndex(this.selectedIndex);
+  }
+
+  // ==================================================
+  // NOTICE KELUAR (sederhana, tanpa emoji)
+  // ==================================================
+  showExitNotice() {
+    const { width, height } = this.scale;
+
+    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.72)
+      .setInteractive().setDepth(200);
+
+    const boxW = 460;
+    const boxH = 190;
+    const box = this.add.rectangle(width / 2, height / 2, boxW, boxH, 0x0c0e12, 0.97)
+      .setStrokeStyle(1, 0x4a4436).setDepth(201);
+
+    const title = this.add.text(width / 2, height / 2 - 52, 'TERIMA KASIH SUDAH BERMAIN', {
+      fontFamily: 'Georgia, serif', fontSize: '18px', color: C.accent
+    }).setOrigin(0.5).setDepth(202);
+
+    const msg = this.add.text(width / 2, height / 2 - 6,
+      'Untuk keluar sepenuhnya,\ntutup tab peramban ini.', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: C.text,
+      align: 'center', lineSpacing: 6
+    }).setOrigin(0.5).setDepth(202);
+
+    const backBtn = this.add.text(width / 2, height / 2 + 56, 'KEMBALI', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: C.textDim,
+      letterSpacing: 2
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(202);
+
+    backBtn.on('pointerover', () => backBtn.setColor(C.accent));
+    backBtn.on('pointerout', () => backBtn.setColor(C.textDim));
+    backBtn.on('pointerdown', () => {
+      AudioManager.playButtonClick();
+      [overlay, box, title, msg, backBtn].forEach(o => o.destroy());
+    });
+  }
+}
