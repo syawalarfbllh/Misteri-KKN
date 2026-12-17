@@ -1,4 +1,5 @@
 import {isTouch} from '../ui/MobileShell.js';
+import {hintKeys} from '../ui/Preferences.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 
@@ -53,7 +54,8 @@ export default class InstructionsScene extends Phaser.Scene {
     const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',I:'TAS',X:'ITEM',J:'MISI',L:'SENTER',C:'UMPAN',K:'BUKTI'};
     const card=(x,y,title,items)=>this.createInstructionCard(x,y,430,175,title,'#f4d188',touch?
       items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>labels[k]||k),
-        desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items);
+        desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>
+          hintKeys(k==='SPASI'?'Spasi':k==='SHIFT'?'Shift':k).toUpperCase())}:item));
     card(255,175,'BERGERAK',[
       {keycaps:['A','D','SHIFT'],desc:'Jalan dan lari. Berhenti untuk memulihkan stamina.'},
       {keycaps:['SPASI'],desc:'Tahan untuk melompat lebih tinggi.'},
@@ -81,6 +83,8 @@ export default class InstructionsScene extends Phaser.Scene {
 
     // 4. Tombol Aksi Bawah
     const btnY = height - 42;
+    this.add.text(480,465,touch?'Ketuk panel nyawa untuk melihat skor dan koleksi.':'B   Status lengkap    •    O   Tampilan dan kontrol dari menu utama atau jeda',
+      {fontSize:'13px',fontFamily:'Arial,sans-serif',color:'#ffe3a7'}).setOrigin(.5);
 
     if (isBriefing) {
       // Tombol Mulai Level 1 (Primary)

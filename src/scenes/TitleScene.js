@@ -1,3 +1,5 @@
+import {titleAir} from '../world/Atmosphere.js';
+import {prefs} from '../ui/Preferences.js';
 import {readArchive} from '../story/Archive.js';
 import {isTouch} from '../ui/MobileShell.js';
 // ============================================================
@@ -93,6 +95,7 @@ export default class TitleScene extends Phaser.Scene {
     dark.addColorStop(0,'rgba(4,8,14,0)');dark.addColorStop(1,'rgba(4,8,14,.72)');
     ctx.fillStyle=dark;ctx.fillRect(0,0,960,540);
     if(!this.textures.exists('title-fade'))this.textures.addCanvas('title-fade',fade);
+    this.air=titleAir(this);
     this.shade=this.add.image(0,0,'title-fade').setOrigin(0).setDepth(1);
 
     // Blok judul (kiri atas)
@@ -166,6 +169,12 @@ export default class TitleScene extends Phaser.Scene {
         this.scene.launch('AudioSettingsScene',{returnTo:'TitleScene'});this.scene.pause();
       });
     this.keyArchive=this.input.keyboard.addKey('A');
+    this.keyOptions=this.input.keyboard.addKey('O');
+    this.settingsBtn=this.add.text(916,352,(isTouch(this)?'':'O   •   ')+'Tampilan & kontrol',{
+      fontSize:'15px',fontStyle:'bold',fontFamily:'Arial,sans-serif',color:'#ffe2ab',backgroundColor:'#2e2723',padding:{x:14,y:12}
+    }).setOrigin(1,.5).setDepth(5).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.preferences());
+    this.focusBar=this.add.rectangle(36,0,412,27,0x66432c,.5).setDepth(2).setOrigin(0,.5);
+    this.focusEdge=this.add.rectangle(36,0,3,27,0xffca79).setDepth(2);
     this.archiveBtn=this.add.text(916,405,(isTouch()?'':'A   •   ')+'Jejak Pulang   •   '+readArchive().length+'/5',{
       fontSize:'15px',fontFamily:'Georgia,serif',fontStyle:'bold',color:'#a7e9d2',backgroundColor:'#10272d',padding:{x:14,y:12}
     }).setOrigin(1,.5).setDepth(5).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.openArchive());
@@ -201,10 +210,16 @@ export default class TitleScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', onResize, this));
   }
 
-  update() {
+  preferences(){
+    if(this.transitioning||this.modalOpen)return;
+    this.scene.pause();this.scene.launch('PreferencesScene',{returnTo:'TitleScene'});
+  }
+  update(t) {
+    this.air(t,prefs);
     const status='♫  '+AudioManager.music.status;
     if(this.musicBadge.text!==status)this.musicBadge.setText(status);
     if (this.transitioning || this.modalOpen) return;
+    if(Phaser.Input.Keyboard.JustDown(this.keyOptions)){this.preferences();return;}
     if(Phaser.Input.Keyboard.JustDown(this.keyArchive)){this.openArchive();return;}
     const up = Phaser.Input.Keyboard.JustDown(this.keyUp) || Phaser.Input.Keyboard.JustDown(this.keyW);
     const down = Phaser.Input.Keyboard.JustDown(this.keyDown) || Phaser.Input.Keyboard.JustDown(this.keyS);
@@ -238,6 +253,8 @@ export default class TitleScene extends Phaser.Scene {
 
   setIndex(i) {
     this.selectedIndex = i;
+    const target=this.menuEntries[i].label;
+    this.focusBar.y=this.focusEdge.y=target.y+target.height/2;
     this.menuEntries.forEach((entry, idx) => {
       const selected = idx === i;
       entry.marker.setText(selected ? '▸' : '');
@@ -389,7 +406,7 @@ export default class TitleScene extends Phaser.Scene {
     const left = 58;
     this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
     this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
-    this.titleSub.setText('JEJAK PULANG   •   v0.8').setFontSize('13px').setPosition(left+3,139);
+    this.titleSub.setText('GEMA SENJA   •   v0.9').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
     this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 

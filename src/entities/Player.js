@@ -1,3 +1,4 @@
+import {prefs} from '../ui/Preferences.js';
 import Phaser from 'phaser';
 import { MovementController } from '../gameplay/MovementController.js';
 import { PlayerInput } from '../gameplay/PlayerInput.js';
@@ -159,7 +160,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         newKey = p ? p + 'land' : 'player_land';
       } else if (moving) {
         // Kecepatan ganti frame mengikuti kecepatan lari (±10-14 fps)
-        this.runTimer += dt * (0.011 + Math.abs(vx) * 0.00003);
+        // Kaki menapak sesuai jarak tempuh, termasuk skin dengan lima pose.
+        const frames=p?5:6;
+        this.runTimer += dt*Math.min(.0038,Math.abs(vx)/85000)*frames;
         const seq = p
           ? [p + 'run_1', p + 'run_2', p + 'run_3', p + 'run_4', p + 'run_5']
           : ['player_run_1', 'player_run_2', 'player_run_3',
@@ -250,7 +253,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const baseX = isIdleTex ? this.baseScaleX : frameScale;
     const baseY = isIdleTex ? this.baseScaleY : frameScale;
     this.visual.setScale(baseX * scaleModX, baseY * scaleModY);
-    this.visual.setPosition(this.x, this.y + visualOffsetY);
+    // Ground poses share one baseline even while easing out of a landing.
+    const baseline=onGround&&!this.crouched&&this.motionState!=='dodge'?(1-scaleModY)*26:0;
+    this.visual.setPosition(this.x, this.y + visualOffsetY+baseline);
   }
 
   /**
@@ -283,10 +288,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       const cycles = Math.max(2, Math.round(totalMs / 180));
       this.invulnBlinkTween = this.scene.tweens.add({
         targets: this.visual,
-        alpha: { from: 0.25, to: 1.0 },
-        duration: 90,
-        yoyo: true,
-        repeat: cycles - 1,
+        alpha: { from: prefs.reduced ? .9:.35, to: 1.0 },
+        duration: prefs.reduced?totalMs:90,
+        yoyo: !prefs.reduced,
+        repeat: prefs.reduced?0:cycles - 1,
         onComplete: () => {
           this.invulnerable = false;
           this.invulnBlinkTween = null;

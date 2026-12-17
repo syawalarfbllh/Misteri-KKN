@@ -1,3 +1,4 @@
+import PreferencesScene from './scenes/PreferencesScene.js';
 import CallScene from './scenes/CallScene.js';
 import TrialScene from './scenes/TrialScene.js';
 import TrialSelect from './scenes/TrialSelect.js';
@@ -65,6 +66,7 @@ export const GameConfig = {
     GameScene,        // gameplay inti
     PauseMenuScene,   // overlay: menu jeda
     SkinStoreScene,   // toko skin (beli dengan koin)
+    PreferencesScene,
     AudioSettingsScene// overlay: modal suara (paling atas)
   ]
 };

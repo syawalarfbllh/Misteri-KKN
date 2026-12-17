@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.8
+# Kredit aset Misteri KKN v0.9
+
+- Gema Senja memakai kembali aset proyek. Kode di `src/world/Atmosphere.js` menggambar cuaca, cahaya, dedaunan dan debu. `src/utils/Soundscape.js` menyintesis angin, hujan, langkah, bisikan tanpa kata, detak dan lapisan musik. Pratinjau Tahap 9 berasal dari render Phaser dengan profil uji.
 
 - Jejak Pulang memakai kembali panorama asli proyek dan ikon bukti. Grafik gelombang radio, kartu lencana dan antarmuka dibuat dengan Phaser. Tangkapan layar v0.8 diambil dari permainan dengan profil uji.
 

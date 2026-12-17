@@ -73,14 +73,17 @@ export class FieldPack {
       const bar=add(s.add.rectangle(x,149,102,5,color).setOrigin(0,.5));
       return {text,bar};
     });
+    this.statParts=this.hud.list.slice();
     this.opener=tile(309,140,93,()=>this.open());
     add(s.add.image(282,140,keyOf('tas')).setScale(1.22));
     label(302,140,touch?'TAS':'TAS  I',touch?15:13,'#ffe2a6');
+    this.bagParts=this.hud.list.slice(-3);
     this.quickButton=tile(844,132,212,()=>this.useQuick());
     this.quickIcon=add(s.add.image(763,132,keyOf('wedang')).setScale(1.3));
     this.quickLabel=label(786,132,'',13,'#ffe2a6');
     this.effect=label(0,170,'',12,'#c5f6da').setOrigin(.5).setBackgroundColor('#102027').setPadding(7,4).setX(844);
     this.effect.setVisible(false);
+    this.quickParts=this.hud.list.slice(-4);
   }
   restore(){
     const s=this.scene,v=this.state;

@@ -1,3 +1,5 @@
+import {frameShot} from '../world/Atmosphere.js';
+import {prefs} from '../ui/Preferences.js';
 import {preparePixels} from '../horror/PixelArt.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
@@ -66,7 +68,7 @@ export default class StoryScene extends Phaser.Scene {
       .setDepth(10);
 
     // Animasi mengambang / bernapas lembut pada aktor
-    this.tweens.add({
+    if(!prefs.steady)this.tweens.add({
       targets: this.actorSprite,
       y: actorCy - 6,
       duration: 1800,
@@ -119,7 +121,7 @@ export default class StoryScene extends Phaser.Scene {
       fontFamily: 'sans-serif'
     }).setOrigin(0.5).setDepth(17);
 
-    this.tweens.add({
+    if(!prefs.steady)this.tweens.add({
       targets: this.promptHint,
       alpha: { from: 0.4, to: 0.9 },
       duration: 700,
@@ -179,6 +181,7 @@ export default class StoryScene extends Phaser.Scene {
     }
 
     // Perbarui header bab
+    frameShot(this,index);
     this.headerText.setText(slide.chapter);
 
     // Perbarui titik indikator

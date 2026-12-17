@@ -1,3 +1,5 @@
+import {frameShot} from '../world/Atmosphere.js';
+import {prefs} from '../ui/Preferences.js';
 import {reasons} from '../story/Journey.js';
 import {recordEnding} from '../story/Archive.js';
 import {endingText} from '../story/CaseFile.js';
@@ -85,7 +87,7 @@ export default class EndingScene extends Phaser.Scene {
       .setScale(0.32)
       .setDepth(10);
 
-    this.tweens.add({
+    if(!prefs.steady)this.tweens.add({
       targets: this.actorSprite,
       y: actorCy - 7,
       duration: 2000,
@@ -132,7 +134,7 @@ export default class EndingScene extends Phaser.Scene {
       fontFamily: 'sans-serif'
     }).setOrigin(0.5).setDepth(17);
 
-    this.tweens.add({
+    if(!prefs.steady)this.tweens.add({
       targets: this.promptHint,
       alpha: { from: 0.4, to: 0.9 },
       duration: 700,
@@ -230,6 +232,7 @@ export default class EndingScene extends Phaser.Scene {
       this.actorSprite.y = slide.actorY;
     }
 
+    frameShot(this,index);
     this.headerText.setText(slide.chapter);
 
     const dots = this.slides.map(()=> '○');

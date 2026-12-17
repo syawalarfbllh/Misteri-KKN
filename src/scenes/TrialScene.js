@@ -1,3 +1,4 @@
+import {prefs,hintKeys} from '../ui/Preferences.js';
 import {bossMedal,medals} from '../story/Journey.js';
 import Phaser from 'phaser';
 import {Trial,BOOK,FLOOR} from '../encounters/Trials.js';
@@ -36,6 +37,7 @@ export default class TrialScene extends Phaser.Scene{
     this.input.keyboard.on('keydown',this.key,this);
     this.events.once('shutdown',()=>{
       this.input.keyboard.off('keydown',this.key,this);
+      AudioManager.music.duck(1);
       if(this.faded)AudioManager.resumeMusic();
     });
     if(!this.campaign)AudioManager.playMusic(this,'bgm_level_'+BOOK[key].level,true);
@@ -77,6 +79,7 @@ export default class TrialScene extends Phaser.Scene{
     return t.spec.rules;
   }
   overlay(which){
+    AudioManager.music.duck(1);
     const t=this.model,s=t.spec,win=which==='won',fail=which==='lost',pause=which==='paused';
     this.screen=which;this.physics.world.pause();this.touchControls.visible(false);this.player.controls.clear();
     this.modal.forEach(o=>o.setVisible(true));this.arena.replay.show(false);
@@ -98,7 +101,7 @@ export default class TrialScene extends Phaser.Scene{
       t.mode==='escape'?'Rantai terakhir putus! Kabut mulai menelan jalan di belakangmu.':story);
     this.tips.setText(win?(this.campaign?'Segel sudah terbuka. Lanjutkan perjalanan dari pilar.':'Pilih lawan lain atau ulangi latihan. Progres cerita tetap sama.'):this.explain());
     this.extra.setText(win?(this.campaign?(this.badge?'Lencana baru   •   '+this.badge:'Bendera dan segel tersimpan.'):'Waktu aktif   '+(t.total/1000).toFixed(1)+' detik'):
-      t.ally&&!pause&&!fail&&t.mode!=='escape'?s.boon:keys);
+      t.ally&&!pause&&!fail&&t.mode!=='escape'?s.boon:hintKeys(keys));
     this.exit.text.setText(this.campaign?'Kembali ke pilar':'Daftar lawan');
     const action=win?(this.campaign?'Lanjutkan':'Ulangi'):fail?'Ulangi fase':pause||t.stage?'Lanjut':'Mulai';
     this.start.text.setText(action+(this.touch?'':'   [Enter]'));
@@ -139,12 +142,13 @@ export default class TrialScene extends Phaser.Scene{
     if(this.closing)return;
     const t=this.model,p=this.player;
     if(this.screen!=='play'){this.portrait.paint(time,true,t.stage);return;}
+    AudioManager.music.duck(prefs.adaptive&&['warning','wake','listen','watch','impact'].includes(t.mode) ? .72:1);
     p.update(time,delta);
     const stage=t.stage,hit=t.hits,rune=t.stepIndex;
     t.tick(delta,{x:p.x,feet:p.body.bottom,ground:p.body.blocked.down||p.body.touching.down,
       duck:p.crouched,fast:p.motionState==='sprint'||p.controller.dodge>0,
       dodge:p.controller.dodge>0,act:p.controls.previous.actionPressed});
-    if(hit!==t.hits){cue(195,50,.36);this.cameras.main.shake(100,.002);}
+    if(hit!==t.hits){cue(195,50,.36);if(!prefs.steady)this.cameras.main.shake(100,.002);}
     if(t.failed){this.overlay('lost');return;}
     if(stage!==t.stage){
       if(this.campaign)this.host.quest.seals.advance(t.key,t.stage);
