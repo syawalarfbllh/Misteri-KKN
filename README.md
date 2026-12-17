@@ -1,9 +1,10 @@
-# Misteri KKN • Jejak Pulang
+# Misteri KKN • Gema Senja v0.9
 
-**v0.8 · Edisi Windows luring**
+[Unduh paket Windows](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.9.zip) · [Kode sumber](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.9) · [Panduan dan demo](https://github.com/syawalarfbllh/Misteri-KKN/blob/v0.9/docs/TAHAP-9.md)
 
-[Unduh ZIP untuk bermain](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.8.zip) · [Kode dan panduan](https://github.com/syawalarfbllh/Misteri-KKN)
+1. Di Windows, klik kanan ZIP dan pilih **Ekstrak Semua**.
+2. Buka folder hasil ekstraksi. Klik dua kali **index.html** dan pilih Edge atau Chrome. Pertahankan folder **media** di sebelahnya.
+3. Ketuk menu untuk memulai musik. Pilih **Mulai Petualangan** lalu dekati Dimas di sebelah peti dan tekan **E**.
+4. Tekan **O** di menu utama atau menu jeda untuk menyesuaikan tombol dan efek. Tekan **B** saat menjelajah untuk melihat skor serta koleksi.
 
-Pilih **Extract All** di Windows, lalu buka **index.html** dengan Edge atau Chrome. Biarkan folder **media** di samping file itu. Klik menu untuk mengaktifkan suara.
-
-Tekan **F** untuk layar penuh. Tekan **A** di menu utama untuk Jejak Pulang. Saat bermain, gunakan **A/D**, **Spasi** dan **E** untuk berjalan, melompat dan berinteraksi. Panduan lengkap ada di [MAIN-DI-WINDOWS.txt](MAIN-DI-WINDOWS.txt).
+Paket ini dapat berjalan tanpa internet setelah diunduh. Lihat [petunjuk Windows](MAIN-DI-WINDOWS.txt) dan [kredit aset](ASSET-CREDITS.md).
