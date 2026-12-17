@@ -31,7 +31,7 @@ export class HuntSystem {
     this.levelText=draw(844,83,'',12);
     this.levelBg=scene.add.rectangle(844,85,212,36,0x0c131c,.85).setStrokeStyle(1,0x434747);
     this.panel.add([this.levelBg,this.levelText]);
-    this.caution=draw(480,141,'',14).setBackgroundColor('#121624').setPadding(9,5).setVisible(false);
+    this.caution=draw(545,141,'',14).setBackgroundColor('#121624').setPadding(9,5).setVisible(false);
     this.panel.add(this.caution);
     this.fx=scene.add.graphics().setDepth(8);
     this.tint=scene.add.rectangle(480,270,960,540,0x6c797b,0).setScrollFactor(0).setDepth(12);
@@ -91,7 +91,8 @@ export class HuntSystem {
     if(p.hidden||p.isDead)this.light=false;
     if(Phaser.Input.Keyboard.JustDown(this.keyL))this.toggleLamp();
     if(Phaser.Input.Keyboard.JustDown(this.keyC))this.throwLure();
-    this.charge=clamp(this.charge+dt*(this.light?(this.kit==='light'?-.006:-.010):.005),0,100);
+    const drain=this.kit==='light'?-.006:-.010;
+    this.charge=clamp(this.charge+dt*(this.light?(s.pack?.lit?0:drain):.005),0,100);
     if(!this.charge)this.light=false;
     this.cooldown=Math.max(0,this.cooldown-dt);
     if(this.lure){
@@ -110,13 +111,14 @@ export class HuntSystem {
     const hero={x:p.x,y:p.body.center.y,vx:p.body.velocity.x,hidden:p.hidden,dead:p.isDead,safe,
       facing:p.controller.facing,crouched:p.crouched,light:this.light,
       noise:p.hidden?0:Math.max(p.noise,this.landing>0 ? .75:0)};
+    if(s.pack)hero.noise=s.pack.noise(hero.noise,p.hidden,protectedZone);
     const all=s.ghosts.getChildren();
     const near=all.filter(g=>g.active&&Math.abs(g.x-p.x)<330);
     const pursuing=near.filter(aggressive);
     dir.step(dt,{near:near.length>0,pursuers:pursuing.length,protectedZone,level:s.currentLevel,noise:hero.noise});
     const factor={easy:.82,normal:1,hard:1.14}[DifficultyManager.current]??1;
     const world={solids:s.interaction.props().filter(o=>o.body.enable).map(o=>o.body),
-      sensitivity:factor*(dir.current==='echo'?1.12:1),mist:dir.current==='mist',lure:this.lure};
+      sensitivity:factor*(s.pack?.sensitivity??1)*(dir.current==='echo'?1.12:1),mist:dir.current==='mist',lure:this.lure};
     if(this.light){
       const x=p.x+hero.facing*9,y=hero.y;
       fx.fillStyle(0xffe9a2,.17).fillTriangle(x,y,x+hero.facing*225,y-85,x+hero.facing*225,y+85);

@@ -84,9 +84,9 @@ export class Exploration {
   }
   solve(){
     if(this.world.state.secret||this.world.state.pages.length<2)return false;
-    this.world.state.secret=true;this.scene.score+=200;
+    this.world.state.secret=true;this.scene.score+=200;this.scene.pack?.onSecret();
     this.scene.updateHUD();this.scene.saveProgress();this.syncDoor();
-    this.notify('Segel terbuka  ·  +200 poin');
+    this.notify('Segel terbuka  ·  +200 poin  ·  Waras +25  ·  Kutuk −25');
     return true;
   }
   syncLabel(){

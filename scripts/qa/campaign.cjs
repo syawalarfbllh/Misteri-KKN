@@ -6,7 +6,7 @@ module.exports=async({game,s,step,shot})=>{
  game.scene.render=skip;
  function snap(name){
    if(!process.env.KKN_SHOTS)return;
-   s.cameras.main.centerOn(s.player.x,270);game.scene.render=render;step(2);shot(name);game.scene.render=skip;
+   s.cameras.main?.centerOn(s.player.x,270);game.scene.render=render;step(2);shot(name);game.scene.render=skip;
  }
  const restart=resume=>{
    game.scene.stop('GameScene');game.scene.start('GameScene',{level:1,mode:'campaign',slot,resume});step(35);
@@ -46,6 +46,21 @@ module.exports=async({game,s,step,shot})=>{
    assert.equal(s.deathCount,0,'death on route');
    assert.ok(s.isLevelCompleted||Math.abs(p.x-target)<37,'stuck at '+p.x+' en route to '+target);
  }
+ function contribute(){
+   if(!process.env.DONATE)return;
+   const id=s.currentLevel;
+   walk(s.checkpointFlags[0].x);assert.ok(s.pack.canDeliver());
+   s.player.controls.touch={action:true};step(3);s.player.controls.touch={};step(4);
+   assert.ok(game.scene.isActive('PackScene'));
+   const menu=game.scene.getScene('PackScene');
+   assert.equal(menu.index,'help');assert.ok(menu.description.y+menu.description.height<262);
+   snap('titipan'+id);
+   if(id===2)menu.key({code:'Enter'});else menu.controls.deliver.emit('pointerdown');
+   step(5);assert.ok(game.scene.isActive('GameScene'),JSON.stringify(s.pack.state.bag));
+   assert.deepEqual(s.pack.state.helped,[1,2,3].slice(0,id));assert.ok(!s.pack.canDeliver());
+   assert.deepEqual(s.session.repository.load(slot).survival.helped,s.pack.state.helped);
+   console.log('PASS delivery',id,s.pack.state.helped);
+ }
  function finish(level){
    walk(s.levelConfig.goalX);
    assert.ok(s.isLevelCompleted,'goal blocked');assert.equal(s.currentLevel,level);
@@ -80,14 +95,20 @@ module.exports=async({game,s,step,shot})=>{
  walk(149);open('dimas');pick(2);assert.ok(game.scene.isActive('RadioScene'));
  assert.equal(s.quest.memory.warned,false);snap('hint');pick(path);assert.equal(s.quest.memory.warned,true);
  open('journal');pick(0);assert.equal(radio().site,'guide');snap('guide');pick(1);
- assert.equal(s.quest.target,'goal');finish(1);
- assert.equal(s.quest.target,'cabin');walk(2265);open('cabin');snap('cabin');pick(path);
+ assert.equal(s.quest.target,'goal');contribute();finish(1);
+ assert.equal(s.quest.target,'cabin');contribute();walk(2265);open('cabin');snap('cabin');pick(path);
  assert.equal(s.quest.memory.choice,path?'proof':'guide');assert.equal(s.quest.target,'goal');finish(2);
- assert.equal(s.quest.target,'gate');walk(4000);open('gate');snap('gate');pick(1);
+ assert.equal(s.quest.target,'gate');contribute();walk(4000);open('gate');snap('gate');pick(1);
  assert.ok(game.scene.isActive('RadioScene'));assert.equal(s.quest.memory.rescued,false);
  radio().key({code:path?'Digit1':'Digit3'});step(5);
  assert.equal(s.quest.memory.rescued,true);assert.equal(s.quest.target,'goal');finish(3);
  s.goToEndingStory();step(45);assert.ok(game.scene.isActive('EndingScene'));
  assert.match(game.scene.getScene('EndingScene').slides[1].text,path?/kaset/:/tanda tangan/);
+ const ending=game.scene.getScene('EndingScene');
+ assert.equal(ending.slides[1].text.includes('Tiga bendera'),Boolean(process.env.DONATE));
+ if(process.env.DONATE){
+   ending.displaySlide(1);ending.handleAdvance();snap('surat');
+   assert.ok(ending.narrativeText.y+ending.narrativeText.height<ending.promptHint.y-5);
+ }
  console.log('PASS campaign',path?'echo and proof':'light and guide','3 levels, no deaths, pause, choices, rewind, gate, epilogue');
 };

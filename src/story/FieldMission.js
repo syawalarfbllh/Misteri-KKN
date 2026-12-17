@@ -131,12 +131,12 @@ export class FieldMission {
     }
     s.playerLives=DifficultyManager.settings.lives;s.updateHearts();s.updateHUD();
     s.interaction.reset();s.touchControls.clear();s.player.respawn(s.spawnPoint.x,s.spawnPoint.y);
-    s.hunt.reset();s.cameras.main.centerOn(s.player.x,s.levelHeight/2);
+    s.hunt.reset();s.pack?.rewind();s.cameras.main.centerOn(s.player.x,s.levelHeight/2);
     s.cameras.main.fadeIn(520,8,23,33);
     AudioManager.playTone(363,'sine',.74,.14,.001,86);
     this.refresh();s.saveProgress();
     s.session.bus.emit('story:loop',{loops:w.story.loops,expired});
-    s.exploration.notify((expired?'Pukul 18.00. Waktu berulang.':'Waktu diputar kembali.')+'  •  Putaran '+(w.story.loops+1)+'\n'+
+    s.exploration.notify((expired?'Pukul 18.00. Waktu berulang.':'Waktu diputar kembali.')+'  •  Kutuk +18  •  Putaran '+(w.story.loops+1)+'\n'+
       (w.story.heard?'Sandi tetap ada di jurnal. Temui Dimas.':'Ke radio gardu. Bendera aktif masih bisa dipakai.'));
   }
   finish(){this.box.setVisible(false);for(const a of this.stations)a.flag.setVisible(false);}

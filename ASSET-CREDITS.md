@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.4
+# Kredit aset Misteri KKN v0.5
+
+- Ikon enam racikan, empat bahan, tas dan besek digambar per piksel di `src/survival/FieldArt.js`. Kabut merah, penanda jalur dan efek bekal digambar oleh Phaser. Versi ini memakai kembali panorama, karakter dan audio dari versi sebelumnya.
 
 - Sprite Dimas, radio HT, Pocong dan Bayangan digambar per piksel dalam kode di `src/horror/PixelArt.js`. Sorot senter, umpan, kabut, penanda sergapan dan panel dialog digambar dengan Phaser. Nada peringatan, detak dan sinyal baru disintesis oleh AudioManager.
 

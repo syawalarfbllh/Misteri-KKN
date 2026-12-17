@@ -37,6 +37,16 @@ export default class RouteMap extends Phaser.Scene{
     for(const b of s.geometry.ledges)g.fillStyle(0xc5ae79).fillRect(px(b.left),py(b.top),b.w*824/s.levelWidth,3);
     const br=bridgeRect(s.levelConfig);
     if(world.bridgeOpen)g.fillStyle(0xa4efcc).fillRect(px(br.left),py(br.top),br.w*824/s.levelWidth,4);
+    if(s.pack){
+      for(const zone of s.pack.layout.fog){
+        g.fillStyle(0xdc6266,.85).fillRect(px(zone.left),py(zone.bottom)-6,px(zone.right)-px(zone.left),5);
+      }
+      for(const n of s.pack.layout.baskets){
+        if(s.pack.state.sealed.includes(n.index))continue;
+        const x=px(n.x),y=py(n.y)-10;
+        g.fillStyle(0xff927a).fillTriangle(x-4,y,x,y-6,x+4,y).fillTriangle(x-4,y,x,y+6,x+4,y);
+      }
+    }
     const doorX=px(exp.door.x),doorY=py(exp.door.y)-8;
     g.lineStyle(2,0xd8b1ff).strokeRect(doorX-3,doorY-6,7,13);
     const t=model.switch;
@@ -55,7 +65,7 @@ export default class RouteMap extends Phaser.Scene{
     text(68,211,'●  Kamu',13,'#76efff');text(159,211,'■  Catatan',13,'#ffda88');
     text(267,211,world.bridgeOpen?'●  Jembatan terbuka':'●  Tuas jembatan',13,world.bridgeOpen?'#9ddfb2':'#ff9b78');
     text(430,211,world.secret?'□  Segel terbuka':world.pages.length>=2?'□  Ruang rahasia terbuka':'□  Pintu   ·   2 catatan',13,'#d8b1ff');
-    text(658,211,world.bridgeOpen?'Jalur bawah tersambung.':'Tuas   ·   1 catatan + E',13);
+    text(658,211,'◆  Besek      ▬  Kabut merah',13,'#ff9981');
     text(67,244,'Catatan lapangan',19,'#ffe0a2');
     const rows=[];
     for(let i=0;i<3;i++){
@@ -85,7 +95,7 @@ export default class RouteMap extends Phaser.Scene{
       button(202+278*cp.id,451,259,(cp.id+1)+'  ·  '+(cp.active?name:'Belum aktif'),allowed,()=>this.travel(cp.id));
     }
     button(732,490,304,touch?'Kembali ke permainan':'Kembali ke permainan  [Esc]',true,()=>this.close());
-    text(68,490,s.quest?'▼  Misi  •  '+s.quest.label:'Catatan memberi poin tambahan. Tujuan utama tetap posko.',13,'#aabcb8');
+    text(68,490,s.quest?'▼  '+s.quest.label+'     •     Titipan di bendera   '+world.survival.helped.length+'/3':'Catatan memberi poin tambahan. Tujuan utama tetap posko.',13,'#aabcb8');
     this.input.keyboard.on('keydown',this.onKey,this);
     this.events.once('shutdown',()=>this.input.keyboard.off('keydown',this.onKey,this));
   }

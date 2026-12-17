@@ -82,6 +82,7 @@ export class EnvironmentInteraction {
     if(this.lockout||p.controller.dodge>0)return null;
     // Interaction precedence is explicit so E cannot trigger two objects.
     if(this.scene.quest?.interact(input,grounded))return null;
+    if(this.scene.pack?.interact(input,grounded))return null;
     if(this.scene.exploration?.interact(input,grounded))return null;
     if(this.scene.use?.(input,grounded))return null;
     const h=this.hides.find(h=>Math.abs(p.x-h.x)<34&&Math.abs(b.bottom-h.y)<16&&grounded);

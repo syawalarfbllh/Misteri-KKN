@@ -16,7 +16,7 @@ export default class EndingScene extends Phaser.Scene {
   init(data = {}) {
     this.gameMode = data.mode === 'practice' ? 'practice' : 'campaign';
     this.gameSlot = data.slot;
-    this.story=data.story;
+    this.story=data.story;this.helped=data.helped??0;
     this.finalScore = data.score || 0;
     this.totalCoins = data.coins || 0;
     this.totalJamus = data.jamus || 0;
@@ -61,6 +61,9 @@ export default class EndingScene extends Phaser.Scene {
       }
     ];
 
+    if(this.gameMode==='campaign'&&this.helped===3&&this.story?.rescued){
+      this.slides[1].text+='\n\nDi dekat radio tergeletak pesan dari Dimas, Sinta dan Bayu. “Tiga bendera, tiga bekal. Kami sampai karena kamu.”';
+    }
     this.currentSlideIndex = 0;
     this.isTyping = false;
     this.fullText = '';

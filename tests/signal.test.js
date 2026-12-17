@@ -65,7 +65,7 @@ test('Migration copies a schema 3 slot once, leaving original bytes untouched',(
   const raw=JSON.stringify({schema:3,level:2,coins:[1],jamus:[0],ghosts:[2],pages:[1],score:60,completed:[1],savedAt:45,
     location:{flags:['rumah-tua'],visited:['hutan-larangan','rumah-tua'],spawn:'rumah-tua'}});
   storage.setItem('kkn_save_slot_v3_2',raw);const save=repo.load(2);
-  assert.equal(save.schema,4);assert.equal(save.migrated,true);assert.equal(save.savedAt,45);
+  assert.equal(save.schema,5);assert.equal(save.migrated,true);assert.equal(save.savedAt,45);
   assert.equal(save.checkpoint,1);assert.deepEqual(save.completed,[1]);assert.equal(save.score,60);
   assert.deepEqual(save.earnedJamus,[0]);assert.deepEqual(save.earnedGhosts,[2]);
   assert.equal(objective(save.story,2),'cabin');assert.ok(storage.getItem(slotKey(2)));

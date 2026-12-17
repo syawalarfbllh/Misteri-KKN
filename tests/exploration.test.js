@@ -85,11 +85,11 @@ test('editor geometry derives gaps from sorted union and excludes campaign-only 
  const save=fitSnapshot({pages:[0],zones:[1],bridgeOpen:true,secret:true},{grounds:land});
  assert.deepEqual([save.pages,save.zones,save.bridgeOpen,save.secret],[[],[],false,false]);
 });
-test('v2 save imported once, left intact after v4 clear and never resurrected',()=>{
+test('v2 save imported once, left intact after v5 clear and never resurrected',()=>{
  const r=repo(),key='kkn_save_slot_v2_2';
  r.store.writeJSON(key,{schema:2,level:2,completed:[1],checkpoint:1,score:200,coins:[1],savedAt:42});
  const before=r.store.getItem(key),s=r.load(2);
- assert.equal(s.schema,4);assert.equal(s.score,200);assert.equal(s.checkpoint,1);assert.deepEqual(s.pages,[]);
+ assert.equal(s.schema,5);assert.equal(s.score,200);assert.equal(s.checkpoint,1);assert.deepEqual(s.pages,[]);
  assert.equal(r.store.readJSON(slotKey(2)).location.spawn,'rumah-tua');
  r.clear(2);assert.equal(r.load(2),null);assert.equal(r.store.getItem(key),before);
 });

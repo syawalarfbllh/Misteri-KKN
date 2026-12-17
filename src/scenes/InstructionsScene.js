@@ -50,7 +50,7 @@ export default class InstructionsScene extends Phaser.Scene {
       fontSize:'14px',fontFamily:'Georgia,serif',color:'#ecdabb'
     }).setOrigin(.5);
     const touch=isTouch(this);
-    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',J:'MISI',L:'SENTER',C:'UMPAN'};
+    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',I:'TAS',X:'ITEM',J:'MISI',L:'SENTER',C:'UMPAN'};
     const card=(x,y,title,items)=>this.createInstructionCard(x,y,430,175,title,'#f4d188',touch?
       items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>labels[k]||k),
         desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items);
@@ -69,14 +69,14 @@ export default class InstructionsScene extends Phaser.Scene {
     card(255,368,'PETA DAN CATATAN',[
       {keycaps:['TAB'],desc:'Buka peta atau baca ulang catatan yang ditemukan.'},
       {keycaps:['E'],desc:'Aktifkan tuas jembatan setelah mendapat satu catatan.'},
-      {keycaps:['E'],desc:'Dua catatan membuka pintu berlambang wajik.'},
-      {note:'Sentuh bendera untuk merekam titik aman. Saat berpijak, pilih bendera aktif di peta untuk kembali.'}
+      {keycaps:['I','X'],desc:'Buka tas atau pakai racikan di kanan atas.'},
+      {note:'Barter dan titipkan bekal di bendera. Dua catatan membuka ruang rahasia. Pecahkan segel untuk mengurangi kutukan.'}
     ]);
     card(705,368,'SINYAL MAGRIB',[
       {keycaps:['E','J'],desc:'Bicara atau buka jurnal misi dalam petualangan.'},
       {keycaps:['L'],desc:'Sorot Kuntilanak. Tatap Bayangan agar ia diam.'},
       {keycaps:['C'],desc:'Alihkan Pocong dengan suara di belakangmu.'},
-      {note:'Hindari arah panah merah saat hantu menyergap. Ambil jamu agar kebal sementara.'}
+      {note:'Hindari panah sergapan. Lompati kabut merah atau racik pelita. Berlindung di pondok memulihkan kewarasan.'}
     ]);
 
     // 4. Tombol Aksi Bawah

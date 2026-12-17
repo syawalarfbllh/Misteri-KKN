@@ -1,3 +1,4 @@
+import {FieldPack} from '../survival/FieldPack.js';
 import {preparePixels} from '../horror/PixelArt.js';
 import {HuntSystem} from '../horror/HuntSystem.js';
 import {FieldMission} from '../story/FieldMission.js';
@@ -90,7 +91,7 @@ export default class GameScene extends Phaser.Scene {
 
     // 8. Karakter Mahasiswa KKN
     preparePixels(this);
-    this.quest=null;this.hunt=null;
+    this.quest=null;this.hunt=null;this.pack=null;
     this.exploration=null;
     this.interaction = null;
     this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
@@ -123,6 +124,7 @@ export default class GameScene extends Phaser.Scene {
       this.quest=new FieldMission(this);
       this.exploration?.syncLabel();
     }
+    if(this.exploration)this.pack=new FieldPack(this);
     this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
@@ -191,6 +193,8 @@ export default class GameScene extends Phaser.Scene {
 
     if (!this.player) return;
 
+    this.pack?.controls();
+    if(this.isPaused)return;
     // Perbarui pergerakan & animasi karakter
     this.player.update(time, delta);
     if(this.isPaused)return;
@@ -204,6 +208,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Perbarui pergerakan patroli hantu
     this.hunt.update(delta);
+    this.pack?.update(delta);
 
     // Tick combo koin & aura jamu (berbasis waktu nyata, bukan frame)
     if (!this.isPaused) {
@@ -410,6 +415,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   syncSession() {
+    this.pack?.sync();
     this.session.world.updateVitals({ score: this.score, lives: this.playerLives, deaths: this.deathCount });
   }
 
@@ -566,7 +572,7 @@ export default class GameScene extends Phaser.Scene {
   reachGoal(player, zone) {
     if (this.isLevelCompleted || player.isDead || this.transitioning) return;
     if(this.isPaused||this.quest&&!this.quest.permitGoal())return;
-    this.hunt.finish();this.quest?.finish();
+    this.pack?.finish();this.hunt.finish();this.quest?.finish();
     this.isLevelCompleted = true;
     this.interaction.clear();
     this.touchControls?.visible(false);
@@ -686,13 +692,19 @@ export default class GameScene extends Phaser.Scene {
       }
     ).setOrigin(0.5).setScrollFactor(0).setDepth(151);
 
-    const nextPromptText = this.session.mode === GAME_MODES.EDITOR
+    if(this.pack){
+      const v=this.pack.state;
+      const line='Waras '+Math.floor(v.sanity)+'    •    Kutukan '+Math.floor(v.curse)+(this.quest?'    •    Titipan regu '+v.helped.length+'/3':'');
+      this.add.text(centerX,centerY+46,line,{fontFamily:'Georgia,serif',fontSize:'12px',color:'#a0dcc2'})
+        .setOrigin(.5).setScrollFactor(0).setDepth(151);
+    }
+    const nextPromptText = this.touchControls.enabled?'Pilih tombol di bawah untuk melanjutkan.':this.session.mode === GAME_MODES.EDITOR
       ? '[SPASI / ENTER] Kembali ke editor • [R] Uji ulang'
       : isFinalLevel
       ? '[SPASI / ENTER] Cerita Penutup   •   [R] Ulangi Level'
       : `[SPASI / ENTER] Level ${this.currentLevel + 1}   •   [R] Ulangi Level`;
 
-    const promptText = this.add.text(centerX, centerY + 62, nextPromptText, {
+    const promptText = this.add.text(centerX, centerY + 67, nextPromptText, {
       fontSize: '11px',
       color: '#8a8574',
       fontFamily: 'Georgia, serif'
@@ -782,6 +794,7 @@ export default class GameScene extends Phaser.Scene {
       this.scene.start('EndingScene', {
         score: this.score,
         story: this.session.world.snapshot().story,
+        helped:this.session.world.state.survival.helped.length,
         coins: this.collectedCoins,
         jamus: this.collectedJamus,
         mode: this.session.mode,
@@ -866,7 +879,7 @@ export default class GameScene extends Phaser.Scene {
     const rp = this.getRespawnPoint();
     this.player.respawn(rp.x, rp.y);
     this.exploration?.reset();
-    this.hunt?.reset();this.quest?.refresh();
+    this.hunt?.reset();this.pack?.restore();this.quest?.refresh();
     this.updateHUD();
     this.saveProgress();
   }
@@ -889,7 +902,8 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
 
-    if(!this.hunt.canHarm(ghost))return;
+    if(!this.hunt.canHarm(ghost)||player.invulnerable)return;
+    if(this.pack?.onHit())return;
     // COMBO PECAH: kena hantu memutus rantai multiplier
     if (this.comboMultiplier > 1) {
       this.comboMultiplier = 1;
@@ -931,6 +945,7 @@ export default class GameScene extends Phaser.Scene {
     // nyawa habis → restart penuh dari awal level (jumlah kematian tetap tercatat).
     if (this.player.isDead || this.isLevelCompleted) return;
 
+    this.pack?.onFall();
     this.deathCount += 1;
     this.playerLives -= 1;
     this.updateHearts();
@@ -973,7 +988,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.comboMultiplier > 1 && this.comboTimer > 0) {
       const viewW = this.scale.width;
       this.comboText
-        .setPosition(viewW / 2 - 40, 88)
+        .setPosition(viewW / 2 + 94, 181)
         .setText(`COMBO x${this.comboMultiplier}`)
         .setVisible(true)
         .setAlpha(0.55 + 0.45 * (this.comboTimer / COMBO_CHAIN_MS));

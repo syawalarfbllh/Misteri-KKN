@@ -7,7 +7,7 @@ export function dialogue(m,level,site){
     const memory=m.choice==='proof'?'Di balik gerbang, putar bunyi pita kaset.':
       m.choice==='guide'?'Di balik gerbang, nyalakan lampu teras.':
       m.heard?'Sandi Naya tersimpan. Ketuk '+code+'.':
-      m.kit?'Saat lonceng pukul 18.00 berbunyi, waktu kembali ke 17.56.':'Ambil HT dari Dimas. Ingatanmu akan bertahan saat waktu berulang.';
+      m.kit?'Lonceng pukul 18.00 memutar waktu ke 17.56. Isi tas bertahan. Kutukan naik 18 poin.':'Ambil HT dari Dimas. Ingatanmu akan bertahan saat waktu berulang.';
     return {name:'Catatan Rangga',title:'Jejak sinyal',text:describe(m,level)+'\n\n'+memory,
       options:[...(goal==='rewind'?[['rewind','Putar waktu ke 17.56']]:[]),['guide','Panduan menghadapi hantu'],['close','Kembali ke perjalanan']]};
   }

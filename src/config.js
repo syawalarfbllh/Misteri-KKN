@@ -1,3 +1,4 @@
+import PackScene from './scenes/PackScene.js';
 import RadioScene from './scenes/RadioScene.js';
 import Phaser from 'phaser';
 import BootScene from './scenes/BootScene.js';
@@ -52,6 +53,7 @@ export const GameConfig = {
     LevelEditorScene, // editor level (dev)
     SecretRoom,
     RadioScene,
+    PackScene,
     RouteMap,
     GameScene,        // gameplay inti
     PauseMenuScene,   // overlay: menu jeda

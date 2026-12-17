@@ -1,3 +1,4 @@
+import { cleanSurvival, restartChapter } from '../survival/Supplies.js';
 import { cleanStory } from '../story/Signal.js';
 import { asInt, validLevel } from './GameRules.js';
 import { EventBus, EVENTS } from './EventBus.js';
@@ -8,6 +9,7 @@ export function sanitizeSnapshot(input = {}) {
   const raw = input && typeof input === 'object' ? input : {};
   const levelStartScore = asInt(raw.levelStartScore);
   const result = {
+    survival:cleanSurvival(raw.survival,validLevel(raw.level)),
     story:cleanStory(raw.story,validLevel(raw.level)),
     earnedJamus:ids(raw.earnedJamus??raw.jamus),earnedGhosts:ids(raw.earnedGhosts??raw.ghosts),
     level: validLevel(raw.level), levelStartScore,
@@ -62,7 +64,7 @@ export class WorldState {
   }
   reset(lives, keepDeaths = false) {
     this.state = sanitizeSnapshot({ level: this.state.level, levelStartScore: this.state.levelStartScore,
-      score: this.state.levelStartScore, archive:this.state.archive, story:this.state.story, lives, deaths: keepDeaths ? this.state.deaths : 0 });
+      score: this.state.levelStartScore, survival:restartChapter(this.state.survival),archive:this.state.archive, story:this.state.story, lives, deaths: keepDeaths ? this.state.deaths : 0 });
     this.bus.emit(EVENTS.RESET, this.snapshot());
   }
 }
