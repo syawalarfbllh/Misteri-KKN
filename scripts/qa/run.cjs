@@ -16,6 +16,7 @@ for(const name of ['survival','surfaces','state','route','upper','maps','room'])
 }
 for(const name of ['scenes','haunt','loop','pack'])check(name);
 check('pack',1,true);
+check('trials');check('trials',1,true);
 check('campaign');
 check('campaign',2,true);
 check('campaign',1,false,true);

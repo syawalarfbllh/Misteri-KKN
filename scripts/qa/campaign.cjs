@@ -109,11 +109,23 @@ module.exports=async({game,s,step,shot})=>{
      sc.key({code:'KeyH'});assert.equal(sc.cue,puzzle.hint());
      for(let j=0;j<19&&!puzzle.won;j++)hit(puzzle.hint());
      assert.ok(puzzle.won);assert.equal(time,s.hunt.director.elapsed);
+     if(i===2)snap('solved'+level);
+     const pending=s.quest.seals.trial;
+     if(pending){
+       assert.equal(s.session.repository.load(slot).relays,i);
+       assert.ok(s.quest.seals.gates[i].block.body.enable);
+       assert.equal(s.quest.seals.unlock(i),false);
+     }
+     sc.leave.area.emit('pointerdown');step(24);
+     if(pending){
+       assert.ok(game.scene.isPaused('GameScene'));
+       require('./play-trial.cjs')({game,step,snap});
+       assert.equal(s.quest.seals.trial,null);
+     }
+     assert.ok(game.scene.isActive('GameScene'));
      assert.equal(s.session.repository.load(slot).relays,i+1);
      assert.equal(s.quest.seals.gates[i].block.body.enable,false);
      assert.equal(s.quest.seals.unlock(i),false);
-     if(i===2)snap('solved'+level);
-     sc.leave.area.emit('pointerdown');step(24);assert.ok(game.scene.isActive('GameScene'));
      if(i===1&&level===1){
        const save=s.session.repository.load(slot);
        restart(save);

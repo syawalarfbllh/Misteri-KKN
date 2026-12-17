@@ -1,12 +1,20 @@
-# Misteri KKN • Jalur Panjang
+# Misteri KKN • Penjaga Kutukan
 
-**v0.6.1 · Perluasan Suara Keenam · 17 Desember 2026**
+**v0.7 · Tahap 7 · 17 Desember 2026**
 
 ## Cara paling cepat di Windows
 
 Kalau ingin langsung bermain, unduh HTML **Main-Langsung** atau ekstrak **Windows-Offline.zip** dengan **Ekstrak Semua**. Buka file HTML itu dari folder Unduhan memakai Edge atau Chrome. Pilih **Mulai Petualangan**. Klik satu kali di menu untuk mengaktifkan audio dan tekan **F** untuk layar penuh. Keduanya memuat permainan yang sama. Kode sumber dan paket hosting disediakan terpisah.
 
-Bila tautan ZIP gagal, cari “Misteri-KKN-v0.6.1” di daftar file tersimpan ChatGPT pada akun yang sama dan unduh kembali. Selesai mengunduh, periksa bahwa ekstensi file berakhir dengan .html atau .zip. Unduhan yang belum selesai tidak bisa dibuka.
+Bila tautan ZIP gagal, cari “Misteri-KKN-v0.7” di daftar file tersimpan ChatGPT pada akun yang sama dan unduh kembali. Selesai mengunduh, periksa bahwa ekstensi file berakhir dengan .html atau .zip. Unduhan yang belum selesai tidak bisa dibuka.
+
+## Langsung mencoba Tahap 7
+
+Pilih **Latihan Boss** di menu utama lalu tekan **1**, **2** atau **3**. Di layar sentuh, ketuk kartu lawan. Untuk demo singkat, mulai dari Bayangan Rangga. Amati satu gerakan yang berbeda, dekati penirunya lalu tekan **E**. Tekan **H** untuk menonton ulang.
+
+![Menu latihan dengan tiga topeng](docs/pratinjau/v0.7/latihan.png)
+
+Ketiga lawan juga menghadang Rangga di jalur cerita sesudah teka-teki tertentu. Di Telaga Sunyi, dengarkan Sinta. Di Teras Batu, perhatikan gerakan Rangga. Di Pelataran, putuskan tiga rantai sebelum lari ke gerbang. [Panduan Tahap 7](docs/TAHAP-7.md) menjelaskan bantuan teman dan cara melanjutkan dari fase terakhir.
 
 ## Cerita
 
@@ -22,7 +30,7 @@ Setiap bab kini memiliki enam area dengan enam bendera. Selesaikan tiga segel di
 
 - Pilih slot kosong lalu **Mulai Petualangan** untuk mengalami ketiga bab. Nama teman di atas karakter menandai percakapan. Tekan **E** atau **AKSI** saat berdiri di dekatnya.
 - Ikuti **MISI** untuk tujuan utama. Buka **BUKTI** untuk menyambungkan petunjuk, melihat kepercayaan regu atau membaca riwayat. Keduanya menghentikan hitungan waktu.
-- **Latihan Level** langsung membuka medan tanpa cerita dan tanpa mengubah perjalanan. Untuk memeriksa semua penambahan, baca [catatan Tahap 6](docs/TAHAP-6.md). [Panduan bercabang](docs/RUTE-CERITA-v0.6.1.md) berisi jawaban dan akhir cerita.
+- **Latihan Level** langsung membuka medan tanpa cerita dan tanpa mengubah perjalanan. Untuk memahami misi sebelumnya, baca [catatan Tahap 6](docs/TAHAP-6.md). [Panduan bercabang](docs/RUTE-CERITA-v0.6.1.md) berisi jawaban dan akhir cerita.
 - **Arsip akhir cerita** di menu utama menyimpan lima kemungkinan akhir. Judul akhir yang belum ditemukan tetap dirahasiakan. Progres tersimpan di browser yang dipakai.
 
 ## Agar musik terdengar
@@ -50,11 +58,11 @@ Halaman index.html dan play.html pada proyek ini memakai modul ES dan perlu dibu
 
 ## Demo untuk dosen
 
-1. Tunjukkan tombol **Uji Musik** di menu utama. Mulai petualangan. Perhatikan musik berpindah dari pembuka ke desa.
+1. Buka **Latihan Boss**, pilih satu kartu dan peragakan satu fase. Tekan Esc, pilih **Daftar lawan** lalu kembali ke menu. Tunjukkan **Pengaturan Suara → Uji Musik**. Mulai petualangan. Perhatikan musik berpindah dari pembuka ke desa.
 2. Temui Dimas, pilih alat dan buka jurnal. Tunjukkan bahwa jam berhenti saat membaca. Cari radio sebelum jembatan. Dengarkan ketukan, putar waktu, lalu berikan sandi kepada Dimas.
 3. Bicara lagi dengan Dimas untuk membagi tugas. Cari jam gardu yang ditandai lingkaran hijau. Buka **BUKTI → Regu KKN** sebelum dan sesudah membagikan informasi. Setel pemancar di tiga segel sesudah sawah.
-4. Di hutan, temui Sinta di dekat peti dan cari radio rumah tua. Pilih tanda khusus dengan Naya. Dengarkan tawarannya dan periksa kaset di kanan radio. Tirukan ketukan di tiga penanda.
-5. Di candi, temui Bayu lalu teliti prasasti. Nyalakan tiga baris pelita di jalur baru. Setelah jurang terakhir, ulangi tanda di gerbang dan buka papan bukti dari dialog terakhir. Coba satu pasangan keliru, lalu hubungkan kartu yang menjawab pertanyaan sama. Pilih tindakan dan capai posko.
+4. Di hutan, temui Sinta di dekat peti dan cari radio rumah tua. Pilih tanda khusus dengan Naya. Dengarkan tawarannya dan periksa kaset di kanan radio. Tirukan ketukan di tiga penanda. Di penanda kedua, bunyikan tiga lonceng ketika Penghuni Hutan tertidur.
+5. Di candi, temui Bayu lalu teliti prasasti. Nyalakan pelita. Hadapi Bayangan Rangga di pilar pertama dan Penjaga Kutukan di pilar ketiga. Setelah jurang terakhir, ulangi tanda di gerbang dan buka papan bukti dari dialog terakhir. Coba satu pasangan keliru, lalu hubungkan kartu yang menjawab pertanyaan sama. Pilih tindakan dan capai posko.
 6. Periksa **Arsip akhir cerita**. Gunakan [lembar evaluasi](docs/PLAYTEST-v0.6.md) untuk menguji pemahaman cerita, pilihan, kontrol dan audio di perangkat lain.
 
 ## Kontrol
@@ -83,6 +91,9 @@ Halaman index.html dan play.html pada proyek ini memakai modul ES dan perlu dibu
 | C | UMPAN | Menaruh pengalih suara di belakang Rangga |
 | 1–3 atau panah dan Enter | Ketuk jawaban | Memilih jawaban dalam dialog |
 | 1–6, H dan R di panel segel | Ketuk tombol, Petunjuk, Ulangi | Pilih simbol, minta langkah berikutnya atau ulangi teka-teki |
+| 1–3 di Latihan Boss | Ketuk kartu | Memilih lawan tanpa mengubah progres cerita |
+| H saat memilih bayangan | Lihat ulang | Mengulang contoh dan gerak tiga bayangan |
+| Enter di panel arena | Mulai, Lanjut atau Ulangi fase | Melanjutkan sesuai isi panel |
 | Tab | PETA | Melihat tujuan, membaca catatan dan berpindah ke bendera aktif |
 | Esc atau P | MENU atau Tutup | Jeda atau tutup panel. M untuk suara saat bermain di komputer |
 | F | Layar penuh | Beralih tampilan jika tersedia |
@@ -90,17 +101,18 @@ Halaman index.html dan play.html pada proyek ini memakai modul ES dan perlu dibu
 
 ## Publikasi web
 
-Ekstrak paket **Misteri-KKN-v0.6.1-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Pastikan server mengenali audio/mpeg dan sebaiknya mendukung permintaan bagian berkas MP3 (HTTP 206). Tidak ada akun game yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
+Ekstrak paket **Misteri-KKN-v0.7-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Pastikan server mengenali audio/mpeg dan sebaiknya mendukung permintaan bagian berkas MP3 (HTTP 206). Tidak ada akun game yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
 
 Untuk uji lokal paket web, buka terminal di folder hasil ekstrak lalu jalankan `python3 -m http.server 8080 --bind 127.0.0.1`. Buka **http://127.0.0.1:8080/**. Periksa izin aset warisan, khususnya audio, sebelum distribusi publik. Rujuk [kredit aset](ASSET-CREDITS.md).
 
 ## Dokumentasi dan pengujian
 
+- [Panduan arena dan perubahan Tahap 7](docs/TAHAP-7.md)
 - [Karakter, sistem bukti, musik dan simpanan v0.6](docs/TAHAP-6.md)
 - [Aturan bekal, kutukan, titipan dan migrasi simpanan](docs/TAHAP-5.md)
 - [AI, cerita, kontrol dan simpanan v0.4](docs/TAHAP-4.md)
 - [Perubahan, desain area dan kompatibilitas](docs/TAHAP-3.md)
-- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.6.1.md)
+- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.7.md)
 - [Prompt tiga panorama baru](docs/PROMPTS-v0.3.md)
 - [Rencana desain jangka panjang](docs/DESIGN-BLUEPRINT.md) dan [README v0.5](docs/README-v0.5.md)
 

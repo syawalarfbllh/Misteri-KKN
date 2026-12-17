@@ -3,7 +3,7 @@ Needs FFmpeg with libwebp and libmp3lame. Does not modify the source assets."""
 from pathlib import Path
 import argparse,base64,json,re,subprocess as sp,zipfile,mimetypes
 ROOT=Path(__file__).resolve().parents[1]
-BASE='Misteri-KKN-v0.6.1'
+BASE='Misteri-KKN-v0.7'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out',type=Path,default=ROOT.parent)
 out=parser.parse_args().out.resolve()

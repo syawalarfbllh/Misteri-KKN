@@ -117,12 +117,12 @@ test('Sanitizing a snapshot drops bad stacks, unknown keys, invalid IDs and impo
   assert.deepEqual(s.sealed,[1]);assert.equal(s.ward,false);assert.equal(s.quick,'wedang');
   assert.deepEqual([s.lamp,s.silent,s.curse,s.sanity],[0,15000,100,0]);
 });
-test('A schema 4 save wins over v3, preserves its original bytes and imports into v7 only once',()=>{
+test('A schema 4 save wins over v3, preserves its original bytes and imports into v8 only once',()=>{
   const repo=isolated(),store=repo.store,raw=JSON.stringify({schema:4,level:2,completed:[1],score:930,archive:{1:[0,2]},
     story:{kit:'echo',choice:'proof',warned:true,loops:2},savedAt:42,location:{visited:['rumah-tua'],flags:['rumah-tua'],spawn:'rumah-tua'}});
   store.setItem('kkn_save_slot_v4_2',raw);store.writeJSON('kkn_save_slot_v3_2',{schema:3,level:1,score:10});
   store.setItem('kkn_imported_v4_2','1');
-  const save=repo.load(2);assert.equal(save.schema,7);assert.equal(save.savedAt,42);assert.equal(save.score,930);
+  const save=repo.load(2);assert.equal(save.schema,8);assert.equal(save.savedAt,42);assert.equal(save.score,930);
   assert.equal(save.story.kit,'echo');assert.equal(save.story.choice,'proof');assert.equal(save.checkpoint,1);
   assert.deepEqual(save.archive,{1:[0,2]});assert.deepEqual(save.survival,fresh());assert.ok(store.getItem(slotKey(2)));
   repo.clear(2);assert.equal(repo.load(2),null);assert.equal(store.getItem('kkn_save_slot_v4_2'),raw);

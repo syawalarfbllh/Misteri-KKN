@@ -1,0 +1,4 @@
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS boss guardian campaign 4 16.2s 0 hits
+PASS keyboard states, cleared third chain, persisted chase, loss, retry, pause, exit, reload and one unlock

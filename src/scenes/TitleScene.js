@@ -35,6 +35,7 @@ function buildMenuItems() {
         : 'LATIHAN LEVEL',
       action: 'levelselect'
     },
+    { label: 'LATIHAN BOSS', action: 'trials' },
     { label: 'TOKO SKIN', action: 'skinstore' },
     { label: 'PETUNJUK PERMAINAN', action: 'instructions' },
     { label: 'PENGATURAN SUARA', action: 'audio' },
@@ -269,6 +270,9 @@ export default class TitleScene extends Phaser.Scene {
       case 'levelselect':
         this.go('LevelSelectScene');
         break;
+      case 'trials':
+        this.go('TrialSelect');
+        break;
       case 'skinstore':
         this.go('SkinStoreScene');
         break;
@@ -384,7 +388,7 @@ export default class TitleScene extends Phaser.Scene {
     const left = 58;
     this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
     this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
-    this.titleSub.setText('JALUR PANJANG   •   v0.6.1').setFontSize('13px').setPosition(left+3,139);
+    this.titleSub.setText('PENJAGA KUTUKAN   •   v0.7').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
     this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 

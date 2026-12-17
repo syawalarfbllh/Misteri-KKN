@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.6.1
+# Kredit aset Misteri KKN v0.7
+
+- Ketiga topeng, mahkota, mata, rantai, lonceng dan rintangan arena digambar dengan Canvas atau Phaser dalam src/encounters. Efek gema memakai ulang animasi pemain dengan siluet bergaris. Nada peringatan dibuat lewat sintesis. Tahap 7 memakai panorama dan musik bab yang sudah ada.
 
 - Pilar, simbol, indikator frekuensi, lentera dan pelita dibuat dalam kode Phaser untuk perluasan Jalur Panjang. Bunyi interaksi memakai nada sintesis. Versi HTML offline mengompresi salinan PNG ke WebP dan musik ke MP3 stereo 64 kbps. Aset sumber tidak ditimpa.
 

@@ -1,3 +1,4 @@
+import {readTrial} from '../encounters/Trials.js';
 import { cleanSurvival, restartChapter } from '../survival/Supplies.js';
 import { cleanStory } from '../story/Signal.js';
 import { asInt, validLevel } from './GameRules.js';
@@ -22,6 +23,7 @@ export function sanitizeSnapshot(input = {}) {
     bridgeOpen: raw.bridgeOpen===true, secret:raw.secret===true,
     coins: ids(raw.coins), jamus: ids(raw.jamus), ghosts: ids(raw.ghosts), checkpoints: ids(raw.checkpoints)
   };
+  result.trial=readTrial(raw.trial,result.level,result.relays);
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoints.push(result.checkpoint);
   return result;
 }
@@ -32,7 +34,7 @@ export function fitSnapshot(input, config) {
     result[paid]=ids([...result[paid],...result[kind]]).filter(id=>id<(config[kind]?.length??0));
   }
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoint = null;
-  if(!config.exploration){ result.relays=0; result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
+  if(!config.exploration){ result.trial=null;result.relays=0; result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
   return result;
 }
 export class WorldState {

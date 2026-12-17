@@ -27,8 +27,8 @@ export const SEALS=[null,{
   rule:'Nyalakan semua pelita. Setiap tombol membalik keadaan pelita itu dan tetangga di kiri dan kanan.',
   messages:[
     'Rangga • “Di bawah satu pelita ada dua bayanganku. Yang satu terus bergerak saat aku berhenti.”',
-    'Rangga • “Bayangan kedua lepas dari kakiku. Ia berlari ke gerbang sambil memanggil Naya.”',
-    'Naya • “Aku melihat cahayamu! Temui aku di radio setelah jurang terakhir. Ingat tanda kita.”'
+    'Rangga • “Bayangan itu berlari ke gerbang. Aku harus sampai di sana sebelum ia menemukan Naya.”',
+    'Naya • “Pelita terakhir menyala, tapi gerbang belum terbuka. Ga, ada yang menjaga ketiga rantainya!”'
   ]
 }];
 function flip(cells,index){

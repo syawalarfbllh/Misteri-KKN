@@ -17,7 +17,7 @@ export class SaveRepository {
     if (this.store.getItem(MIGRATION_KEY)) return;
     const legacy = this.store.readJSON(LEGACY_KEY);
     // Old save conflated current score and completed score. Preserve level, not ambiguous points.
-    if (!this.store.getItem(slotKey(1)) && ![2,3,4,5,6].some(v=>this.store.getItem(versionKey(v,1))||this.store.getItem(importedKey(1,v))) && legacy && LEVEL_IDS.includes(legacy.level)) {
+    if (!this.store.getItem(slotKey(1)) && ![2,3,4,5,6,7].some(v=>this.store.getItem(versionKey(v,1))||this.store.getItem(importedKey(1,v))) && legacy && LEVEL_IDS.includes(legacy.level)) {
       this.write(1, { level: legacy.level, lives: 3 }, legacy.completed, { migrated: true, savedAt: legacy.savedAt });
     }
     this.store.setItem(MIGRATION_KEY, '1');
@@ -26,7 +26,7 @@ export class SaveRepository {
     this.migrateLegacy();
     if (!this.store.getItem(importedKey(slot))) {
       if (!this.store.getItem(slotKey(slot))) {
-        for (const version of [6,5,4,3,2]) {
+        for (const version of [7,6,5,4,3,2]) {
           const previous=this.store.readJSON(versionKey(version,slot));
           if(previous?.schema===version && LEVEL_IDS.includes(previous.level)){
             this.write(slot,readLocation(previous),previous.completed,{migrated:true,savedAt:previous.savedAt});

@@ -1,3 +1,4 @@
+import {Apparitions} from './Apparitions.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
@@ -33,6 +34,7 @@ export class HuntSystem {
     this.panel.add([this.levelBg,this.levelText]);
     this.caution=draw(545,174,'',14).setBackgroundColor('#121624').setPadding(9,5).setVisible(false);
     this.panel.add(this.caution);
+    this.apparitions=new Apparitions(scene);
     this.fx=scene.add.graphics().setDepth(8);
     this.tint=scene.add.rectangle(480,270,960,540,0x6c797b,0).setScrollFactor(0).setDepth(12);
     this.signs=scene.ghosts.getChildren().map(()=>scene.add.text(0,0,'',{
@@ -52,7 +54,7 @@ export class HuntSystem {
   reset(){
     this.light=false;this.charge=100;this.cooldown=0;this.lure=null;this.seq=0;
     this.director.reset();this.beat=0;this.wasGrounded=true;this.landing=0;
-    this.fx?.clear();this.signs?.forEach(t=>t.setVisible(false));
+    this.apparitions?.reset();this.fx?.clear();this.signs?.forEach(t=>t.setVisible(false));
   }
   available(){
     const s=this.scene;
@@ -117,6 +119,7 @@ export class HuntSystem {
     const near=all.filter(g=>g.active&&Math.abs(g.x-p.x)<330);
     const pursuing=near.filter(aggressive);
     dir.step(dt,{near:near.length>0,pursuers:pursuing.length,protectedZone,level:s.currentLevel,noise:hero.noise});
+    this.apparitions.update(dt,dir,protectedZone,pursuing.length,this.light);
     const factor={easy:.82,normal:1,hard:1.14}[DifficultyManager.current]??1;
     const world={solids:s.interaction.props().filter(o=>o.body.enable).map(o=>o.body),
       sensitivity:factor*(s.pack?.sensitivity??1)*(dir.current==='echo'?1.12:1),mist:dir.current==='mist',lure:this.lure};
@@ -173,5 +176,5 @@ export class HuntSystem {
       audio(89,39,.18,.12);this.beat=1100-6*dir.pressure;
     }
   }
-  finish(){this.panel.setVisible(false);this.signs.forEach(t=>t.setVisible(false));this.fx.clear();this.tint.setVisible(false);}
+  finish(){this.apparitions.reset();this.panel.setVisible(false);this.signs.forEach(t=>t.setVisible(false));this.fx.clear();this.tint.setVisible(false);}
 }

@@ -65,14 +65,14 @@ test('All reachable temple configurations admit a hint to completion',()=>{
     }
   }
 });
-test('Schema 6 imports once into 7, preserving the old bytes even on delete',()=>{
+test('Schema 6 imports once into 8, preserving the old bytes even on delete',()=>{
   const storage=new SafeStorage(()=>{throw new Error('isolated')});
   const repo=new SaveRepository(storage);
   const old=JSON.stringify({schema:6,level:2,location:{visited:['rumah-tua'],flags:['rumah-tua'],spawn:'rumah-tua'},
     story:{kit:'echo',choice:'proof'},pages:[0,1],score:801,completed:[1],savedAt:1001});
   storage.setItem('kkn_save_slot_v6_2',old);
   const read=repo.load(2);
-  assert.equal(read.schema,7);assert.equal(read.savedAt,1001);assert.equal(read.score,801);
+  assert.equal(read.schema,8);assert.equal(read.savedAt,1001);assert.equal(read.score,801);
   assert.equal(read.checkpoint,1);assert.equal(read.relays,0);assert.deepEqual(read.pages,[0,1]);
   assert.equal(read.story.choice,'proof');
   repo.clear(2);assert.equal(repo.load(2),null);assert.equal(storage.getItem('kkn_save_slot_v6_2'),old);

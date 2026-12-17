@@ -1,3 +1,5 @@
+import TrialScene from './scenes/TrialScene.js';
+import TrialSelect from './scenes/TrialSelect.js';
 import SealScene from './scenes/SealScene.js';
 import ArchiveScene from './scenes/ArchiveScene.js';
 import CaseScene from './scenes/CaseScene.js';
@@ -49,6 +51,8 @@ export const GameConfig = {
     EndingScene,      // cerita penutup
     LevelSelectScene, // pilih level & rating bintang
     LevelEditorScene, // editor level (dev)
+    TrialSelect,
+    TrialScene,
     SealScene,
     SecretRoom,
     RadioScene,
