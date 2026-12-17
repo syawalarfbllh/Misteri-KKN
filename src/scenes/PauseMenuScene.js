@@ -88,6 +88,7 @@ export default class PauseMenuScene extends Phaser.Scene {
       }).setOrigin(1, 0.5).setDepth(2);
 
       label.setInteractive({ useHandCursor: true });
+      label.input.hitArea.setTo(-24,-10,290,41);
       label.on('pointerover', () => this.setIndex(i));
       label.on('pointerdown', () => { this.setIndex(i); this.activate(); });
 
@@ -116,9 +117,8 @@ export default class PauseMenuScene extends Phaser.Scene {
     this.keyP = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
     this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
 
-    // Modal DOM (pengaturan audio) membajak fokus keyboard —
-    // matikan keyboard scene ini selagi modal terbuka agar pintasan tidak nyasar
-    this.input.keyboard.enabled = false;
+    // Scene tidur ketika modal aktif.
+    this.input.keyboard.enabled = true;
 
     // Aktifkan kembali saat scene kembali aktif (kembali dari modal audio)
     this.events.on('resume', () => {
@@ -127,12 +127,7 @@ export default class PauseMenuScene extends Phaser.Scene {
 
     this.setIndex(0);
 
-    // Jaga agar tetap pas saat jendela berubah ukuran (muat ulang tata letak)
-    this.handleResize = () => {
-      this.scene.restart({ returnScene: this.returnScene });
-    };
-    this.scale.on('resize', this.handleResize, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.handleResize, this));
+    // FIT keeps the logical viewport fixed during phone rotation.
   }
 
   update() {

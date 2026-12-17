@@ -1,11 +1,19 @@
 // All training objects derive from official ground/platform coordinates;
-// no modification of collectible/checkpoint ordering (save schema 2).
+// no modification of collectible/checkpoint ordering (upgrade from save schema 2).
 export function traversalLayout(config){
   const grounds=config.grounds??[], platforms=config.platforms??[];
   const groundAt=x=>grounds.find(g=>x>=g.start&&x<g.end);
+  if(config.exploration){
+    const e=config.exploration;
+    const ladder=e.ladders.map(([index,side])=>{
+      const p=platforms[index],edge=p.x+side*p.w/2,x=edge+side*16;
+      return {x,top:p.y-p.h/2,bottom:groundAt(x).y,landingX:edge-side*16};
+    });
+    return {ladder,crate:e.crate,hiding:e.hiding};
+  }
   const ladder=platforms.slice(0,2).map(p=>{
     const x=p.x+p.w*.5+18,g=groundAt(x);
-    return g&&g.y>p.y?{x,top:p.y-p.h*.34,bottom:g.y,landingX:p.x+p.w*.5-20}:null;
+    return g&&g.y>p.y?{x,top:p.y-p.h*.5,bottom:g.y,landingX:p.x+p.w*.5-20}:null;
   }).filter(Boolean);
   const broad=grounds.filter(g=>g.end-g.start>=220);
   const crateGround=broad[0];

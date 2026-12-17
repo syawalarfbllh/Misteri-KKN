@@ -1,8 +1,10 @@
+import {isTouch} from '../ui/MobileShell.js';
+import { Exploration } from '../world/Exploration.js';
 import Phaser from 'phaser';
 import { EnvironmentInteraction } from '../gameplay/EnvironmentInteraction.js';
 import { TouchControls } from '../ui/TouchControls.js';
 import { MovementHUD } from '../ui/MovementHUD.js';
-import { createBackground, createWorldExtents, createPlatforms, createChasms, createGoal } from '../world/WorldGeometry.js';
+import { createBackground, createPlatforms, createGoal } from '../world/WorldGeometry.js';
 import Player from '../entities/Player.js';
 import Ghost from '../entities/Ghost.js';
 import AudioManager from '../utils/AudioManager.js';
@@ -71,29 +73,20 @@ export default class GameScene extends Phaser.Scene {
     // tanpa ini tombol MENU bisa mati setelah keluar-masuk permainan
     this.isPaused = false;
 
-    // 3. Dimensi Dunia Gameplay Diperpanjang (4860px — 3 panel latar)
+    // 3. Dunia 4860 px dengan kamera berasio tetap.
     this.levelWidth = WORLD_BOUNDS.width;
     this.levelHeight = WORLD_BOUNDS.height;
     this.spawnPoint = this.levelConfig.spawnPoint || { x: 100, y: 320 };
 
     this.physics.world.setBounds(0, 0, this.levelWidth, this.levelHeight + 250);
 
-    // 3b. Perpanjangan Visual Dunia (fullscreen): langit di atas & bumi gelap di bawah
-    createWorldExtents(this);
-
-    // 4. Background Panorama Menyatu (2 Panel Mulus)
+    // The scenery, collision shapes and map use the same geometry.
     createBackground(this);
-
-    // 5. Platform & Lantai Segmen Solid Dua Arah Mengikuti Kontur
     createPlatforms(this);
-
-    // 6. Celah Jurang Alami: Bebas kotak/persegi panjang gelap, memperlihatkan background asli secara natural
-    createChasms(this);
-
-    // 7. Penanda Tujuan Akhir (Posko KKN Proporsional)
     createGoal(this);
 
     // 8. Karakter Mahasiswa KKN
+    this.exploration=null;
     this.interaction = null;
     this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
     this.interaction = new EnvironmentInteraction(this);
@@ -119,6 +112,9 @@ export default class GameScene extends Phaser.Scene {
     this.movementHUD = new MovementHUD(this);
     this.touchControls = new TouchControls(this,this.player.controls);
 
+    if(this.levelConfig.exploration)this.exploration=new Exploration(this);
+    this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
+    if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
     this.key1 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
     this.key2 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
@@ -134,6 +130,9 @@ export default class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.transitioning) return;
+    if(this.exploration&&Phaser.Input.Keyboard.JustDown(this.keyMap)&&!this.isLevelCompleted){
+      this.exploration.openMap();return;
+    }
     // Pintasan menu jeda (ESC / P) atau suara langsung (M)
     if (Phaser.Input.Keyboard.JustDown(this.keyEsc) || Phaser.Input.Keyboard.JustDown(this.keyP)) {
       this.openPauseMenu();
@@ -184,6 +183,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Perbarui pergerakan & animasi karakter
     this.player.update(time, delta);
+    this.exploration?.update(delta);
     this.movementHUD.update(delta);
     const cam=this.cameras.main;
     const offset=this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
@@ -215,7 +215,7 @@ export default class GameScene extends Phaser.Scene {
 
   /**
    * Checkpoint: bendera batang kayu di titik aman sepanjang rute.
-   * Disentuh = aktif (kain menyala emas). Jatuh/nyawa habis sesudahnya
+   * Disentuh = aktif (kain menyala emas). Jatuh saat nyawa tersisa
    * = pemain muncul kembali di bendera terakhir, bukan ke awal level.
    */
   createCheckpoints() {
@@ -555,6 +555,7 @@ export default class GameScene extends Phaser.Scene {
     this.isLevelCompleted = true;
     this.interaction.clear();
     this.touchControls?.visible(false);
+    this.exploration?.finish();
     this.movementHUD?.hide();
 
     // RATING BINTANG: hitung persentase koin & jumlah kematian pada level ini,
@@ -592,7 +593,9 @@ export default class GameScene extends Phaser.Scene {
 
     const isFinalLevel = this.currentLevel >= 3;
     const title = isFinalLevel ? 'PERJALANAN TUNTAS' : `${this.levelConfig.title} SELESAI`;
-    const message = isFinalLevel
+    const message = this.exploration
+      ? ('Catatan '+this.session.world.state.pages.length+'/3   •   Area '+this.session.world.state.zones.length+'/3   •   Jembatan '+(this.session.world.state.bridgeOpen?'terbuka':'belum dibuka'))
+      : isFinalLevel
       ? 'Kamu berhasil menembus seluruh misteri dan tiba di Posko Utama KKN.'
       : `Kamu berhasil melintasi area ${this.levelConfig.title}.`;
 
@@ -846,6 +849,7 @@ export default class GameScene extends Phaser.Scene {
 
     const rp = this.getRespawnPoint();
     this.player.respawn(rp.x, rp.y);
+    this.exploration?.reset();
     this.updateHUD();
     this.saveProgress();
   }
@@ -926,22 +930,11 @@ export default class GameScene extends Phaser.Scene {
 
   setupCamera() {
     const cam = this.cameras.main;
-    // Bounds vertikal diperluas (langit & bumi) agar fullscreen tetap rapi
-    cam.setBounds(0, -300, this.levelWidth, this.levelHeight + 460);
-    cam.startFollow(this.player, true, 0.08, 0.08);
-    cam.setDeadzone(60, 30);
-
-    // Saat jendela berubah ukuran, pertahankan kamera dalam batas
-    this.handleViewportResize = () => {
-      const viewW = cam.width / cam.zoom;
-      const viewH = cam.height / cam.zoom;
-      cam.scrollX = Phaser.Math.Clamp(cam.scrollX, 0, Math.max(0, this.levelWidth - viewW));
-      cam.scrollY = Phaser.Math.Clamp(cam.scrollY, -300, Math.max(-300, this.levelHeight + 160 - viewH));
-    };
-    this.scale.on('resize', this.handleViewportResize, this);
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.handleViewportResize, this);
-    });
+    cam.setBounds(0,0,this.levelWidth,this.levelHeight);
+    cam.setRoundPixels(true);
+    cam.centerOn(this.player.x,this.levelHeight/2);
+    cam.startFollow(this.player,true,.11,1);
+    cam.setDeadzone(42,0);
   }
 
   /** HUD combo "COMBO x3" — berkedip pudar mengikuti sisa waktu rantai */
@@ -956,7 +949,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.comboMultiplier > 1 && this.comboTimer > 0) {
       const viewW = this.scale.width;
       this.comboText
-        .setPosition(viewW / 2 - 40, 100)
+        .setPosition(viewW / 2 - 40, 88)
         .setText(`COMBO x${this.comboMultiplier}`)
         .setVisible(true)
         .setAlpha(0.55 + 0.45 * (this.comboTimer / COMBO_CHAIN_MS));
@@ -969,50 +962,51 @@ export default class GameScene extends Phaser.Scene {
     // HUD bergaya RPG umum: panel gelap transparan, tanpa bingkai mencolok
     this.hudRoot = this.add.container(0, 0).setScrollFactor(0).setDepth(100);
 
-    const panel = this.add.rectangle(14, 14, 300, 84, 0x000000, 0.45)
+    const panel = this.add.rectangle(14, 14, 242, 98, 0x0d121a, 0.86)
       .setOrigin(0, 0);
-    this.hudRoot.add(panel);
+    panel.setStrokeStyle(1,0x867552,.8);this.hudRoot.add(panel);
 
     // Baris 1: nyawa — hati sebanyak pengaturan kesulitan
     this.heartIcons = [];
     const maxLives = DifficultyManager.settings.lives;
     for (let i = 0; i < maxLives; i++) {
-      const heart = this.add.image(34 + i * 30, 36, 'hati').setDisplaySize(22, 22);
+      const heart = this.add.image(32 + i * 23, 33, 'hati').setDisplaySize(22, 22);
       this.heartIcons.push(heart);
       this.hudRoot.add(heart);
     }
     this.updateHearts();
 
     // Baris 2: ikon koin + hitungan, ikon jamu + hitungan
-    this.coinIcon = this.add.image(34, 68, 'coin').setDisplaySize(18, 16);
-    this.hudCoinText = this.add.text(48, 68, '', {
+    this.coinIcon = this.add.image(32, 59, 'coin').setDisplaySize(18, 16);
+    this.hudCoinText = this.add.text(46, 59, '', {
       fontFamily: 'Georgia, serif', fontSize: '15px', color: '#e8e2cf'
     }).setOrigin(0, 0.5);
 
-    this.jamuIcon = this.add.image(120, 68, 'jamu').setDisplaySize(14, 19);
-    this.hudJamuText = this.add.text(140, 68, '', {
+    this.jamuIcon = this.add.image(107, 59, 'jamu').setDisplaySize(14, 19);
+    this.hudJamuText = this.add.text(125, 59, '', {
       fontFamily: 'Georgia, serif', fontSize: '15px', color: '#cfe0c6'
     }).setOrigin(0, 0.5);
 
     this.hudRoot.add([this.coinIcon, this.hudCoinText, this.jamuIcon, this.hudJamuText]);
 
     // Skor & jumlah kematian: rata kanan di dalam panel HUD
-    this.hudScoreText = this.add.text(300, 36, '', {
+    this.hudScoreText = this.add.text(244, 33, '', {
       fontFamily: 'Georgia, serif', fontSize: '15px', color: '#ffd76a', fontStyle: 'bold'
     }).setOrigin(1, 0.5);
-    this.hudDeathText = this.add.text(300, 68, '', {
+    this.hudDeathText = this.add.text(244, 59, '', {
       fontFamily: 'Georgia, serif', fontSize: '13px', color: '#b9b2a0'
     }).setOrigin(1, 0.5);
     this.hudRoot.add([this.hudScoreText, this.hudDeathText]);
 
     // Tombol MENU di pojok kanan atas layar
     this.menuBtn = this.add.container(0, 0).setScrollFactor(0).setDepth(102);
-    const mbBg = this.add.rectangle(0, 0, 92, 30, 0x000000, 0.45).setStrokeStyle(1, 0x4a4436);
-    const mbText = this.add.text(0, 0, 'MENU [ESC]', {
-      fontFamily: 'Georgia, serif', fontSize: '12px', color: '#e3c87f'
+    const mobile=isTouch(this);
+    const mbBg = this.add.rectangle(0, 0, 92, mobile?48:30, 0x0d121a, 0.86).setStrokeStyle(1, 0x827158);
+    const mbText = this.add.text(0, 0, mobile?'MENU':'MENU [ESC]', {
+      fontFamily: 'Georgia, serif', fontSize: mobile?'17px':'12px', color: '#e3c87f'
     }).setOrigin(0.5);
     this.menuBtn.add([mbBg, mbText]);
-    this.menuBtn.setSize(92, 30);
+    this.menuBtn.setSize(92, mobile?54:30);
     this.menuBtn.setInteractive({ useHandCursor: true });
     this.menuBtn.on('pointerover', () => mbBg.setFillStyle(0x2a2d1f, 1));
     this.menuBtn.on('pointerout', () => mbBg.setFillStyle(0x000000, 0.45));
@@ -1020,28 +1014,12 @@ export default class GameScene extends Phaser.Scene {
 
     // Posisi tombol mengikuti lebar jendela & saat resize
     const placeMenuBtn = () => {
-      this.menuBtn.setPosition(this.scale.width - 62, 29);
+      this.menuBtn.setPosition(this.scale.width - 62, mobile?38:29);
     };
     placeMenuBtn();
     this.scale.on('resize', placeMenuBtn, this);
     this.events.once('shutdown', () => this.scale.off('resize', placeMenuBtn, this));
 
-    // Petunjuk kontrol singkat (akan pudar setelah beberapa detik)
-    this.hintText = this.add.text(16, 106,
-      '[A/D] Jalan  [Spasi] Lompat  [Shift] Lari  [S] Runduk  [Q] Hindar  [E] Aksi', {
-      fontFamily: 'Georgia, serif', fontSize: '11px', color: '#b9b2a0'
-    }).setScrollFactor(0).setDepth(101);
-    this.tweens.add({
-      targets: this.hintText,
-      alpha: 0,
-      delay: 6000,
-      duration: 1200
-    });
-
-    this.add.text(16, 118, this.session.mode === GAME_MODES.EDITOR ? 'UJI EDITOR • TANPA SAVE / HADIAH' :
-      this.session.mode === GAME_MODES.PRACTICE ? 'LATIHAN • TANPA PROGRES CERITA' : `CERITA • SLOT ${this.session.slot}`, {
-      fontSize: '11px', fontFamily: 'monospace', color: '#d8d0ba'
-    }).setScrollFactor(0).setDepth(101);
     this.updateHUD();
   }
 

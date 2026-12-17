@@ -1,0 +1,5 @@
+
+> misteri-kkn@0.3.0 check
+> node scripts/check.mjs
+
+PASS: 45 JavaScript files; 124 local module/asset references.

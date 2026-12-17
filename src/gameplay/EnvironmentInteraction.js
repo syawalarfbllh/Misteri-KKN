@@ -6,24 +6,17 @@ export class EnvironmentInteraction {
     this.scene=scene;this.player=scene.player;this.layout=traversalLayout(scene.levelConfig);
     this.ladders=this.layout.ladder;this.hides=this.layout.hiding;
     this.active=null;this.ledge=null;this.grabSide=0;this.lockout=0;
-    const g=scene.add.graphics().setDepth(3);
-    for(const l of this.ladders){
-      g.lineStyle(4,0x70533b,1);g.lineBetween(l.x-9,l.top,l.x-9,l.bottom);g.lineBetween(l.x+9,l.top,l.x+9,l.bottom);
-      for(let y=l.top+7;y<l.bottom;y+=13){g.lineStyle(3,0xc0a278,1);g.lineBetween(l.x-9,y,l.x+9,y);}
-    }
-    for(const h of this.hides){
-      const hut=scene.add.graphics().setDepth(12);
-      hut.fillStyle(0x161d19,.8);hut.fillRoundedRect(h.x-25,h.y-63,50,63,5);
-      hut.lineStyle(2,0x8a8161,.95);hut.strokeRoundedRect(h.x-25,h.y-63,50,63,5);
-      hut.lineStyle(2,0x5f5946);for(let i=-16;i<=16;i+=8)hut.lineBetween(h.x+i,h.y-55,h.x+i,h.y-8);
-      scene.add.text(h.x,h.y-70,'PERSEMBUNYIAN',{fontSize:'10px',color:'#cfc7a2',backgroundColor:'#171b16'}).setOrigin(.5).setDepth(12);
-    }
     if(this.layout.crate){
       const c=this.layout.crate;
       this.crate=scene.add.rectangle(c.x,c.y,40,38,0x70563c).setStrokeStyle(3,0xb99a67).setDepth(7);
       scene.physics.add.existing(this.crate,true);
       this.coll=scene.physics.add.collider(this.player,this.crate);
-      this.crateMark=scene.add.text(c.x,c.y,'×',{fontSize:'25px',color:'#c7aa77'}).setOrigin(.5).setDepth(8);
+      this.crate.setStrokeStyle(3,0x261a1a);
+      const detail=scene.add.graphics().setPosition(c.x,c.y).setDepth(8);
+      for(let i=-13;i<=13;i+=6){detail.lineStyle(2,0x462e25);detail.lineBetween(i,-14,i,14);}
+      detail.lineStyle(3,0xb1804f);detail.strokeRect(-16,-15,32,30);detail.lineBetween(-14,-13,14,13);detail.lineBetween(14,-13,-14,13);
+      for(const x of [-16,14])for(const y of [-15,13]){detail.fillStyle(0x281d1c);detail.fillRect(x,y,3,3);}
+      this.crateMark=detail;
     }
     this.prompt=scene.add.text(0,0,'',{fontFamily:'Arial',fontSize:'13px',color:'#f3e6c9',backgroundColor:'#131b17',padding:{x:7,y:4}}).setOrigin(.5,1).setDepth(20);
     this.prompt.setVisible(false);
@@ -39,7 +32,9 @@ export class EnvironmentInteraction {
   clear(){this.active=null;this.ledge=null;this.grabSide=0;this.player.hidden=false;this.setGravity(true);this.player.visual?.setVisible(true);this.prompt?.setVisible(false);}
   reset(){this.clear();this.lockout=200;if(this.crate)this.moveCrate(this.layout.crate.x);}
   moveCrate(x){this.crate.setX(x);this.crate.body.updateFromGameObject();this.crateMark.setX(x);}
-  offer(text){this.prompt.setPosition(this.player.x,this.player.y-40).setText(text).setVisible(true);}
+  offer(text){this.prompt.setText(text);
+    const cam=this.scene.cameras.main,margin=this.prompt.width/2+6;
+    this.prompt.setPosition(Math.max(cam.scrollX+margin,Math.min(cam.scrollX+cam.width-margin,this.player.x)),this.player.y-43).setVisible(true);}
   update(input,dt){
     const p=this.player,b=p.body,dir=Number(!!input.right)-Number(!!input.left),grounded=b.blocked.down||b.touching.down;
     this.prompt.setVisible(false);this.lockout=Math.max(0,this.lockout-dt);
@@ -86,11 +81,17 @@ export class EnvironmentInteraction {
     }
     if(this.lockout||p.controller.dodge>0)return null;
     // Interaction precedence is explicit so E cannot trigger two objects.
+    if(this.scene.exploration?.interact(input,grounded))return null;
+    if(this.scene.use?.(input,grounded))return null;
     const h=this.hides.find(h=>Math.abs(p.x-h.x)<34&&Math.abs(b.bottom-h.y)<16&&grounded);
     if(h){this.offer('[E / AKSI] Sembunyi');if(input.actionPressed){this.active='hidden';this.snap(h.x,h.y-1);p.hidden=true;p.visual.setVisible(false);this.setGravity(false);p.setVelocity(0,0);return 'hidden';}}
-    const l=this.ladders.find(l=>Math.abs(p.x-l.x)<28&&b.bottom>=l.top-6&&b.bottom<=l.bottom+12);
+    const l=this.ladders.find(l=>((Math.abs(p.x-l.x)<25&&b.bottom>=l.top-6&&b.bottom<=l.bottom+12)||(input.down&&Math.abs(p.x-l.landingX)<20&&Math.abs(b.bottom-l.top)<6)));
     if(l){this.offer('Dekati tangga · ▲ / ▼ untuk panjat');if(input.up||(input.down&&b.bottom<=l.top+12)){p.setCrouched(false);if(p.crouched)return null;this.active='climb';this.ladder=l;this.snap(l.x,Math.max(l.top,Math.min(l.bottom,b.bottom)));this.setGravity(false);p.setVelocity(0,input.down?MOVEMENT.climb:-MOVEMENT.climb);return 'climb';}}
     if(p.crouched)return null;
+    const crawl=this.scene.levelConfig?.exploration?.crawl;
+    const low=this.scene.geometry?.ledges[crawl];
+    if(low&&grounded&&b.bottom>low.top+30&&Math.abs(p.x-low.left-low.w/2)<low.w/2+74)
+      this.offer('S / ▼  Merunduk atau lompati balok');
     if(this.crate&&grounded&&Math.abs(p.x-this.crate.x)<48&&Math.abs(b.bottom-(this.crate.y+19))<18&&Math.abs(p.x-this.crate.x)>20){
       this.offer('[E / AKSI] Pegang peti');if(input.actionPressed){this.active='crate';this.grabSide=Math.sign(p.x-this.crate.x);this.setGravity(false);this.snap(p.x,this.crate.y+18);p.setVelocity(0,0);return 'crate';}
     }

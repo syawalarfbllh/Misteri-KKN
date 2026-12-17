@@ -27,7 +27,7 @@ export default class StoryScene extends Phaser.Scene {
         actorX: 230,
         actorY: 280,
         actorScale: 0.16,
-        text: 'Tahun 2024. Sebuah tim mahasiswa diterjunkan untuk program KKN di Desa Alas Keramat—wilayah terpencil di kaki pegunungan mistis.\n\nNamun tepat saat senja menyingsing, kabut pekat beraroma dupa turun melingkupi pemukiman. Seluruh warga mendadak lenyap mengunci rapat rumah mereka.'
+        text: 'Tahun 2024. Lima mahasiswa tiba di Desa Alas Keramat untuk menjalankan program KKN. Menjelang magrib, Rangga menemukan daftar hadir di teras posko.\n\nNama Naya ada di sana. Orangnya tak terlihat.'
       },
       {
         chapter: 'BAB II • JURANG RUNTUH & TEROR GAIB',
@@ -36,7 +36,7 @@ export default class StoryScene extends Phaser.Scene {
         actorX: 230,
         actorY: 260,
         actorScale: 0.13,
-        text: 'Kekuatan gaib meretakkan tanah! Jembatan-jembatan penghubung desa ambruk terputus menjadi jurang maut tanpa dasar.\n\nDari lebatnya pepohonan angker, sosok Kuntilanak penunggu desa bangkit berpatroli meneror siapa saja yang melangkah di wilayah keramat!'
+        text: 'Jembatan di ujung kampung sudah putus. Dari arah hutan, terdengar suara Naya meminta tolong. Di atas gardu, selembar kertas melambai tertiup angin.'
       },
       {
         chapter: 'BAB III • MISI BERTAHAN MENUJU POSKO KKN',
@@ -44,8 +44,8 @@ export default class StoryScene extends Phaser.Scene {
         actorKey: 'posko',
         actorX: 230,
         actorY: 275,
-        actorScale: 0.28,
-        text: 'Sebagai perwakilan regu mahasiswa yang terpisah, kamu harus melintasi 3 zona bahaya: Wilayah Desa, Hutan Angker, dan Pelataran Candi Kuno.\n\nKumpulkan Koin Bekal dan Botol Jamu Penolak Bala, lompati jurang-jurang terjal, dan segeralah capai POSKO UTAMA KKN dengan selamat!'
+        actorScale: 0.17,
+        text: 'Kamu bermain sebagai Rangga. Ikuti jejak Naya melewati desa, hutan, dan candi sampai ke posko utama.\n\nCatatan yang tercecer menyimpan petunjuk tentang jalan pintas dan ruang rahasia.'
       }
     ];
 
@@ -57,7 +57,7 @@ export default class StoryScene extends Phaser.Scene {
 
     // 3. Elemen Visual Latar & Sinematik
     this.bg = this.add.image(width / 2, height / 2, this.slides[0].bgKey)
-      .setDisplaySize(width, height)
+      .setScale(height / this.textures.get('bg_level_1').getSourceImage().height)
       .setTint(0x8899aa);
 
     // Vignette & Letterbox Sinematik
@@ -95,9 +95,9 @@ export default class StoryScene extends Phaser.Scene {
     });
 
     // 4. Panel Dialog Teks Narasi (Parchment Card)
-    const boxX = Math.round(width * 0.60);
+    const boxX = Math.round(width * 0.65);
     const boxY = Math.round(height * 0.50);
-    const boxW = Phaser.Math.Clamp(Math.round(width * 0.42), 380, 640);
+    const boxW = Phaser.Math.Clamp(Math.round(width * 0.52), 380, 640);
     const boxH = Phaser.Math.Clamp(Math.round(height * 0.52), 220, 330);
 
     const dialogBox = this.add.rectangle(boxX, boxY, boxW, boxH, 0x090d16, 0.92)
@@ -132,7 +132,7 @@ export default class StoryScene extends Phaser.Scene {
     }).setDepth(17);
 
     // Petunjuk klik untuk mempercepat
-    this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Tekan [SPASI] atau Klik Kotak untuk Lanjut ▶', {
+    this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Ketuk kotak cerita atau tekan Spasi untuk lanjut ▶', {
       fontSize: '11px',
       color: '#94a3b8',
       fontFamily: 'sans-serif'
@@ -158,7 +158,7 @@ export default class StoryScene extends Phaser.Scene {
       this.handleAdvance();
     });
 
-    this.createStoryButton(120, btnY, '⏩  LEWATI CERITA', '#94a3b8', 160, () => {
+    this.createStoryButton(120, btnY, 'LEWATI CERITA', '#94a3b8', 160, () => {
       this.skipStory();
     });
 

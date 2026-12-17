@@ -11,6 +11,9 @@ export function sanitizeSnapshot(input = {}) {
     score: Math.max(levelStartScore, asInt(raw.score, levelStartScore)),
     deaths: asInt(raw.deaths), lives: asInt(raw.lives, 3, 1, 5),
     checkpoint: Number.isInteger(raw.checkpoint) && raw.checkpoint >= 0 ? raw.checkpoint : null,
+    archive: Object.fromEntries([1,2,3].filter(i=>i<validLevel(raw.level)&&Array.isArray(raw.archive?.[i])).map(i=>[i,ids(raw.archive[i]).filter(n=>n<3)])),
+    pages: ids(raw.pages).filter(n=>n<3), zones: ids(raw.zones).filter(n=>n<3),
+    bridgeOpen: raw.bridgeOpen===true, secret:raw.secret===true,
     coins: ids(raw.coins), jamus: ids(raw.jamus), ghosts: ids(raw.ghosts), checkpoints: ids(raw.checkpoints)
   };
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoints.push(result.checkpoint);
@@ -20,6 +23,7 @@ export function fitSnapshot(input, config) {
   const result = sanitizeSnapshot(input);
   for (const kind of kinds) result[kind] = result[kind].filter(id => id < (config[kind]?.length ?? 0));
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoint = null;
+  if(!config.exploration){ result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
   return result;
 }
 export class WorldState {
@@ -31,9 +35,15 @@ export class WorldState {
     this.state.deaths = asInt(deaths, this.state.deaths);
   }
   collect(kind, id) {
-    if (!['coins', 'jamus', 'ghosts'].includes(kind) || !Number.isInteger(id) || id < 0 || this.state[kind].includes(id)) return false;
+    if (!['coins', 'jamus', 'ghosts', 'pages', 'zones'].includes(kind) || !Number.isInteger(id) || id < 0 || this.state[kind].includes(id)) return false;
     this.state[kind].push(id);
     this.bus.emit(kind === 'ghosts' ? EVENTS.DEFEAT : EVENTS.COLLECT, { kind, id });
+    return true;
+  }
+  openBridge() {
+    if(this.state.bridgeOpen)return false;
+    this.state.bridgeOpen=true;
+    this.bus.emit(EVENTS.COLLECT,{kind:'bridge',id:0});
     return true;
   }
   reachCheckpoint(id) {
@@ -46,7 +56,7 @@ export class WorldState {
   }
   reset(lives, keepDeaths = false) {
     this.state = sanitizeSnapshot({ level: this.state.level, levelStartScore: this.state.levelStartScore,
-      score: this.state.levelStartScore, lives, deaths: keepDeaths ? this.state.deaths : 0 });
+      score: this.state.levelStartScore, archive:this.state.archive, lives, deaths: keepDeaths ? this.state.deaths : 0 });
     this.bus.emit(EVENTS.RESET, this.snapshot());
   }
 }

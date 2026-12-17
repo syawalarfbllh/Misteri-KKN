@@ -35,7 +35,7 @@ export default class EndingScene extends Phaser.Scene {
       {
         chapter: 'EPILOG I • FAJAR MENYINGSING DI POSKO KKN',
         actorKey: 'posko',
-        actorScale: 0.32,
+        actorScale: 0.17,
         actorY: 275,
         text: 'Setelah perjuangan panjang menembus kegelapan desa keramat, langkah kakimu akhirnya tiba di depan pintu POSKO UTAMA KKN!\n\nSaat sinar mentari fajar merekah di ufuk timur, kabut tebal dan aura mistis perlahan sirna. Suara bisikan gaib dan teror kuntilanak pun lenyap tertelan bumi.'
       },
@@ -64,7 +64,7 @@ export default class EndingScene extends Phaser.Scene {
     // 3. Visual Latar Belakang (Suasana Hangat Fajar)
     const bgKey = this.textures.exists('bg_outpost') ? 'bg_outpost' : 'bg_level_1';
     this.bg = this.add.image(width / 2, height / 2, bgKey)
-      .setDisplaySize(width, height)
+      .setScale(Math.max(width/this.textures.get(bgKey).getSourceImage().width,height/this.textures.get(bgKey).getSourceImage().height))
       .setTint(0xffe4cc); // Nuansa hangat mentari pagi
 
     // Vignette & Letterbox Sinematik Emas
@@ -100,9 +100,9 @@ export default class EndingScene extends Phaser.Scene {
     });
 
     // 4. Panel Narasi Sinematik
-    const boxX = Math.round(width * 0.60);
+    const boxX = Math.round(width * 0.65);
     const boxY = Math.round(height * 0.50);
-    const boxW = Phaser.Math.Clamp(Math.round(width * 0.42), 380, 640);
+    const boxW = Phaser.Math.Clamp(Math.round(width * 0.52), 380, 640);
     const boxH = Phaser.Math.Clamp(Math.round(height * 0.52), 220, 340);
 
     this.dialogBox = this.add.rectangle(boxX, boxY, boxW, boxH, 0x090d16, 0.94)
@@ -131,7 +131,7 @@ export default class EndingScene extends Phaser.Scene {
     this.setupStatsDisplay(this.statsContainer, boxW);
 
     // Petunjuk Lanjut
-    this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Tekan [SPASI] atau Klik Kotak untuk Lanjut ▶', {
+    this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Ketuk kotak cerita atau tekan Spasi untuk lanjut ▶', {
       fontSize: '11px',
       color: '#94a3b8',
       fontFamily: 'sans-serif'

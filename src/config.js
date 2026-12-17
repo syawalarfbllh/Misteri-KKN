@@ -3,6 +3,8 @@ import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import StoryScene from './scenes/StoryScene.js';
 import InstructionsScene from './scenes/InstructionsScene.js';
+import SecretRoom from './scenes/SecretRoom.js';
+import RouteMap from './scenes/RouteMap.js';
 import GameScene from './scenes/GameScene.js';
 import AudioSettingsScene from './scenes/AudioSettingsScene.js';
 import EndingScene from './scenes/EndingScene.js';
@@ -11,19 +13,19 @@ import LevelEditorScene from './scenes/LevelEditorScene.js';
 import SkinStoreScene from './scenes/SkinStoreScene.js';
 import LevelSelectScene from './scenes/LevelSelectScene.js';
 
-const compactTouch = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || new URLSearchParams(window.location.search).has('touch'));
+import { VIEW } from './world/Geometry.js';
 export const GameConfig = {
   type: Phaser.AUTO,
-  width: 960,
-  height: 540,
+  width: VIEW.width,
+  height: VIEW.height,
   parent: 'game-container',
   backgroundColor: '#0f171e', // Nuansa malam berkabut / misteri
   scale: {
-    mode: compactTouch ? Phaser.Scale.FIT : Phaser.Scale.RESIZE,
-    autoCenter: compactTouch ? Phaser.Scale.CENTER_BOTH : Phaser.Scale.NO_CENTER,
-    width: compactTouch ? 960 : (typeof window !== 'undefined') ? window.innerWidth : 960,
-    height: compactTouch ? 540 : (typeof window !== 'undefined') ? window.innerHeight : 540,
-    expandParent: true
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: VIEW.width,
+    height: VIEW.height,
+    expandParent: false
   },
   physics: {
     default: 'arcade',
@@ -47,6 +49,8 @@ export const GameConfig = {
     EndingScene,      // cerita penutup
     LevelSelectScene, // pilih level & rating bintang
     LevelEditorScene, // editor level (dev)
+    SecretRoom,
+    RouteMap,
     GameScene,        // gameplay inti
     PauseMenuScene,   // overlay: menu jeda
     SkinStoreScene,   // toko skin (beli dengan koin)

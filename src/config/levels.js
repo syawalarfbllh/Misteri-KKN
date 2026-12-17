@@ -1,264 +1,93 @@
-// ============================================================
-// FILE: src/config/levels.js
-// Sumber kebenaran (source of truth) konfigurasi 3 Level
-// game Misteri KKN. Dipakai oleh GameScene & Level Editor.
-// File ini juga bisa di-generate ulang otomatis oleh Level
-// Editor melalui tombol "Export Kode".
-//
-// Dunia 4860px (3 panel latar): rute lebih panjang, lebih banyak
-// hantu, dan titik aman (checkpoint) di sepanjang perjalanan.
-// ============================================================
-
-// Tipe dekorasi jurang default per level (dipakai saat chasms
-// diturunkan otomatis dari celah antar segmen tanah)
-export const CHASM_DEFAULT_TYPES = {
-  1: 'bridge_collapse', // Jembatan bambu runtuh (Desa)
-  2: 'cliff_fracture',  // Tebing retak (Hutan Angker)
-  3: 'temple_ruin'      // Retakan ubin candi (Dunia Mistis)
-};
-
-export const LEVEL_CONFIGS = {
-  1: {
-    title: 'LEVEL 1 • DESA KKN (SORE)',
-    bgKey: 'bg_level_1',
-    description: 'Selamat datang di desa KKN. Kumpulkan perbekalan sebelum malam tiba.',
-    ambientColor: 0xfffcf5,
-    groundY: 373,
-    spawnPoint: { x: 100, y: 320 },
-    grounds: [
-      // Jalur desa bertingkat mengikuti teras gubuk dan tanggul sawah
-      { start: 0, end: 450, y: 368 },
-      { start: 450, end: 920, y: 373 },
-      { start: 1030, end: 1450, y: 373 },
-      { start: 1450, end: 1900, y: 368 },
-      { start: 2020, end: 2700, y: 373 },
-      { start: 2700, end: 2980, y: 370 },
-      // Perpanjangan rute: sawah pinggir & gang kampung menuju posko
-      { start: 3100, end: 3620, y: 373 },
-      { start: 3620, end: 4180, y: 368 },
-      { start: 4180, end: 4860, y: 370 }
-    ],
-    chasms: [
-      { left: 920, right: 1030, leftY: 373, rightY: 373, type: 'bridge_collapse' }, // Celah jembatan bambu runtuh
-      { left: 1900, right: 2020, leftY: 368, rightY: 373, type: 'bridge_collapse' },
-      { left: 2980, right: 3100, leftY: 370, rightY: 373, type: 'bridge_collapse' } // Jembatan sawah putus
-    ],
-    platforms: [
-      { x: 420, y: 285, w: 100, h: 28 },
-      { x: 720, y: 285, w: 100, h: 28 },
-      { x: 1380, y: 285, w: 100, h: 28 },
-      { x: 1620, y: 285, w: 100, h: 28 },
-      { x: 2260, y: 285, w: 100, h: 28 },
-      { x: 2650, y: 285, w: 100, h: 28 },
-      { x: 3200, y: 285, w: 100, h: 28 },
-      { x: 4300, y: 285, w: 100, h: 28 }
-    ],
-    ghosts: [
-      { x: 1450, y: 320, patrol: 140, speed: 42 },
-      { x: 2500, y: 320, patrol: 150, speed: 45 },
-      { x: 1150, y: 320, patrol: 130, speed: 40 },
-      { x: 3400, y: 320, patrol: 170, speed: 46 },
-      { x: 4400, y: 320, patrol: 180, speed: 50 }
-    ],
-    coins: [
-      { x: 240, y: 340 },
-      { x: 420, y: 245 },
-      { x: 600, y: 345 },
-      { x: 720, y: 245 },
-      { x: 1200, y: 345 },
-      { x: 1380, y: 245 },
-      { x: 1620, y: 245 },
-      { x: 1780, y: 340 },
-      { x: 2260, y: 245 },
-      { x: 2400, y: 345 },
-      { x: 2820, y: 342 },
-      { x: 3350, y: 345 },
-      { x: 3600, y: 345 },
-      { x: 4450, y: 345 },
-      { x: 3200, y: 245 },
-      { x: 4300, y: 245 }
-    ],
-    jamus: [
-      { x: 420, y: 195 },
-      { x: 1620, y: 195 },
-      { x: 2650, y: 195 },
-      { x: 3200, y: 195 },
-      { x: 4300, y: 195 }
-    ],
-    // Titik aman: aktif saat disentuh, respawn di bendera terakhir
-    checkpoints: [
-      { x: 1180, y: 373 },
-      { x: 2140, y: 368 },
-      { x: 3220, y: 370 }
-    ],
-    goalX: 4670,
-    goalY: 370
-  },
-  2: {
-    title: 'LEVEL 2 • HUTAN ANGKER (MALAM)',
-    bgKey: 'bg_level_2',
-    description: 'Malam tiba di hutan berkabut. Waspadai jurang gelap & gangguan gaib.',
-    ambientColor: 0xd8e6f8,
-    groundY: 368,
-    spawnPoint: { x: 100, y: 315 },
-    grounds: [
-      // Jalur hutan mengikuti kontur bukit, bebatuan, dan akar beringin
-      { start: 0, end: 350, y: 365 },
-      { start: 350, end: 780, y: 352 },     // Gundukan batu dan bukit hutan
-      { start: 905, end: 1350, y: 372 },
-      { start: 1350, end: 1700, y: 356 },   // Punggung akar beringin
-      { start: 1835, end: 2200, y: 376 },   // Lembah hutan berkabut
-      { start: 2200, end: 2500, y: 356 },   // Tebing batu menuju posko
-      { start: 2630, end: 3130, y: 368 },
-      // Perpanjangan rute: lumpurqa gelap & punggungan batu
-      { start: 3260, end: 3890, y: 372 },
-      { start: 4020, end: 4460, y: 356 },
-      { start: 4460, end: 4860, y: 368 }
-    ],
-    chasms: [
-      { left: 780, right: 905, leftY: 352, rightY: 372, type: 'cliff_fracture' },
-      { left: 1700, right: 1835, leftY: 356, rightY: 376, type: 'cliff_fracture' },
-      { left: 2500, right: 2630, leftY: 356, rightY: 368, type: 'cliff_fracture' },
-      { left: 3130, right: 3260, leftY: 368, rightY: 372, type: 'cliff_fracture' }, // Retakan lumpur
-      { left: 3890, right: 4020, leftY: 372, rightY: 356, type: 'cliff_fracture' }  // Jurang punggungan
-    ],
-    platforms: [
-      { x: 400, y: 285, w: 100, h: 28 },
-      { x: 640, y: 285, w: 100, h: 28 },
-      { x: 1120, y: 285, w: 100, h: 28 },
-      { x: 1420, y: 285, w: 100, h: 28 },
-      { x: 2050, y: 285, w: 100, h: 28 },
-      { x: 2320, y: 285, w: 100, h: 28 },
-      { x: 2780, y: 285, w: 100, h: 28 },
-      { x: 3550, y: 285, w: 100, h: 28 },
-      { x: 4300, y: 285, w: 100, h: 28 }
-    ],
-    ghosts: [
-      { x: 1250, y: 320, patrol: 150, speed: 52 },
-      { x: 2150, y: 320, patrol: 160, speed: 56 },
-      { x: 1600, y: 315, patrol: 140, speed: 50 },
-      { x: 2950, y: 320, patrol: 170, speed: 54 },
-      { x: 3700, y: 320, patrol: 180, speed: 58 },
-      { x: 4300, y: 315, patrol: 190, speed: 60 }
-    ],
-    coins: [
-      { x: 250, y: 337 },
-      { x: 400, y: 245 },
-      { x: 640, y: 245 },
-      { x: 1000, y: 344 },
-      { x: 1120, y: 245 },
-      { x: 1420, y: 245 },
-      { x: 1580, y: 328 },
-      { x: 1950, y: 348 },
-      { x: 2050, y: 245 },
-      { x: 2320, y: 245 },
-      { x: 2440, y: 328 },
-      { x: 2780, y: 245 },
-      { x: 2900, y: 344 },
-      { x: 3400, y: 344 },
-      { x: 3700, y: 344 },
-      { x: 4450, y: 340 },
-      { x: 3550, y: 245 },
-      { x: 4300, y: 245 }
-    ],
-    jamus: [
-      { x: 400, y: 195 },
-      { x: 1420, y: 195 },
-      { x: 2320, y: 195 },
-      { x: 2780, y: 195 },
-      { x: 3550, y: 195 },
-      { x: 4300, y: 195 }
-    ],
-    checkpoints: [
-      { x: 1030, y: 372 },
-      { x: 1960, y: 376 },
-      { x: 3380, y: 372 }
-    ],
-    goalX: 4670,
-    goalY: 368
-  },
-  3: {
-    title: 'LEVEL 3 • DUNIA MISTIS (MAGHRIB)',
-    bgKey: 'bg_level_3',
-    description: 'Wilayah keramat candi kuno langit merah. Bertahanlah menuju Posko KKN!',
-    ambientColor: 0xffe6db,
-    groundY: 368,
-    spawnPoint: { x: 100, y: 300 },
-    grounds: [
-      // Jalur candi kuno bertingkat: pelataran teras candi dan jalan batu
-      { start: 0, end: 280, y: 350 },       // Teras gerbang awal candi
-      { start: 280, end: 720, y: 368 },     // Lantai batu pelataran depan (TIDAK melayang!)
-      { start: 845, end: 1250, y: 352 },    // Teras kuil tinggi
-      { start: 1250, end: 1650, y: 368 },   // Pelataran tengah
-      { start: 1780, end: 2150, y: 352 },   // Teras kuil dalam
-      { start: 2150, end: 2550, y: 368 },   // Jalan batu menuju altar
-      { start: 2680, end: 3180, y: 355 },   // Altar posko keramat
-      // Perpanjangan rute: lorong pilar & undakan altar terakhir
-      { start: 3305, end: 4030, y: 368 },
-      { start: 4155, end: 4520, y: 352 },
-      { start: 4520, end: 4860, y: 355 }
-    ],
-    chasms: [
-      { left: 720, right: 845, leftY: 368, rightY: 352, type: 'temple_ruin' },
-      { left: 1650, right: 1780, leftY: 368, rightY: 352, type: 'temple_ruin' },
-      { left: 2550, right: 2680, leftY: 368, rightY: 355, type: 'temple_ruin' },
-      { left: 3180, right: 3305, leftY: 355, rightY: 368, type: 'temple_ruin' }, // Retakan lorong pilar
-      { left: 4030, right: 4155, leftY: 368, rightY: 352, type: 'temple_ruin' }  // Jurang altar terakhir
-    ],
-    platforms: [
-      { x: 380, y: 270, w: 100, h: 28 },
-      { x: 600, y: 270, w: 100, h: 28 },
-      { x: 1080, y: 270, w: 100, h: 28 },
-      { x: 1380, y: 270, w: 100, h: 28 },
-      { x: 2000, y: 270, w: 100, h: 28 },
-      { x: 2280, y: 270, w: 100, h: 28 },
-      { x: 2800, y: 270, w: 100, h: 28 },
-      { x: 3450, y: 270, w: 100, h: 28 },
-      { x: 3900, y: 270, w: 100, h: 28 },
-      { x: 4400, y: 270, w: 100, h: 28 }
-    ],
-    ghosts: [
-      { x: 1200, y: 300, patrol: 150, speed: 58 },
-      { x: 2150, y: 300, patrol: 160, speed: 64 },
-      { x: 650, y: 315, patrol: 140, speed: 52 },
-      { x: 2900, y: 310, patrol: 170, speed: 60 },
-      { x: 3700, y: 315, patrol: 180, speed: 62 },
-      { x: 4350, y: 310, patrol: 200, speed: 66 }
-    ],
-    coins: [
-      { x: 220, y: 322 },
-      { x: 380, y: 230 },
-      { x: 600, y: 230 },
-      { x: 950, y: 324 },
-      { x: 1080, y: 230 },
-      { x: 1380, y: 230 },
-      { x: 1520, y: 340 },
-      { x: 1900, y: 324 },
-      { x: 2000, y: 230 },
-      { x: 2280, y: 230 },
-      { x: 2450, y: 340 },
-      { x: 2800, y: 230 },
-      { x: 3250, y: 327 },
-      { x: 3550, y: 327 },
-      { x: 3900, y: 230 },
-      { x: 4000, y: 327 },
-      { x: 4400, y: 230 },
-      { x: 4600, y: 327 }
-    ],
-    jamus: [
-      { x: 380, y: 180 },
-      { x: 1380, y: 180 },
-      { x: 2000, y: 180 },
-      { x: 2800, y: 180 },
-      { x: 3900, y: 180 },
-      { x: 4400, y: 180 }
-    ],
-    checkpoints: [
-      { x: 970, y: 352 },
-      { x: 1900, y: 352 },
-      { x: 3430, y: 368 }
-    ],
-    goalX: 4670,
-    goalY: 355
+import {AREA_IDS} from '../world/AreaManager.js';
+import { gaps,groundAt } from '../world/Geometry.js';
+export const CHASM_DEFAULT_TYPES={1:'bridge_collapse',2:'cliff_fracture',3:'temple_ruin'};
+// Each row is authored in logical pixels. Platform rows use [centre X, surface Y, width].
+// Items refer to ground X or to a platform index and horizontal offset.
+function route(id,plan){
+  const grounds=plan.land.map(([start,end,y])=>({start,end,y}));
+  const platforms=plan.boards.map(([x,top,w,h=18])=>({x,y:top+h/2,w,h}));
+  function position(place,lift=0){
+    if(Array.isArray(place)){
+      const [index,dx=0]=place,p=platforms[index];
+      return {x:p.x+dx,y:p.y-p.h/2-lift};
+    }
+    return {x:place,y:groundAt({grounds},place).y-lift};
   }
+  const cfg={
+    title:plan.title,description:plan.description,bgKey:'bg_level_'+id,
+    ambientColor:0xffffff,groundY:grounds[0].y,grounds,platforms,
+    spawnPoint:position(88,40),chasms:gaps(grounds,CHASM_DEFAULT_TYPES[id]),
+    ghosts:plan.patrol.map(([x,patrol,speed])=>({...position(x,36),patrol,speed})),
+    coins:plan.coins.map(at=>position(at,27)),jamus:plan.tonics.map(at=>position(at,34)),
+    checkpoints:plan.flags.map(x=>position(x)),goalX:4670,goalY:position(4670).y,
+    exploration:{
+      zones:plan.zones.map(([start,name],i)=>({start,name,id:AREA_IDS[id][i]})),
+      pages:plan.pages.map(([at,title,body,hint])=>({...position(at,30),title,body,hint})),
+      crossing:plan.crossing,switch:position(plan.lever),ladders:plan.ladders,
+      hiding:plan.hiding.map(x=>position(x)),crawl:plan.crawl,
+      crate:{x:220,y:grounds[0].y-19,min:145,max:278},
+      landmarks:plan.landmarks.map(([x,kind])=>({...position(x),kind}))
+    }
+  };
+  return cfg;
+}
+export const LEVEL_CONFIGS={
+  1:route(1,{
+    title:'DESA KKN',description:'Telusuri jalan kampung sampai ke pematang. Cari lembar catatan Naya.',
+    zones:[[0,'Dusun Wening'],[1310,'Kampung Hilir'],[3280,'Sawah & Sungai']],
+    land:[[0,994,392],[1110,2130,402],[2256,3160,402],[3280,4030,386],[4146,4860,396]],
+    boards:[[426,300,144],[616,226,128],[806,300,112],
+      [1430,310,156],[1620,232,138],[1844,308,158],
+      [2496,310,146],[2706,342,116,20],[2860,310,136],
+      [3510,294,124],[3710,222,148],[3870,294,112],[4420,304,140]],
+    flags:[1226,2346,3370],ladders:[[0,-1],[2,1],[3,-1],[5,1],[6,-1],[9,-1],[12,1]],
+    patrol:[[1510,150,38],[1910,140,44],[2530,134,40],[3650,170,44],[4430,162,48]],
+    coins:[302,[0,23],[2,-20],913,1290,[3,22],[4,-36],[5,-42],2460,[6],[8,-20],3080,[9,18],[11],4265,[12,-32]],
+    tonics:[[0,-28],[3,-32], [6,-45], [9,-26],[12,28]],
+    pages:[
+      [[1],'Daftar hadir','Lima nama tertulis di sini. Kenapa hanya ada empat tanda tangan?','Naiki tangga di dekat peti, lalu lompat ke loteng.'],
+      [[4,26],'Pesan Naya','Aku naik ke gardu untuk mencari sinyal. Tuas di sebelah kanan menurunkan jembatan.','Lihat loteng di atas patroli pertama.'],
+      [[10],'Jejak di lumpur','Jejak kaki Naya menuju hutan. Sandalnya masih di tepi sawah.','Periksa gardu tinggi sesudah bendera ketiga.']
+    ],
+    lever:[5,34],crossing:1,crawl:7,hiding:[705,1458,2588,3810,4376],
+    landmarks:[[24,'lamp'],[892,'fence'],[1140,'lamp'],[2010,'lamp'],[2300,'fence'],[3030,'rice'],[3350,'rice'],[3940,'lamp'],[4230,'rice'],[4570,'lamp']]
+  }),
+  2:route(2,{
+    title:'HUTAN LARANGAN',description:'Ikuti jejak menuju rumah tua. Di balik akar ada jalur lain.',
+    zones:[[0,'Hutan Larangan'],[1890,'Rumah Tua'],[3536,'Pemakaman']],
+    land:[[0,872,400],[998,1758,384],[1890,2600,402],[2728,3402,402],[3536,4206,388],[4336,4860,398]],
+    boards:[[406,310,128],[610,232,138],[1206,292,126],[1418,214,134],[1560,292,102],
+      [2090,310,138],[2280,234,152],[2440,310,106],[2930,342,110,20],[3140,312,134],
+      [3730,298,126],[3928,224,126],[4034,298,98],[4544,306,132]],
+    flags:[1070,2818,3592],ladders:[[0,-1],[2,-1],[5,-1],[7,1],[9,1],[10,-1],[13,-1]],crawl:8,
+    patrol:[[1280,148,49],[1540,112,54],[2210,174,46],[3160,180,58],[3870,152,56],[4504,144,50]],
+    coins:[290,[0,24],748,1034,[2], [3,-32],[4],1990,[5,28],[6,-42], [7,-28],2940,[9,-30],3363,[10,24],[12],4414,[13,-24]],
+    tonics:[[0,-24],[2,-40],[5,-26],[9,28],[10,-26],[13,24]],
+    pages:[
+      [[1],'Sobekan peta','Hanya satu pohon yang selalu menghadap bulan. Di bawahnya ada kain merah.','Cari cabang tertinggi sebelum jurang pertama.'],
+      [[6,26],'Buku tamu','Nama kelompok kita tercatat di rumah ini, dua puluh tahun lalu.','Intip bagian atas rumah panggung.'],
+      [[11],'Batu tanpa nama','Di balik lumut ada lambang yang sama dengan stempel surat KKN kita.','Naik ke pelataran di atas pemakaman.']
+    ],
+    lever:[7,22],crossing:2,hiding:[542,1195,2080,3030,3990,4550],
+    landmarks:[[110,'tree'],[710,'tree'],[1020,'lamp'],[1630,'tree'],[2220,'house'],[2520,'lamp'],[2860,'tree'],[3290,'tree'],[3715,'grave'],[3830,'grave'],[4100,'grave'],[4440,'lamp']]
+  }),
+  3:route(3,{
+    title:'DUNIA MISTIS',description:'Lintasi bayangan desa dan gerbang candi. Temukan jalan pulang.',
+    zones:[[0,'Desa Bayangan'],[1804,'Gerbang Mistis'],[3420,'Jalan Pulang']],
+    land:[[0,822,394],[952,1670,378],[1804,2484,394],[2616,3284,394],[3420,4100,380],[4236,4860,400]],
+    boards:[[414,302,142],[610,224,130],[1160,288,124],[1360,212,122],[1490,288,102],
+      [2004,300,128],[2170,222,126],[2320,300,110],[2800,334,116,20],[3054,304,138],
+      [3612,288,140],[3800,210,124],[3932,288,106],[4434,308,142]],
+    flags:[1026,2708,3470],ladders:[[0,-1],[2,-1],[5,-1],[7,1],[9,-1],[10,-1],[13,1]],crawl:8,
+    patrol:[[676,126,52],[1320,188,60],[2110,152,57],[3000,160,61],[3830,154,65],[4480,144,62]],
+    coins:[292,[0,-30],734,986,[2,22],[3,-38], [4],1862,[5,-26],[6,34],[7,-24],2800,[9,-20],3138,[10,24],[12],4310,[13,-28]],
+    tonics:[[0,28],[2,-26],[5,24],[9,28],[10,-30],[13,28]],
+    pages:[
+      [[1],'Foto berdua','Aku dan Naya berdiri di depan posko. Di kaca, ada orang ketiga.','Periksa puncak reruntuhan di dekat pintu masuk.'],
+      [[6,-28],'Tulisan di batu','Jika ada yang memanggil dari belakang, hitung bayanganmu dahulu.','Naik ke atas ambang gerbang merah.'],
+      [[11],'Pita kaset','Suara Naya berbisik, “Rangga, tunggu aku di posko.” Lalu terdengar suaraku menjawab.','Cari undakan tertinggi di Jalan Pulang.']
+    ],
+    lever:[7,28],crossing:2,hiding:[548,1222,2020,2900,3722,4386],
+    landmarks:[[140,'gate'],[720,'lamp'],[1092,'grave'],[1580,'lamp'],[1910,'gate'],[2412,'lamp'],[2740,'grave'],[3070,'gate'],[3598,'lamp'],[4026,'grave'],[4338,'gate'],[4560,'lamp']]
+  })
 };

@@ -1,3 +1,4 @@
+import { gaps } from '../world/Geometry.js';
 import { storage } from '../core/Storage.js';
 import { validateLevel, assertValidLevel } from '../data/LevelValidator.js';
 // ============================================================
@@ -44,10 +45,12 @@ export const EditorStore = {
     this.refreshCache();
     const num = Number(levelNum) || 1;
     const base = deepClone(LEVEL_CONFIGS[num] || LEVEL_CONFIGS[1]);
+    delete base.exploration; // Authored secrets cannot follow arbitrary layout overrides.
     const ovr = this.cache[num];
     if (!ovr) return base;
     if (typeof ovr !== 'object' || Array.isArray(ovr)) return base;
     const merged = { ...base, ...ovr };
+    delete merged.exploration;
     if (validateLevel(merged).length) return base;
     if (ovr.grounds) {
       merged.chasms = this.deriveChasms(merged.grounds, num);
@@ -61,22 +64,8 @@ export const EditorStore = {
    * walau user menggeser-geser tanah di editor.
    */
   deriveChasms(grounds, levelNum) {
-    const sorted = [...grounds].sort((a, b) => a.start - b.start);
-    const chasms = [];
-    for (let i = 0; i < sorted.length - 1; i++) {
-      const cur = sorted[i];
-      const next = sorted[i + 1];
-      if (next.start > cur.end) {
-        chasms.push({
-          left: cur.end,
-          right: next.start,
-          leftY: cur.y,
-          rightY: next.y,
-          type: CHASM_DEFAULT_TYPES[levelNum] || 'bridge_collapse'
-        });
-      }
-    }
-    return chasms;
+    return gaps(grounds,CHASM_DEFAULT_TYPES[levelNum] || 'bridge_collapse');
+
   },
 
   /** Simpan patch override untuk satu level, lalu persist ke localStorage */

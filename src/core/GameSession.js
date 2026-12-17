@@ -13,7 +13,7 @@ export class GameSession {
     this.trace = new DebugTrace(this.bus, this.mode === GAME_MODES.EDITOR || data.debug === true);
     const restored = this.mode === GAME_MODES.CAMPAIGN && data.resume?.level === this.level ? data.resume : null;
     const score = asInt(data.score);
-    this.world = new WorldState(fitSnapshot(restored ?? { level: this.level, levelStartScore: score, score, lives }, config), this.bus);
+    this.world = new WorldState(fitSnapshot(restored ?? { level: this.level, levelStartScore: score, score, lives, archive:this.mode===GAME_MODES.CAMPAIGN?data.archive:{} }, config), this.bus);
     this.completedLevels = this.mode === GAME_MODES.CAMPAIGN ? (restored?.completed ?? repository.load(this.slot)?.completed ?? []) : [];
     this.finished = false;
     this.bus.emit(EVENTS.SESSION_START, { level: this.level, mode: this.mode, slot: this.slot });
@@ -32,15 +32,19 @@ export class GameSession {
       const completed = [...this.completedLevels, this.level];
       if (this.level >= 3) this.repository.clear(this.slot);
       else this.repository.write(this.slot, { level: this.level + 1, levelStartScore: this.world.state.score,
-        score: this.world.state.score, lives: nextLives }, completed);
+        score: this.world.state.score, archive:this.archive(), lives: nextLives }, completed);
     }
     this.bus.emit(EVENTS.COMPLETE, { mode: this.mode, level: this.level });
     return true;
   }
+  archive(){
+    const {archive,pages}=this.world.snapshot();
+    return {...archive,[this.level]:pages};
+  }
   nextData(target, score) {
     // Replaying a completed level is practice; never roll campaign progress backwards.
     const mode = this.finished && target === this.level && this.mode === GAME_MODES.CAMPAIGN ? GAME_MODES.PRACTICE : this.mode;
-    return { level: validLevel(target), score: asInt(score), mode, slot: this.slot };
+    return { level: validLevel(target), score: asInt(score), mode, slot: this.slot, archive: mode===GAME_MODES.CAMPAIGN?this.archive():{} };
   }
   dispose() { this.trace.dispose(); this.bus.clear(); }
 }

@@ -1,3 +1,4 @@
+import {isTouch} from '../ui/MobileShell.js';
 // ============================================================
 // FILE: src/scenes/TitleScene.js
 // Menu Utama bergaya RPG klasik:
@@ -41,7 +42,7 @@ function buildMenuItems() {
     { label: 'LEVEL EDITOR', action: 'editor' },
     { label: 'KELUAR', action: 'exit' }
   );
-  return items;
+  return isTouch()?items.filter(item=>item.action!=='editor'&&item.action!=='exit'):items;
 }
 
 let MENU_ITEMS = buildMenuItems();
@@ -76,11 +77,21 @@ export default class TitleScene extends Phaser.Scene {
     this.input.once('pointerdown', () => AudioManager.unlockAudio(this));
 
     // Latar
-    const bgKey = this.textures.exists('bg_outpost') ? 'bg_outpost' : 'bg_level_2';
+    const bgKey = 'bg_level_1';
     this.bg = this.add.image(0, 0, bgKey).setOrigin(0, 0);
 
     // Lapisan pencahayaan (digambar ulang saat resize)
-    this.shade = this.add.graphics().setDepth(1);
+    const fade = document.createElement('canvas');
+    fade.width=960;fade.height=540;
+    const ctx=fade.getContext('2d'),grad=ctx.createLinearGradient(0,0,760,0);
+    grad.addColorStop(0,'rgba(7,12,23,.97)');grad.addColorStop(.46,'rgba(14,17,26,.86)');
+    grad.addColorStop(.78,'rgba(22,14,29,.36)');grad.addColorStop(1,'rgba(6,12,23,.03)');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,960,540);
+    const dark=ctx.createLinearGradient(0,350,0,540);
+    dark.addColorStop(0,'rgba(4,8,14,0)');dark.addColorStop(1,'rgba(4,8,14,.72)');
+    ctx.fillStyle=dark;ctx.fillRect(0,0,960,540);
+    if(!this.textures.exists('title-fade'))this.textures.addCanvas('title-fade',fade);
+    this.shade=this.add.image(0,0,'title-fade').setOrigin(0).setDepth(1);
 
     // Blok judul (kiri atas)
     this.titleTop = this.add.text(0, 0, '', {
@@ -340,43 +351,22 @@ export default class TitleScene extends Phaser.Scene {
     // Latar menutupi seluruh jendela (crop tengah)
     const bgNativeW = this.bg.width || 1620;
     const bgNativeH = this.bg.height || 540;
-    const cover = Math.max(w / bgNativeW, h / bgNativeH) * 1.04;
+    const cover = Math.max(w / bgNativeW, h / bgNativeH);
     this.bg.setScale(cover).setPosition(
-      (w - bgNativeW * cover) / 2,
+      (w - bgNativeW * cover) * .69,
       (h - bgNativeH * cover) / 2
     );
 
-    // Pencahayaan halus: gelap menyatu ke bawah + bingkai tepi tipis
-    const g = this.shade;
-    g.clear();
-    g.fillStyle(0x000000, 0.30);
-    g.fillRect(0, 0, w, h);
-    g.fillStyle(0x000000, 0.55);
-    g.fillRect(0, h * 0.55, w, h * 0.45);
-    g.fillStyle(0x000000, 0.35);
-    g.fillRect(0, 0, w, 90);
-
-    // Kolom kiri
-    const left = Math.max(72, w * 0.07);
-    const titleY = Math.max(36, Math.min(90, h * 0.12));
-
-    this.titleTop.setText('SEBUAH PETUALANGAN DARI INDONESIA');
-    this.titleTop.setPosition(left + 2, titleY);
-
-    this.titleMain.setText('MISTERI KKN');
-    this.titleMain.setFontSize(Math.min(72, w * 0.1, h * 0.12));
-    this.titleMain.setPosition(left, titleY + 34);
-
-    this.titleSub.setText('TEROR MAHASISWA DI BATAS DESA KERAMAT');
-    this.titleSub.setPosition(left + 3, titleY + 126);
-
-    // Garis emas pendek di bawah judul
+    const left = 58;
+    this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
+    this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
+    this.titleSub.setText('JEJAK YANG HILANG').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
-    this.ruleLine.fillStyle(Phaser.Display.Color.HexStringToColor(C.accent).color, 0.75);
-    this.ruleLine.fillRect(left + 2, titleY + 158, 210, 2);
+    this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 
     // Menu: mulai di bawah blok judul, memakai sisa tinggi layar
-    const menuTop = Math.max(titleY + 178, Math.min(titleY + 210, h * 0.43));
+    const touch=isTouch(this);
+    const menuTop = touch?184:195;
     const availableH = Math.max(170, h - menuTop - 52);
     const spacing = Math.max(19, Math.min(54, availableH / MENU_ITEMS.length));
     const compact = spacing < 40;
@@ -384,7 +374,11 @@ export default class TitleScene extends Phaser.Scene {
     this.menuEntries.forEach((entry, idx) => {
       const y = menuTop + idx * spacing;
       entry.marker.setFontSize(compact ? '18px' : '22px').setPosition(left - 34, y + 1);
-      entry.label.setFontSize(spacing < 28 ? '15px' : compact ? '19px' : '24px').setPosition(left, y);
+      entry.label.setFontSize(spacing < 30 ? '15px' : compact ? '17px' : '24px').setPosition(left, y);
+      if(touch){
+        entry.label.setFontSize(19);
+        entry.label.input.hitArea.setTo(-12,-5,Math.max(385,entry.label.width+18),spacing-1);
+      }
       if (entry.summary) {
         if (compact) {
           entry.summary.setPosition(left + entry.label.width + 18, y + 4);
@@ -398,7 +392,7 @@ export default class TitleScene extends Phaser.Scene {
     this.footerLeft.setText(`v${BUILD_VERSION} • ${storage.persistent ? 'Phaser 3' : 'SAVE SEMENTARA (storage diblokir)'}`);
     this.footerLeft.setPosition(left, h - 30);
 
-    this.footerRight.setText('Pilih dengan panah atas-bawah\nTekan ENTER untuk mulai');
+    this.footerRight.setText(touch?'Ketuk menu untuk memilih':'↑ ↓   Pilih      Enter   Buka');
     this.footerRight.setPosition(w - left, h - 26);
 
     this.setIndex(this.selectedIndex);

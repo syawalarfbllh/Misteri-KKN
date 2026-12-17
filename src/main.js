@@ -1,3 +1,4 @@
+import { mountShell } from './ui/MobileShell.js';
 import Phaser from 'phaser';
 import { GameConfig } from './config.js';
 
@@ -6,6 +7,7 @@ function initGame() {
   if (window.__PHASER_GAME__) return;
   const game = new Phaser.Game(GameConfig);
   window.__PHASER_GAME__ = game;
+  mountShell(game);
 }
 
 if (document.readyState === 'loading') {

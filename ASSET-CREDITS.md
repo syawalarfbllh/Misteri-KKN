@@ -1,5 +1,7 @@
-# Asset credits
+# Kredit aset Misteri KKN v0.3
 
-- Seluruh gambar, audio, sprite dan texture di `assets/` berasal dari proyek KKNDES.zip yang diberikan pengguna. Aset belum diganti dalam v0.1.
-- GDD asli menyebut referensi Soulpotion Games (Adventure Character Pack), Admurin (Dead Forest parallax), Enjl (Haunted Forest parallax), Yonomonoton (Pocong Dark Pixel). Referensi tidak membuktikan bahwa seluruh aset aktual berasal dari paket tersebut. Lisensi/kepemilikan setiap file asli, khususnya audio, harus dikonfirmasi oleh tim sebelum distribusi publik. Jangan redistribusikan paket aset pihak ketiga terpisah dari game tanpa izin.
-- Phaser 3.90.0 (Phaser Studio Inc. / Richard Davey), MIT, dari dependensi proyek asli; teks lisensi di `vendor/PHASER-LICENSE.txt`. Preview memakai file distribusi ESM Phaser tanpa modifikasi; adapter import adalah kode proyek.
+- Ketiga panorama di `assets/world/` dibuat untuk proyek ini dengan ImageGen. Di paket source, prompt tersimpan di `docs/PROMPTS-v0.3.md`. Tim dapat mengganti tiap PNG dengan gambar lain berasio 3 banding 1.
+- Permukaan tanah, pijakan, penanda jurang, vegetasi dekat, jembatan, ikon peta, tuas, pondok kecil dan lambang ruang rahasia digambar secara terprogram. Kodenya berada di `src/world/` dan `src/scenes/`.
+- Aset karakter, item, audio, bangunan posko, gambar pembuka dan berkas warisan lainnya berasal dari proyek KKNDES.zip yang diberikan pengguna. Panorama lama hanya disimpan di paket source.
+- GDD asli menyebut Soulpotion Games (Adventure Character Pack), Admurin (Dead Forest Parallax), Enjl (Haunted Forest Parallax) dan Yonomonoton (Pocong Dark Pixel). Daftar itu belum memastikan asal setiap file. Tim perlu memeriksa izin distribusi aset lama, khususnya audio, sebelum rilis publik.
+- Phaser 3.90.0 oleh Phaser Studio Inc. dan Richard Davey. Lisensi MIT disertakan di `vendor/PHASER-LICENSE.txt`. Distribusi ESM dipakai dengan adapter lokal.

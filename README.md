@@ -1,84 +1,59 @@
-# MISTERI KKN 2.0 — The Forgotten Village
-## v0.2.0 Core Gameplay Engine | Tahap 2 dari 10
+# Misteri KKN • Jejak yang Hilang
 
-Proyek Phaser 3.90.0 + JavaScript, kelanjutan dari KKNDES.zip. Versi ini memperdalam gameplay dengan kontrol berbasis akselerasi, stamina, dodge, crouch, tangga, ledge grab, peti, persembunyian, kamera dinamis, serta tutorial dan input sentuh. Tiga level, aset, toko skin, save slot dan level editor asli dipertahankan. Ini bukan game overhaul final. Desain survival horror semi-open world dijelaskan di `docs/DESIGN-BLUEPRINT.md`.
+**v0.3.0 — Tahap 3, dunia dan eksplorasi**  
+Game platformer horor dua dimensi dengan Phaser 3.90.0 dan JavaScript. Rangga mengikuti catatan Naya dari perkampungan sampai ke gerbang dunia lain. Untuk menyelesaikan setiap level, capai posko di kanan. Untuk menyelidiki hilangnya Naya, pilih jalur atas dan buka ruang tersembunyi.
 
-## Cara menjalankan (paling mudah; tanpa npm install)
+![Tepi jurang di Dusun Wening](docs/pratinjau/desa.png)
 
-1. Ekstrak ZIP sampai terlihat `package.json`, `play.html`, `assets`, `src`, `scripts`, `vendor`.
-2. Pastikan Node.js 18+ terpasang (Node 22 disarankan; pengujian menggunakan 22.16.0).
-3. Buka terminal di folder proyek (Windows: PowerShell/CMD; macOS/Linux: Terminal).
-4. Jalankan `npm run play` atau `node scripts/serve.mjs`.
-5. Buka **http://127.0.0.1:3000/** di Chrome/Edge/Firefox terbaru. Biarkan terminal tetap berjalan. Tekan Ctrl+C untuk menghentikan server.
+## Cara menjalankan source
 
-Windows: `START-GAME.bat` dapat digunakan sebagai alternatif. Server hanya menerima koneksi dari komputer sendiri. Jika port 3000 sudah dipakai, PowerShell: `$env:PORT=3001; npm run play`; macOS/Linux: `PORT=3001 npm run play`. Buka port yang sesuai.
+1. Ekstrak folder lengkap. Buka terminal di folder yang berisi `package.json` dan `play.html`.
+2. Dengan Node.js 22 atau 24, jalankan `npm run play`. Di Windows bisa juga memakai `START-GAME.bat`. Phaser sudah ada di `vendor/`.
+3. Buka **http://127.0.0.1:3000/** di browser modern. Bila port terpakai, pada Mac atau Linux jalankan `PORT=3001 npm run play`. Di PowerShell atur `$env:PORT=3001` lalu jalankan perintah biasa.
+4. Pilih **Latihan Level** untuk langsung masuk tanpa mengubah slot cerita, atau pilih slot kosong lalu **Mulai Petualangan**. Gunakan Ctrl+C untuk menghentikan server.
 
-Jangan membuka `play.html` lewat double-click (file://): ES modules dan pemuatan aset memerlukan HTTP. Jalur preview memakai Phaser ESM yang sudah disertakan, tidak memerlukan internet atau dependensi tambahan. Ini bukan hasil bundling Vite. Simpan progres tetap terikat origin browser, termasuk host dan port; gunakan alamat yang konsisten.
+File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangkan dengan Vite, gunakan `npm ci` lalu `npm run dev`. Jalur Vite memakai `index.html`. Untuk melihat tombol layar sentuh di desktop, buka **http://127.0.0.1:3000/?touch=1**. Pada HP gunakan posisi mendatar.
 
-## Pengembangan dengan Vite
+## Main dari HP dan layar penuh
 
-```sh
-npm ci
-npm run dev
-npm run build
-npm run preview
-```
+- **Jika sudah dihosting**, buka tautan game di browser HP. Untuk tampilan paling lebar, putar HP mendatar lalu ketuk **Layar penuh** di menu utama. Saat bermain, ketuk ikon empat sudut di sebelah kiri PETA. Ketuk lagi untuk memperkecil. Di komputer gunakan F saat tombol tersedia.
+- **Untuk demo lokal**, sambungkan HP dan laptop ke Wi-Fi pribadi yang sama. Dari folder source jalankan `npm run play:hp`. Buka alamat bertanda **Dari HP** di browser ponsel. Bila ada beberapa alamat, pilih IPv4 Wi-Fi laptop. Jika deteksi otomatis dibatasi, lihat IPv4 di pengaturan jaringan komputer. Contoh bentuk alamatnya `http://192.168.1.12:3000/`. Gunakan alamat komputer sendiri. Alamat 127.0.0.1 hanya untuk perangkat yang menjalankan server. Jaringan dengan isolasi antarklien dapat mencegah koneksi. Tekan Ctrl+C sesudah demo.
+- **Kontrol dua ibu jari**. Tahan arah di kiri, gunakan LOMPAT, HINDAR, LARI, atau TUNDUK di kanan. NAIK untuk tangga dan tepi pijakan. AKSI untuk peti, pintu, persembunyian, tuas dan lambang. Tekan PETA saat berpijak untuk perjalanan cepat. Tekan MENU untuk jeda atau mengulang. Saat posisi tegak bidang permainan lebih kecil dan kontrol ada di bawahnya.
+- **Jika browser membatasi layar penuh**, tombol beralih ke Mode Fokus. Bilah browser mungkin tetap terlihat. Coba membuka langsung di browser utama atau gunakan Tambahkan ke Layar Utama bila tersedia. Jika dipasang dalam iframe, aktifkan izin fullscreen pada pembungkus. Penguncian orientasi bersifat opsional. Simpanan dalam browser dan pintasan dapat berbeda. Game memerlukan akses ke file web saat mulai.
+- Pada perangkat hybrid, tambahkan `?touch=0` ke URL untuk antarmuka desktop termasuk editor. Gunakan `?touch=1` untuk memaksa tampilan sentuh. Posisi tegak didukung dengan 16:9 tetap. Layar yang lebih lebar atau tinggi dapat memiliki bidang gelap di tepi.
 
-Dependensi Vite membutuhkan akses npm saat instalasi pertama. `npm run build` menghasilkan `dist/` apabila berhasil. ZIP tidak menyertakan `node_modules`, `.git`, maupun `dist` lama agar tidak membingungkan versi. Instalasi npm dan build Vite baru **belum terverifikasi dalam lingkungan pengerjaan** karena DNS registry diblokir; gunakan jalur preview di atas. Pengujian browser v0.2 terhambat executable Chromium yang tidak tersedia; uji otomatis dan HTTP dicatat di docs/TEST-REPORT-v0.2.md.
+## Demo singkat untuk dosen
 
-## Kontrol versi ini
+1. Coba Desa KKN. Tahan D dan Spasi untuk melewati peti. Panjat tangga pertama dengan W. Dari ujung kanan gardu, lompat ke loteng dan sentuh lembar bercap merah.
+2. Buka peta dengan Tab untuk membaca catatan dan melihat rute. Periksa tepi jurang yang ditandai patok jingga. Lompati celah sebelum patok dengan menahan arah dan Spasi.
+3. Sesudah bendera pertama, naik lagi untuk mengambil catatan kedua. Dekati tuas di ujung kanan jalur atas dan tekan E. Periksa jembatan di peta lalu lewati lewat bawah.
+4. Tekan S sambil berjalan di bawah balok bertanda panah. Cari pintu berlambang wajik sesudahnya. Aktifkan tiap simbol dengan E dari atas pijakan mengikuti urutan pada layar. Esc kembali ke jalur utama.
+5. Saat berpijak, buka peta lalu tekan 1, 2 atau 3 untuk kembali ke bendera aktif. Di jalur utama terus ke kanan sampai ke posko. Catatan dan segel bersifat opsional.
 
-| Tombol | Fungsi |
-|---|---|
-| A/D atau panah kiri/kanan | Bergerak |
-| W / panah atas / Spasi | Lompat (tahan lebih tinggi); W/▲ dekat tangga untuk naik |
-| Shift + arah | Sprint, menggunakan stamina |
-| S / panah bawah | Crouch; turun saat di tangga; lepas ledge |
-| Q | Dodge di tanah, menggunakan stamina (cooldown) |
-| E | Pegang/lepas peti, masuk/keluar persembunyian, lepas tangga |
-| A/D saat memegang peti | Dorong/tarik |
-| W / Spasi ketika bergantung | Naik ke pijakan |
-| ESC / P | Jeda |
-| M | Pengaturan suara |
-| R | Ulang level (progres level di-reset) |
-| 1/2/3 | Pindah level **hanya di mode UJI EDITOR** |
+## Kontrol
 
-Kontrol virtual otomatis pada perangkat sentuh (disarankan landscape). Pada desktop, tambahkan `?touch=1` pada URL untuk menampilkan tombol virtual.
+| Masukan | Fungsi |
+| --- | --- |
+| A, D atau panah kiri dan kanan | Jalan |
+| Shift, Spasi, Q | Lari, lompat tinggi bila ditahan, hindari hantu |
+| W dan S atau panah vertikal | Naik atau turun tangga. S untuk merunduk |
+| E atau AKSI | Pegang atau lepas peti, sembunyi, tarik tuas, masuk pintu atau aktifkan lambang |
+| Tab atau PETA | Peta, jurnal, perjalanan cepat |
+| Esc, P, M | Menu jeda, atau pengaturan suara dengan M. Esc juga menutup peta atau ruang rahasia |
+| R | Mulai ulang level dan hapus progres di level tersebut |
+| Sentuh | Gunakan arah, NAIK, TUNDUK, LARI, LOMPAT, HINDAR, AKSI dan tombol di bagian atas |
 
-## Tiga mode
+## Publikasi web
 
-- **Mulai Petualangan / Lanjutkan Perjalanan:** campaign resmi; pilih `SLOT CERITA: 1/3` untuk berpindah slot (1 → 2 → 3). Mulai baru dengan slot berisi progres akan meminta konfirmasi; hanya slot itu yang dihapus. Checkpoint, item, skor, nyawa, kematian dan musuh yang disapu disimpan. Restart dari checkpoint terakhir, bukan posisi persis saat keluar. Efek aura/combo dan posisi patroli bersifat sementara.
-- **Latihan Level:** pilih level resmi bebas; rating dan hadiah koin global tetap diperoleh, tetapi tidak mengubah campaign. Menamatkan latihan dan memilih bermain lagi juga tetap dalam mode latihan.
-- **Level Editor → Test Play:** memakai konfigurasi custom, tanpa campaign save, rating, dan hadiah dompet. Tekan ESC lalu kembali ke menu untuk kembali ke editor. Tuntas level juga kembali ke editor. Untuk menguji hasil edit di campaign, ekspor konfigurasi level ke source secara sadar, bukan melalui localStorage.
+Ekstrak paket **Misteri-KKN-v0.3-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Tidak ada layanan server game atau akun yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
 
-Rating, toko skin, dan pengaturan audio/difficulty masih global antar slot. Save v1 dari game lama, jika tersedia pada origin yang sama, dipindahkan satu kali ke slot 1. Level yang tersimpan dan daftar level selesai dipertahankan, skor lama di-reset karena tidak membedakan skor level berjalan dan skor sebelumnya. Data v1 tetap ada sebagai cadangan. Slot 2/3 tidak berubah. Apabila browser memblokir localStorage, game menggunakan memori sementara; progres hilang setelah refresh.
+Untuk uji lokal paket web, buka terminal di folder hasil ekstrak lalu jalankan `python3 -m http.server 8080 --bind 127.0.0.1`. Buka **http://127.0.0.1:8080/**. Periksa izin aset warisan, khususnya audio, sebelum distribusi publik. Rujuk [kredit aset](ASSET-CREDITS.md).
 
-## Tes dan debugging
+## Dokumentasi dan pengujian
 
-```sh
-npm run check
-npm test
-```
+- [Perubahan, desain area dan kompatibilitas](docs/TAHAP-3.md)
+- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.3.md)
+- [Prompt tiga panorama baru](docs/PROMPTS-v0.3.md)
+- [Rencana desain jangka panjang](docs/DESIGN-BLUEPRINT.md) dan [README v0.2](docs/README-v0.2.md)
 
-Tidak membutuhkan paket tambahan. Buka `http://127.0.0.1:3000/?debug=1` untuk merekam event sesi. Saat berada di GameScene, Developer Tools → Console:
-
-```js
-const scene = window.__PHASER_GAME__.scene.getScene('GameScene');
-scene.session.world.snapshot();
-scene.session.trace.snapshot();
-```
-
-Mode editor juga merekam event secara otomatis. Trace maksimal 80 event per sesi; tidak dikirim ke server mana pun.
-
-## Dokumentasi
-
-- `docs/CHANGELOG-v0.2.md` — perubahan nyata dan batasan.
-- `docs/CORE-GAMEPLAY.md` — rancangan mekanik, tuning, dan langkah pengujian.
-- `docs/ARCHITECTURE.md` — struktur, data contract, dan keputusan teknis.
-- `docs/DESIGN-BLUEPRINT.md` — konsep story, dunia dan target gameplay tahap berikutnya.
-- `docs/TEST-REPORT-v0.2.md` — hasil pengujian otomatis dan checklist manual.
-- Dokumen v0.1 dipertahankan sebagai historis (termasuk README-v0.1.md).
-- `docs/GDD-original.md`, `docs/DOKUMENTASI-original.md`, `docs/README-original.md` — dokumen proyek lama sebagai referensi; bukan representasi v0.1.
-- `ASSET-CREDITS.md` — sumber aset/ketentuan yang diketahui.
-
-**Catatan:** fitur survival, musuh reaktif, time loop, puzzle, NPC, dan sembilan area belum diimplementasikan pada tahap ini. Tahap 2 dimulai setelah foundation diuji pada komputer pengguna.
+Gunakan `npm test` dan `npm run check` untuk verifikasi dasar. Jalankan `python3 scripts/release.py` untuk membentuk kembali kedua ZIP di direktori sejajar dengan folder proyek. Dokumen versi sebelumnya dipertahankan sebagai riwayat.

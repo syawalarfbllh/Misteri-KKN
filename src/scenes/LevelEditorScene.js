@@ -72,7 +72,7 @@ export default class LevelEditorScene extends Phaser.Scene {
     // ============ KAMERA ============
     const cam = this.cameras.main;
     cam.setRoundPixels(true); // teks & tepi tetap tajam saat kamera bergeser
-    const fitZoom = Phaser.Math.Clamp(H / 760, 0.85, 1.5);
+    const fitZoom = 1;
     cam.setZoom(fitZoom);
     cam.centerOn(this.cfg.spawnPoint.x + 300, 200);
 
@@ -309,6 +309,7 @@ export default class LevelEditorScene extends Phaser.Scene {
     const tint = this.cfg.ambientColor || 0xffffff;
     this.bgA.setTint(tint);
     this.bgB.setTint(tint);
+    this.bgC?.setTexture(this.cfg.bgKey);
     if (this.bgC) this.bgC.setTint(tint);
   }
 
@@ -344,7 +345,7 @@ export default class LevelEditorScene extends Phaser.Scene {
     rect.setPosition(g.start + w / 2, g.y + GROUND_THICKNESS / 2);
     rect.setSize(w, GROUND_THICKNESS);
     rect.setInteractive(
-      new Phaser.Geom.Rectangle(-w / 2, -GROUND_THICKNESS / 2, w, GROUND_THICKNESS),
+      new Phaser.Geom.Rectangle(0, 0, w, GROUND_THICKNESS),
       Phaser.Geom.Rectangle.Contains
     );
   }
@@ -447,7 +448,7 @@ export default class LevelEditorScene extends Phaser.Scene {
       rect.setData('kind', 'ground');
       rect.setData('ref', g);
       rect.setInteractive(
-        new Phaser.Geom.Rectangle(-w / 2, -GROUND_THICKNESS / 2, w, GROUND_THICKNESS),
+        new Phaser.Geom.Rectangle(0, 0, w, GROUND_THICKNESS),
         Phaser.Geom.Rectangle.Contains
       );
       this.input.setDraggable(rect, true);
@@ -459,7 +460,7 @@ export default class LevelEditorScene extends Phaser.Scene {
 
     // Pijakan
     this.cfg.platforms.forEach(p => {
-      const img = this.add.image(p.x, p.y, 'pijakan').setDisplaySize(p.w, p.h);
+      const img = this.add.rectangle(p.x,p.y,p.w,p.h,0x7e4935,.97).setStrokeStyle(1,0xffd490);
       img.setData('kind', 'platform');
       img.setData('ref', p);
       img.setInteractive({ draggable: true, useHandCursor: true });
@@ -742,8 +743,8 @@ export default class LevelEditorScene extends Phaser.Scene {
     this.makeBtn(this.uiLayer, W - 336, 160, 204, 38, 'MENU (ESC)', '#94a3b8', () => this.goMenu(), 15);
 
     // ---- Hint ----
-    this.uiLayer.add(this.add.text(16, 198,
-      'G/P/H/K/J/C = tambah objek • 1/2/3 ganti level • E export • I import • L/U reset • Del hapus • Pill kuning tanah = atur panjang • Drag kanan = geser • Scroll = zoom',
+    this.uiLayer.add(this.add.text(16, 183,
+      'Del   Hapus     •     Geser ujung kuning untuk mengatur panjang tanah     •     Drag kanan   Geser     •     Scroll   Zoom',
       { fontSize: '13px', color: '#94a3b8' }));
 
     // ---- Counts ----
@@ -754,14 +755,9 @@ export default class LevelEditorScene extends Phaser.Scene {
 
     // ---- Tombol tambah objek (bawah kiri) ----
     const addY = H - 22;
-    this.makeBtn(this.uiLayer, 88, addY, 140, 36, '+ TANAH (G)', '#4ade80', () => this.addItem('ground'), 14);
-    this.makeBtn(this.uiLayer, 246, addY, 162, 36, '+ PIJAKAN (P)', '#38bdf8', () => this.addItem('platform'), 14);
-    this.makeBtn(this.uiLayer, 426, addY, 140, 36, '+ HANTU (H)', '#ef4444', () => this.addItem('ghost'), 14);
-    this.makeBtn(this.uiLayer, 584, addY, 130, 36, '+ KOIN (K)', '#eab308', () => this.addItem('coin'), 14);
-    this.makeBtn(this.uiLayer, 732, addY, 130, 36, '+ JAMU (J)', '#f59e0b', () => this.addItem('jamu'), 14);
-    this.makeBtn(this.uiLayer, 884, addY, 170, 36, '+ CHECKPOINT (C)', '#e3c87f', () => this.addItem('checkpoint'), 13);
-    this.snapBtn = this.makeBtn(this.uiLayer, 1076, addY, 150, 36, `SNAP (N): ${this.snap ? 'ON' : 'OFF'}`, '#a78bfa',
-      () => this.toggleSnap(), 13);
+    const actions=[['ground','Tanah (G)'],['platform','Pijakan (P)'],['ghost','Hantu (H)'],['coin','Koin (K)'],['jamu','Jamu (J)'],['checkpoint','Bendera (C)']];
+    actions.forEach(([kind,label],i)=>this.makeBtn(this.uiLayer,76+i*134,addY,127,34,'+ '+label,'#bdd58a',()=>this.addItem(kind),12));
+    this.snapBtn=this.makeBtn(this.uiLayer,880,addY,136,34,`SNAP (N): ${this.snap?'ON':'OFF'}`,'#a78bfa',()=>this.toggleSnap(),12);
 
     // ---- Minimap (di atas tombol tambah) ----
     this.minimapGfx = this.add.graphics().setScrollFactor(0).setDepth(99);

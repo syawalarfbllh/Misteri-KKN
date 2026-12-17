@@ -1,3 +1,4 @@
+import {isTouch} from '../ui/MobileShell.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 
@@ -33,7 +34,7 @@ export default class InstructionsScene extends Phaser.Scene {
 
     // 1. Background Horor Temaram
     this.add.image(width / 2, height / 2, 'bg_level_1')
-      .setDisplaySize(width, height)
+      .setScale(height / this.textures.get('bg_level_1').getSourceImage().height)
       .setTint(0x475569);
 
     const vignette = this.add.graphics();
@@ -42,92 +43,53 @@ export default class InstructionsScene extends Phaser.Scene {
 
     // 2. Header Judul Petunjuk
     const isBriefing = this.mode === 'briefing';
-    const titleText = isBriefing ? '📜 PANDUAN SINGKAT SEBELUM LEVEL 1' : '📜 PETUNJUK LENGKAP PERMAINAN';
-    const subText = isBriefing
-      ? 'Pelajari dasar kendali dan aturan bertahan hidup sebelum memasuki desa!'
-      : 'Panduan lengkap navigasi, rintangan, dan mekanisme game Misteri KKN';
-
-    this.add.text(width / 2, 38, titleText, {
-      fontSize: '20px',
-      color: '#fbbf24',
-      fontStyle: 'bold',
-      fontFamily: 'serif'
-    }).setOrigin(0.5);
-
-    this.add.text(width / 2, 64, subText, {
-      fontSize: '12px',
-      color: '#94a3b8',
-      fontFamily: 'sans-serif'
-    }).setOrigin(0.5);
-
-    // 3. Grid 4 Kartu Panduan
-    const cardW = 430;
-    const cardH = 175;
-    const cardLeftX = width / 2 - 225;
-    const cardRightX = width / 2 + 225;
-    const cardRow1Y = 175;
-    const cardRow2Y = 368;
-
-    // KARTU 1: Gerakan & Melompat
-    this.createInstructionCard(
-      cardLeftX, cardRow1Y, cardW, cardH,
-      '🎮 KONTROL GERAKAN & MELOMPAT',
-      '#38bdf8',
-      [
-        { keycaps: ['A', 'D', '◄', '►'], desc: 'Berjalan ke kiri / kanan' },
-        { keycaps: ['W', '▲', 'SPASI'], desc: 'Melompat ke atas' },
-        { keycaps: ['SHIFT','S','Q'], desc: 'Lari / merunduk / hindar (stamina)' },
-        { note: 'E: aksi peti dan persembunyian. W/S: tangga. Tahan lompat untuk lebih tinggi.' }
-      ]
-    );
-
-    // KARTU 2: Rintangan & Jurang Alami
-    this.createInstructionCard(
-      cardRightX, cardRow1Y, cardW, cardH,
-      '⚠️ JURANG ALAMI & GANGGUAN GAIB',
-      '#ef4444',
-      [
-        { keycaps: ['JURANG'], desc: 'Jembatan runtuh terputus secara alami. Jangan sampai terperosok!' },
-        { keycaps: ['HANTU'], desc: 'Kuntilanak berpatroli di udara. Hindari kontak fisik secara langsung.' },
-        { note: '💡 Tips: Manfaatkan pijakan batu melayang resmi untuk melompati jurang dan hantu.' }
-      ]
-    );
-
-    // KARTU 3: Item Bekal & Koleksi
-    this.createInstructionCard(
-      cardLeftX, cardRow2Y, cardW, cardH,
-      '💎 ITEM BEKAL & KOLEKSI',
-      '#eab308',
-      [
-        { keycaps: ['🪙 KOIN'], desc: '+10 Poin. Bekal logistik penting mahasiswa KKN.' },
-        { keycaps: ['🍶 JAMU'], desc: '+50 Poin. Ramuan tradisional tolak bala penangkal mistis.' },
-        { note: '💡 Kumpulkan semua koin dan jamu di setiap level untuk mendapatkan skor maksimal!' }
-      ]
-    );
-
-    // KARTU 4: Misi, Menang & Kalah
-    this.createInstructionCard(
-      cardRightX, cardRow2Y, cardW, cardH,
-      '🎯 MISI, MENANG & KALAH',
-      '#22c55e',
-      [
-        { keycaps: ['🏁 POSKO'], desc: 'Capai Posko KKN di ujung kanan untuk menyelesaikan level.' },
-        { keycaps: ['R'], desc: 'Tekan R kapan saja untuk mengulang / respawn manual level.' },
-        { note: '🏆 Selesaikan Level 1 (Desa) → Level 2 (Hutan) → Level 3 (Kuil Candi) untuk menamatkan game!' }
-      ]
-    );
+    this.add.text(width/2,33,isBriefing?'Bekal perjalanan':'Panduan permainan',{
+      fontSize:'25px',fontStyle:'bold',fontFamily:'Georgia,serif',color:'#ffdea0'
+    }).setOrigin(.5);
+    this.add.text(width/2,64,'Capai posko di ujung kanan. Pilih jalur tanah atau naiki gardu untuk mencari jejak Naya.',{
+      fontSize:'14px',fontFamily:'Georgia,serif',color:'#ecdabb'
+    }).setOrigin(.5);
+    const touch=isTouch(this);
+    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI'};
+    const card=(x,y,title,items)=>this.createInstructionCard(x,y,430,175,title,'#f4d188',touch?
+      items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>labels[k]||k),
+        desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items);
+    card(255,175,'BERGERAK',[
+      {keycaps:['A','D','SHIFT'],desc:'Jalan dan lari. Berhenti untuk memulihkan stamina.'},
+      {keycaps:['SPASI'],desc:'Tahan untuk melompat lebih tinggi.'},
+      {keycaps:['S','Q'],desc:'Merunduk di bawah balok atau hindari hantu.'},
+      {note:'Kedua tepi jurang ditandai patok jingga. Lompat sebelum mencapai patok.'}
+    ]);
+    card(705,175,'MENJELAJAHI MEDAN',[
+      {keycaps:['W','S'],desc:'Naik dan turun tangga. Arah samping untuk lepas.'},
+      {keycaps:['E'],desc:'Pegang peti, dorong atau tarik, lalu lepas dengan E.'},
+      {keycaps:['E'],desc:'Masuk atau keluar dari pondok bermata hijau.'},
+      {note:'Tahan arah ke tepi saat jatuh untuk bergantung. Gunakan ▲ untuk naik, ▼ untuk turun.'}
+    ]);
+    card(255,368,'PETA DAN CATATAN',[
+      {keycaps:['TAB'],desc:'Buka peta atau baca ulang catatan yang ditemukan.'},
+      {keycaps:['E'],desc:'Aktifkan tuas jembatan setelah mendapat satu catatan.'},
+      {keycaps:['E'],desc:'Dua catatan membuka pintu berlambang wajik.'},
+      {note:'Sentuh bendera untuk merekam titik aman. Saat berpijak, pilih bendera aktif di peta untuk kembali.'}
+    ]);
+    card(705,368,'BERTAHAN SAMPAI POSKO',[
+      {keycaps:['JAMU'],desc:'Kebal sementara. Sentuh hantu untuk mengusirnya.'},
+      {keycaps:['KOIN'],desc:'Ambil berturut-turut untuk meningkatkan skor.'},
+      {keycaps:['ESC','R'],desc:'Buka menu jeda atau ulangi level dari awal.'},
+      {note:'Di layar sentuh, gunakan tombol arah dan AKSI. Peta dan menu tersedia di kanan atas.'}
+    ]);
 
     // 4. Tombol Aksi Bawah
     const btnY = height - 42;
 
     if (isBriefing) {
       // Tombol Mulai Level 1 (Primary)
-      this.createActionButton(width / 2 + 100, btnY, '🚀  MULAI LEVEL 1 SEKARANG', '#22c55e', 260, () => {
+      this.createActionButton(width / 2 + 100, btnY, 'MULAI PERJALANAN', '#22c55e', 260, () => {
         this.startLevel1();
       });
 
       // Tombol Kembali ke Menu
-      this.createActionButton(width / 2 - 170, btnY, '🏠  MENU UTAMA', '#94a3b8', 160, () => {
+      this.createActionButton(width / 2 - 170, btnY, 'MENU UTAMA', '#94a3b8', 160, () => {
         this.returnToMenu();
       });
     } else if (this.mode === 'pause') {
@@ -137,7 +99,7 @@ export default class InstructionsScene extends Phaser.Scene {
       });
     } else {
       // Tombol Kembali ke Menu Utama
-      this.createActionButton(width / 2, btnY, '⬅  KEMBALI KE MENU UTAMA', '#38bdf8', 240, () => {
+      this.createActionButton(width / 2, btnY, 'KEMBALI KE MENU UTAMA', '#38bdf8', 240, () => {
         this.returnToMenu();
       });
     }
@@ -158,10 +120,10 @@ export default class InstructionsScene extends Phaser.Scene {
   createInstructionCard(x, y, w, h, title, accentColor, items) {
     const container = this.add.container(x, y);
 
-    const bg = this.add.rectangle(0, 0, w, h, 0x090d16, 0.92)
+    const bg = this.add.rectangle(0, 0, w, h, 0x0e151c, 0.95)
       .setStrokeStyle(1.5, 0x1e293b);
 
-    const titleBg = this.add.rectangle(0, -h / 2 + 18, w, 32, 0x0f172a, 0.95);
+    const titleBg = this.add.rectangle(0, -h / 2 + 18, w, 32, 0x253030, 0.95);
     const titleText = this.add.text(-w / 2 + 16, -h / 2 + 18, title, {
       fontSize: '12px',
       color: accentColor,
@@ -192,8 +154,8 @@ export default class InstructionsScene extends Phaser.Scene {
         });
 
         const descText = this.add.text(keycapX + 6, curY, item.desc, {
-          fontSize: '11px',
-          color: '#cbd5e1',
+          fontSize: '12px',
+          color: '#d9dedc',
           fontFamily: 'sans-serif',
           wordWrap: { width: w - (keycapX - (-w / 2)) - 25 }
         }).setOrigin(0, 0.5);
@@ -202,8 +164,8 @@ export default class InstructionsScene extends Phaser.Scene {
         curY += 28;
       } else if (item.note) {
         const noteText = this.add.text(-w / 2 + 16, curY + 6, item.note, {
-          fontSize: '10.5px',
-          color: '#94a3b8',
+          fontSize: '12px',
+          color: '#c3cfcf',
           fontStyle: 'italic',
           fontFamily: 'sans-serif',
           wordWrap: { width: w - 32 }

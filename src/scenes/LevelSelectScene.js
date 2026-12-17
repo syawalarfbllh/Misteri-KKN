@@ -141,14 +141,7 @@ export default class LevelSelectScene extends Phaser.Scene {
 
     this.setSelected(this.selectedIdx);
 
-    // Responsif saat ukuran jendela berubah
-    this.handleResize = () => {
-      this.scene.restart({ selectedIdx: this.selectedIdx });
-    };
-    this.scale.on('resize', this.handleResize, this);
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.handleResize, this);
-    });
+    // FIT keeps the logical viewport fixed during phone rotation.
   }
 
   createLevelCard(cx, cy, w, h, levelNum, cfg, rating, idx) {
@@ -159,7 +152,7 @@ export default class LevelSelectScene extends Phaser.Scene {
       .setStrokeStyle(1.5, C.line);
 
     // Preview panorama level (bagian atas kartu)
-    const thumbH = Math.round(h * 0.27);
+    const thumbH = Math.round((w-20)/3);
     const thumbY = -h / 2 + thumbH / 2 + 10;
     const thumbW = w - 20;
     const thumbKey = this.textures.exists(cfg.bgKey) ? cfg.bgKey : 'bg_level_1';
@@ -173,7 +166,7 @@ export default class LevelSelectScene extends Phaser.Scene {
     // Label singkat level (tanpa "LEVEL X • " jika ingin dua baris rapi)
     const rawTitle = cfg.title || `LEVEL ${levelNum}`;
     const parts = rawTitle.split('•');
-    const levelTag = (parts[0] || `LEVEL ${levelNum}`).trim();
+    const levelTag = `LEVEL ${levelNum}`;
     const zoneName = (parts[1] || rawTitle).trim();
 
     const tagText = this.add.text(0, thumbY - 12, levelTag, {

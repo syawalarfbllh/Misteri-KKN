@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-const bgDesaUrl = new URL('../../assets/background/latar level 3.png', import.meta.url).href;
-const bgHutanUrl = new URL('../../assets/background/latar level 1.png', import.meta.url).href;
-const bgMistisUrl = new URL('../../assets/background/latar level 2.png', import.meta.url).href;
+const bgDesaUrl = new URL('../../assets/world/desa.png', import.meta.url).href;
+const bgHutanUrl = new URL('../../assets/world/hutan.png', import.meta.url).href;
+const bgMistisUrl = new URL('../../assets/world/candi.png', import.meta.url).href;
 const bgOutpostUrl = new URL('../../assets/background/Moonlit KKN Village Outpost.png', import.meta.url).href;
 const characterUrl = new URL('../../assets/karakter/CHARACTER.jpg', import.meta.url).href;
 const playerAnimUrl = new URL('../../assets/karakter/animasi_loncat.jpeg', import.meta.url).href;
@@ -22,9 +22,9 @@ const audioLevel3Url = new URL('../../assets/audio/Level 3.m4a', import.meta.url
 /**
  * BootScene:
  * Memuat semua aset untuk 3 Level game Misteri KKN:
- * - Level 1: Latar Desa (latar level 3.png)
- * - Level 2: Latar Hutan Angker (latar level 1.png)
- * - Level 3: Latar Dunia Mistis (latar level 2.png)
+ * - Level 1: Latar Desa (desa.png)
+ * - Level 2: Latar Hutan Angker (hutan.png)
+ * - Level 3: Latar Dunia Mistis (candi.png)
  * - Entitas & Objek: Karakter, Hantu, Koin, Jamu, Posko, dan Pijakan Resmi (pijakan.png)
  * - Audio: Opening, Level 1, Level 2, Level 3
  */
