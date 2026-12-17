@@ -1,13 +1,9 @@
-# Misteri KKN · v0.7 · Penjaga Kutukan
+# Misteri KKN • Jejak Pulang
 
-Tiga boss menghadang perjalanan Rangga. Pilih **Latihan Boss** untuk mencoba setiap pertemuan tanpa mengubah slot cerita.
+**v0.8 · Edisi Windows luring**
 
-## Main di Windows
+[Unduh ZIP untuk bermain](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.8.zip) · [Kode dan panduan](https://github.com/syawalarfbllh/Misteri-KKN)
 
-Pilih **Code → Download ZIP**, ekstrak seluruh folder, lalu buka **index.html** dengan Chrome atau Edge. Folder **media** harus tetap berdampingan dengan halaman. Klik menu untuk suara. Tekan F untuk layar penuh, A/D untuk berjalan, S untuk merunduk, Spasi untuk melompat dan E untuk berinteraksi.
+Pilih **Extract All** di Windows, lalu buka **index.html** dengan Edge atau Chrome. Biarkan folder **media** di samping file itu. Klik menu untuk mengaktifkan suara.
 
-## Tentang salinan ini
-
-Modul dan 19 media dipulihkan dari paket HTML offline versi ini. Data media terbagi ke empat berkas untuk distribusi Git. Kode dapat dibaca di src dan vendor. Untuk membuat ulang halaman dari modul, gunakan Node.js 22 atau lebih baru dan jalankan `node scripts/build.mjs --single`. Hasil satu berkas bernama Main-Langsung.html.
-
-Lisensi Phaser MIT ada di akhir HTML. Proyek KKNDES memasok karakter dan musik. Izin redistribusi aset lama belum diverifikasi secara terpisah.
+Tekan **F** untuk layar penuh. Tekan **A** di menu utama untuk Jejak Pulang. Saat bermain, gunakan **A/D**, **Spasi** dan **E** untuk berjalan, melompat dan berinteraksi. Panduan lengkap ada di [MAIN-DI-WINDOWS.txt](MAIN-DI-WINDOWS.txt).
