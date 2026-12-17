@@ -46,10 +46,10 @@ module.exports=async({game,s,step,shot,base})=>{
  start(3);move(149);tap('friend');pick(1);assert.equal(s.quest.local,'search');
  move(1912);tap('object');pick(2);assert.equal(s.quest.local,'away');
  assert.ok(s.quest.party[2].missing&&s.pack.state.ward);assert.ok(s.quest.memory.file.proof.includes(2));
- move(4000);tap('gate');pick(3);assert.equal(radio.site,'verdict');
+ s.session.world.state.relays=3;move(12580);tap('gate');pick(3);assert.equal(radio.site,'verdict');
  pick(3);key('Digit2');verify();key('Escape');assert.ok(scenes.isActive('RadioScene'));
  radio.key({code:'Escape'});step(28);assert.equal(s.quest.target,'verdict');assert.ok(!s.quest.permitGoal());
- s.saveProgress();start(3,s.session.repository.load(3));move(4000);tap('verdict');pick(1);
+ s.saveProgress();start(3,s.session.repository.load(3));move(12580);tap('verdict');pick(1);
  assert.equal(s.quest.memory.file.end,'off');assert.ok(s.quest.permitGoal());assert.ok(!s.pack.canDeliver());
  // Restore prepared evidence and test every card, detail and keyboard path.
  const saved=s.session.repository.load(3);saved.story.file={proof:[0,1,2],jobs:['shared','shared','shared']};

@@ -1,3 +1,4 @@
+import {PORTAL_X} from '../config/LongRoute.js';
 // One accelerated night. Knowledge persists. The local countdown runs only
 // between accepting the radio and warning Dimas in the village.
 import {cleanFile,decision} from './CaseFile.js';
@@ -7,8 +8,8 @@ export const PLACES={
   dimas:{level:1,x:149,label:'Dimas',hint:'Temui Dimas di samping peti awal.'},
   tower:{level:1,x:2046,label:'Radio gardu',hint:'Periksa HT di tanah, sesudah tangga gardu kedua dan sebelum jembatan.'},
   cabin:{level:2,x:2265,label:'HT rumah tua',hint:'Periksa radio di depan rumah tua, sesudah jurang kedua.'},
-  verdict:{level:3,x:4000,label:'Keputusan',hint:'Putuskan nasib radio di gerbang. Buka BUKTI untuk menghubungkan petunjuk sebelum memilih.'},
-  gate:{level:3,x:4000,label:'HT gerbang',hint:'Periksa radio di bawah pilar terakhir sebelum jurang terakhir.'}
+  verdict:{level:3,x:PORTAL_X,label:'Keputusan',hint:'Putuskan nasib radio di gerbang. Buka BUKTI untuk menghubungkan petunjuk sebelum memilih.'},
+  gate:{level:3,x:PORTAL_X,label:'HT gerbang',hint:'Periksa radio di Pelataran, sesudah jurang terakhir.'}
 };
 export function cleanStory(value,level=1){
   const v=value&&typeof value==='object'?value:{};

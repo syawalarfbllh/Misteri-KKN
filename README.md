@@ -1,18 +1,28 @@
-# Misteri KKN • Suara Keenam
+# Misteri KKN • Jalur Panjang
 
-**v0.6.0 · Tahap 6 · 17 Desember 2026**
+**v0.6.1 · Perluasan Suara Keenam · 17 Desember 2026**
+
+## Cara paling cepat di Windows
+
+Kalau ingin langsung bermain, unduh HTML **Main-Langsung** atau ekstrak **Windows-Offline.zip** dengan **Ekstrak Semua**. Buka file HTML itu dari folder Unduhan memakai Edge atau Chrome. Pilih **Mulai Petualangan**. Klik satu kali di menu untuk mengaktifkan audio dan tekan **F** untuk layar penuh. Keduanya memuat permainan yang sama. Kode sumber dan paket hosting disediakan terpisah.
+
+Bila tautan ZIP gagal, cari “Misteri-KKN-v0.6.1” di daftar file tersimpan ChatGPT pada akun yang sama dan unduh kembali. Selesai mengunduh, periksa bahwa ekstensi file berakhir dengan .html atau .zip. Unduhan yang belum selesai tidak bisa dibuka.
+
+## Cerita
 
 Setiap sore Naya memanggil empat nama di radio. Rangga biasanya menjawab dengan nama kelima, “Naya! Lengkap.” Hari ini seseorang mendahuluinya. Suaranya persis seperti Rangga. Radio Rangga masih di dalam tas.
 
 Kamu punya empat menit waktu cerita sebelum lonceng magrib memutar waktu. Temui Dimas di peti, cari radio gardu dan dengarkan pesan Naya. Apa yang terjadi jika salah satu teman tidak ikut pulang?
 
-![Papan penyelidikan Rangga](docs/pratinjau/v0.6/board.png)
+![Segel pertama di Kebun Tebu](docs/pratinjau/v0.6.1/trail1.png)
+
+Setiap bab kini memiliki enam area dengan enam bendera. Selesaikan tiga segel di paruh kedua perjalanan. Dekati pilar bercahaya, tekan **E** atau **AKSI**, lalu ikuti petunjuk. Setel kanal radio di desa, ikuti ketukan lentera di hutan dan pulihkan pelita di candi. Gunakan **H** jika buntu. Lihat [perubahan, peta dan cara melanjutkan](docs/JALUR-PANJANG.md).
 
 ## Mulai bermain
 
 - Pilih slot kosong lalu **Mulai Petualangan** untuk mengalami ketiga bab. Nama teman di atas karakter menandai percakapan. Tekan **E** atau **AKSI** saat berdiri di dekatnya.
 - Ikuti **MISI** untuk tujuan utama. Buka **BUKTI** untuk menyambungkan petunjuk, melihat kepercayaan regu atau membaca riwayat. Keduanya menghentikan hitungan waktu.
-- **Latihan Level** langsung membuka medan tanpa cerita dan tanpa mengubah perjalanan. Untuk memeriksa semua penambahan, baca [catatan Tahap 6](docs/TAHAP-6.md). [Panduan bercabang](docs/RUTE-CERITA-v0.6.md) berisi jawaban dan akhir cerita.
+- **Latihan Level** langsung membuka medan tanpa cerita dan tanpa mengubah perjalanan. Untuk memeriksa semua penambahan, baca [catatan Tahap 6](docs/TAHAP-6.md). [Panduan bercabang](docs/RUTE-CERITA-v0.6.1.md) berisi jawaban dan akhir cerita.
 - **Arsip akhir cerita** di menu utama menyimpan lima kemungkinan akhir. Judul akhir yang belum ditemukan tetap dirahasiakan. Progres tersimpan di browser yang dipakai.
 
 ## Agar musik terdengar
@@ -28,7 +38,7 @@ Periksa juga izin suara situs, status tab, keluaran Bluetooth dan volume media p
 3. Buka **http://127.0.0.1:3000/** di browser modern. Bila port terpakai, pada Mac atau Linux jalankan `PORT=3001 npm run play`. Di PowerShell atur `$env:PORT=3001` lalu jalankan perintah biasa.
 4. Pilih **Latihan Level** untuk langsung masuk tanpa mengubah slot cerita, atau pilih slot kosong lalu **Mulai Petualangan**. Gunakan Ctrl+C untuk menghentikan server.
 
-File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangkan dengan Vite, gunakan `npm ci` lalu `npm run dev`. Jalur Vite memakai `index.html`. Untuk melihat tombol layar sentuh di desktop, buka **http://127.0.0.1:3000/?touch=1**. Pada HP gunakan posisi mendatar.
+Halaman index.html dan play.html pada proyek ini memakai modul ES dan perlu dibuka lewat server HTTP. HTML Main-Langsung sudah mandiri. Untuk mengembangkan dengan Vite, gunakan `npm ci` lalu `npm run dev`. Jalur Vite memakai `index.html`. Untuk melihat tombol layar sentuh di desktop, buka **http://127.0.0.1:3000/?touch=1**. Pada HP gunakan posisi mendatar.
 
 ## Main dari HP dan layar penuh
 
@@ -42,9 +52,9 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 
 1. Tunjukkan tombol **Uji Musik** di menu utama. Mulai petualangan. Perhatikan musik berpindah dari pembuka ke desa.
 2. Temui Dimas, pilih alat dan buka jurnal. Tunjukkan bahwa jam berhenti saat membaca. Cari radio sebelum jembatan. Dengarkan ketukan, putar waktu, lalu berikan sandi kepada Dimas.
-3. Bicara lagi dengan Dimas untuk membagi tugas. Cari jam gardu yang ditandai lingkaran hijau. Buka **BUKTI → Regu KKN** sebelum dan sesudah membagikan informasi.
-4. Di hutan, temui Sinta di dekat peti dan cari radio rumah tua. Pilih tanda khusus dengan Naya. Dengarkan tawarannya dan periksa kaset di kanan radio.
-5. Di candi, temui Bayu lalu teliti prasasti. Ulangi tanda di gerbang dan buka papan bukti dari dialog terakhir. Coba satu pasangan keliru, lalu hubungkan kartu yang menjawab pertanyaan sama. Pilih tindakan dan capai posko.
+3. Bicara lagi dengan Dimas untuk membagi tugas. Cari jam gardu yang ditandai lingkaran hijau. Buka **BUKTI → Regu KKN** sebelum dan sesudah membagikan informasi. Setel pemancar di tiga segel sesudah sawah.
+4. Di hutan, temui Sinta di dekat peti dan cari radio rumah tua. Pilih tanda khusus dengan Naya. Dengarkan tawarannya dan periksa kaset di kanan radio. Tirukan ketukan di tiga penanda.
+5. Di candi, temui Bayu lalu teliti prasasti. Nyalakan tiga baris pelita di jalur baru. Setelah jurang terakhir, ulangi tanda di gerbang dan buka papan bukti dari dialog terakhir. Coba satu pasangan keliru, lalu hubungkan kartu yang menjawab pertanyaan sama. Pilih tindakan dan capai posko.
 6. Periksa **Arsip akhir cerita**. Gunakan [lembar evaluasi](docs/PLAYTEST-v0.6.md) untuk menguji pemahaman cerita, pilihan, kontrol dan audio di perangkat lain.
 
 ## Kontrol
@@ -72,6 +82,7 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 | L | SENTER | Menyalakan atau mematikan senter. Saat mati, baterai terisi kembali |
 | C | UMPAN | Menaruh pengalih suara di belakang Rangga |
 | 1–3 atau panah dan Enter | Ketuk jawaban | Memilih jawaban dalam dialog |
+| 1–6, H dan R di panel segel | Ketuk tombol, Petunjuk, Ulangi | Pilih simbol, minta langkah berikutnya atau ulangi teka-teki |
 | Tab | PETA | Melihat tujuan, membaca catatan dan berpindah ke bendera aktif |
 | Esc atau P | MENU atau Tutup | Jeda atau tutup panel. M untuk suara saat bermain di komputer |
 | F | Layar penuh | Beralih tampilan jika tersedia |
@@ -79,7 +90,7 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 
 ## Publikasi web
 
-Ekstrak paket **Misteri-KKN-v0.6-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Pastikan server mengenali audio/mpeg dan sebaiknya mendukung permintaan bagian berkas MP3 (HTTP 206). Tidak ada akun game yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
+Ekstrak paket **Misteri-KKN-v0.6.1-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Pastikan server mengenali audio/mpeg dan sebaiknya mendukung permintaan bagian berkas MP3 (HTTP 206). Tidak ada akun game yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
 
 Untuk uji lokal paket web, buka terminal di folder hasil ekstrak lalu jalankan `python3 -m http.server 8080 --bind 127.0.0.1`. Buka **http://127.0.0.1:8080/**. Periksa izin aset warisan, khususnya audio, sebelum distribusi publik. Rujuk [kredit aset](ASSET-CREDITS.md).
 
@@ -89,7 +100,7 @@ Untuk uji lokal paket web, buka terminal di folder hasil ekstrak lalu jalankan `
 - [Aturan bekal, kutukan, titipan dan migrasi simpanan](docs/TAHAP-5.md)
 - [AI, cerita, kontrol dan simpanan v0.4](docs/TAHAP-4.md)
 - [Perubahan, desain area dan kompatibilitas](docs/TAHAP-3.md)
-- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.6.md)
+- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.6.1.md)
 - [Prompt tiga panorama baru](docs/PROMPTS-v0.3.md)
 - [Rencana desain jangka panjang](docs/DESIGN-BLUEPRINT.md) dan [README v0.5](docs/README-v0.5.md)
 

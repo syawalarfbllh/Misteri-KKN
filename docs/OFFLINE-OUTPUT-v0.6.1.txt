@@ -1,0 +1,37 @@
+Standalone 72 modules, 19 assets, 14409154 bytes
+PASS Windows ZIP CRC and identical HTML, 9993202 bytes
+PASS offline graph 72 modules, four MP3s decoded, 15 embedded images
+Ready true [ 'BootScene' ]
+state 88 371.53 400 idle
+visit journal 1 503 300 dimas idle
+visit dimas 1 152 392 dimas idle
+visit tower 1 2049 402 tower idle
+visit journal 1 1226 402 rewind idle
+visit dimas 1 152 392 dimas idle
+visit journal 1 152 392 goal idle
+visit friend 1 152 392 goal idle
+PASS delivery 1 [ 1 ]
+visit object 1 2865 402 goal idle
+PASS seal 1 1 saved at 3
+PASS seal 1 2 saved at 4
+PASS seal 1 3 saved at 5
+visit friend 2 152 400 cabin idle
+PASS delivery 2 [ 1, 2 ]
+visit cabin 2 2269 402 cabin idle
+visit object 2 2437 402 goal idle
+PASS seal 2 1 saved at 3
+PASS seal 2 2 saved at 4
+PASS seal 2 3 saved at 5
+visit friend 3 152 394 gate idle
+PASS delivery 3 [ 1, 2, 3 ]
+visit object 3 1916 394 gate idle
+PASS seal 3 1 saved at 3
+PASS seal 3 2 saved at 4
+PASS seal 3 3 saved at 5
+visit gate 3 12584 386 gate idle
+PASS ending together
+PASS branch, field investigation, support, board links, team, history and true ending
+PASS campaign echo and proof 3 levels, no deaths, pause, choices, rewind, gate, epilogue
+Standalone 72 modules, 19 assets, 14409154 bytes
+PASS Windows ZIP CRC and identical HTML, 9993339 bytes
+PASS second independent build identical HTML

@@ -104,12 +104,12 @@ test('Schema 5 migrates once, preserving story, inventory and the unchanged orig
  const s=store(),repo=new SaveRepository(s),v=fresh();v.ward=true;v.bag.kain=6;v.helped=[1];
  const raw=JSON.stringify({level:2,schema:5,story:{kit:'echo',choice:'proof'},survival:v,score:400,completed:[1]});
  s.setItem('kkn_save_slot_v5_1',raw);const save=repo.load(1);
- assert.equal(save.schema,6);assert.equal(save.story.choice,'proof');assert.equal(save.survival.bag.kain,6);
+ assert.equal(save.schema,7);assert.equal(save.story.choice,'proof');assert.equal(save.survival.bag.kain,6);
  assert.ok(save.survival.ward);assert.ok(team(save.story,save.survival.helped)[0].ready);
  assert.equal(objective(save.story,2),'goal');repo.clear(1);assert.equal(repo.load(1),null);
  assert.equal(s.getItem('kkn_save_slot_v5_1'),raw);
 });
-test('Cleared v5 and completed v5 campaigns do not reappear in v6',()=>{
+test('Cleared v5 and completed v5 campaigns do not reappear in v7',()=>{
  const s=store(),repo=new SaveRepository(s);
  s.setItem('kkn_imported_v5_2','1');s.writeJSON('kkn_save_slot_v4_2',{level:1,schema:4});
  assert.equal(repo.load(2),null);

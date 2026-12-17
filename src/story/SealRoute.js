@@ -1,0 +1,76 @@
+import DifficultyManager from '../utils/DifficultyManager.js';
+import {SEALS} from './Seals.js';
+import {drawRune} from '../world/Secrets.js';
+import AudioManager from '../utils/AudioManager.js';
+
+// Campaign-only barriers have real colliders. In practice the extended
+// route is open for continuous platforming and time trials.
+export class SealRoute {
+  constructor(mission){
+    this.q=mission;
+    const s=this.scene=mission.scene;
+    this.spec=SEALS[mission.level];
+    this.points=s.levelConfig.exploration.relays;
+    this.gates=this.points.map(({x,y},i)=>{
+      const block=s.add.zone(x+57,y-130,12,260);
+      s.physics.add.existing(block,true);s.physics.add.collider(s.player,block);
+      const post=s.add.graphics().setPosition(x,y).setDepth(5);
+      post.fillStyle(0x14212a).fillRect(-23,-44,46,44).fillRect(-28,-9,56,9);
+      post.fillStyle(0x896542).fillRect(-26,-48,52,6).fillRect(-24,-13,48,4);
+      post.fillStyle(0x14212a).fillCircle(0,-60,25).lineStyle(2,0xf8c873).strokeCircle(0,-60,22);
+      drawRune(post,s.currentLevel-1,0,-60,0xffda83,12);
+      const beam=s.add.graphics().setPosition(x+57,y).setDepth(5);
+      beam.fillStyle(0xff9351,.16).fillRect(-11,-207,22,207).fillStyle(0xffac65,.9).fillRect(-1,-209,2,209);
+      for(let k=1;k<8;k++)drawRune(beam,(i+k)%3,0,-26*k,0xffcd7e,5);
+      s.tweens.add({targets:beam,alpha:.45,yoyo:true,repeat:-1,duration:950});
+      const tag=s.add.text(x,y-110,'',{fontFamily:'Arial,sans-serif',fontSize:'14px',backgroundColor:'#101a22',padding:{x:8,y:4}}).setOrigin(.5).setDepth(16);
+      return {block,beam,tag};
+    });
+    this.sync();
+  }
+  get done(){return this.q.world.state.relays;}
+  get next(){return this.points[this.done];}
+  get ready(){return ['goal','gate','verdict'].includes(this.q.target);}
+  get active(){return this.ready&&this.next;}
+  get label(){return this.spec.verb+'  '+(this.done+1)+'/3';}
+  get hint(){return this.spec.intro+'\n\nSegel '+(this.done+1)+' di '+this.scene.exploration.data.zones[this.done+3].name+'. Dekati pilar dan tekan '+(this.scene.touchControls.enabled?'AKSI.':'E.');}
+  sync(){
+    if(this.last===this.done)return;
+    this.last=this.done;
+    this.gates.forEach(({block,beam,tag},i)=>{
+      const active=i>=this.done;
+      block.body.enable=active;beam.setVisible(active);
+      tag.setText(active?'SEGEL  0'+(i+1):'TERBUKA').setColor(active?'#ffdc95':'#9ae1c9');
+    });
+  }
+  near(){
+    const p=this.scene.player,a=this.next;
+    return a&&Math.abs(a.x-p.x)<66&&Math.abs(p.body.bottom-a.y)<8;
+  }
+  interact(input){
+    if(!this.near())return false;
+    const s=this.scene;
+    if(!this.ready){
+      s.interaction.offer('Selesaikan misi dulu  •  '+this.q.label);
+      if(input.actionPressed)this.q.open('journal');
+      return true;
+    }
+    s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'  •  '+this.spec.action);
+    if(input.actionPressed&&!s.isPaused&&!s.player.isDead&&!s.transitioning){
+      s.isPaused=true;s.player.setVelocity(0,0);s.saveProgress();s.touchControls.visible(false);
+      s.scene.launch('SealScene');s.scene.pause();
+    }
+    return true;
+  }
+  unlock(index){
+    if(index!==this.done||!this.active)return false;
+    const s=this.scene;
+    this.q.world.state.relays++;
+    // Even a jump over the previous flag leaves a safe, reachable respawn.
+    s.activateCheckpoint(s.checkpointFlags[index+3]);
+    if(s.playerLives<DifficultyManager.settings.lives){s.playerLives++;s.updateHearts();}
+    s.hunt.charge=Math.min(100,s.hunt.charge+25);
+    this.sync();this.q.refresh();s.saveProgress();
+    AudioManager.playJamu();return true;
+  }
+}

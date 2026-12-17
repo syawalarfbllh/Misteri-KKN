@@ -78,7 +78,57 @@ module.exports=async({game,s,step,shot})=>{
    assert.deepEqual(s.session.repository.load(slot).survival.helped,s.pack.state.helped);
    console.log('PASS delivery',id,s.pack.state.helped);
  }
+ function tour(){
+   const level=s.currentLevel;
+   for(const [i,point] of s.levelConfig.exploration.relays.entries()){
+     assert.equal(s.quest.targetX,point.x);assert.equal(s.quest.permitGoal(),false);
+     walk(point.x);step(18);
+     const p=s.player;
+     assert.equal(s.session.world.state.checkpoint,i+3);
+     assert.ok(s.quest.seals.near());
+     if(i===0){
+       p.controls.touch={right:true};step(32);p.controls.touch={};step(10);
+       assert.ok(p.x<point.x+57,'should be held at barrier');
+       snap('trail'+level);
+       if(level===1){s.exploration.openMap();step(4);snap('route');game.scene.getScene('RouteMap').close();step(7);}
+     }
+     const go=()=>{p.controls.touch={action:true};step(3);p.controls.touch={};step(3);assert.ok(game.scene.isActive('SealScene'),'open seal '+i);};
+     go();
+     const sc=game.scene.getScene('SealScene');
+     if(i===0){
+       sc.key({code:'Escape'});step(25);assert.equal(s.session.world.state.relays,0);go();
+     }
+     const puzzle=sc.puzzle,time=s.hunt.director.elapsed;
+     const hit=k=>{if(s.touchControls.enabled)sc.buttons[k].emit('pointerdown');else sc.key({code:'Digit'+(k+1)});step(4);};
+     if(level===2){
+       hit(0);assert.equal(puzzle.moves,0);step(300);
+       if(i===0){hit((puzzle.pattern[0]+1)%3);assert.ok(sc.playing);step(340);}
+     }
+     assert.ok(sc.instruction.height<62);assert.equal(sc.playing,false);
+     snap('seal'+level+'-'+i);
+     sc.key({code:'KeyH'});assert.equal(sc.cue,puzzle.hint());
+     for(let j=0;j<19&&!puzzle.won;j++)hit(puzzle.hint());
+     assert.ok(puzzle.won);assert.equal(time,s.hunt.director.elapsed);
+     assert.equal(s.session.repository.load(slot).relays,i+1);
+     assert.equal(s.quest.seals.gates[i].block.body.enable,false);
+     assert.equal(s.quest.seals.unlock(i),false);
+     if(i===2)snap('solved'+level);
+     sc.leave.area.emit('pointerdown');step(24);assert.ok(game.scene.isActive('GameScene'));
+     if(i===1&&level===1){
+       const save=s.session.repository.load(slot);
+       restart(save);
+       assert.equal(s.session.world.state.relays,2);assert.ok(s.quest.seals.gates[2].block.body.enable);
+       assert.ok(!s.quest.seals.gates[1].block.body.enable);assert.equal(s.player.x,s.checkpointFlags[4].x);
+       s.exploration.openMap();step(4);game.scene.getScene('RouteMap').onKey({code:'Digit4'});step(22);
+       assert.equal(s.player.x,s.checkpointFlags[3].x);
+       s.exploration.openMap();step(4);game.scene.getScene('RouteMap').onKey({code:'Digit5'});step(22);
+       assert.equal(s.player.x,s.checkpointFlags[4].x);
+     }
+     console.log('PASS seal',level,i+1,'saved at',s.session.world.state.checkpoint);
+   }
+ }
  function finish(level){
+   if(level<3)tour();
    walk(s.levelConfig.goalX);
    assert.ok(s.isLevelCompleted,'goal blocked');assert.equal(s.currentLevel,level);
    const saved=s.session.repository.load(slot);
@@ -116,7 +166,7 @@ module.exports=async({game,s,step,shot})=>{
  assert.equal(s.quest.target,'cabin');ask();contribute();walk(2265);open('cabin');snap('cabin');pick(path);
  assert.equal(s.quest.memory.choice,path?'proof':'guide');assert.equal(radio().site,'naya');snap('naya');pick(path);
  assert.equal(s.quest.target,'goal');inspect();finish(2);
- assert.equal(s.quest.target,'gate');ask();contribute();inspect();walk(4000);open('gate');snap('gate');pick(1);
+ assert.equal(s.quest.target,'gate');ask();contribute();inspect();tour();walk(12580);open('gate');snap('gate');pick(1);
  assert.ok(game.scene.isActive('RadioScene'));assert.equal(s.quest.memory.rescued,false);
  radio().key({code:path?'Digit1':'Digit3'});step(5);
  assert.equal(s.quest.memory.rescued,true);assert.equal(s.quest.target,'verdict');

@@ -1,5 +1,5 @@
-export const BUILD_VERSION = '0.6.0';
-export const SAVE_SCHEMA = 6;
+export const BUILD_VERSION = '0.6.1';
+export const SAVE_SCHEMA = 7;
 export const LEVEL_IDS = Object.freeze([1, 2, 3]);
 export const SLOT_IDS = Object.freeze([1, 2, 3]);
 export const GAME_MODES = Object.freeze({ CAMPAIGN: 'campaign', PRACTICE: 'practice', EDITOR: 'editor' });
@@ -10,4 +10,4 @@ export const validSlot = v => SLOT_IDS.includes(v) ? v : 1;
 export const validMode = v => Object.values(GAME_MODES).includes(v) ? v : GAME_MODES.CAMPAIGN;
 export const canSaveCampaign = mode => mode === GAME_MODES.CAMPAIGN;
 export const canEarnRewards = mode => mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.PRACTICE;
-export const WORLD_BOUNDS = Object.freeze({ width: 4860, height: 540 });
+export const WORLD_BOUNDS = Object.freeze({ width: 12960, height: 540 });

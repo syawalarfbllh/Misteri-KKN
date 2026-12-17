@@ -1,5 +1,5 @@
 // Original pixel scenery, painted once per scene. Static layers are sliced into
-// small textures so even a 4860 px level works on GPUs with a 2048 px limit.
+// small textures so even a 12960 px level works on GPUs with a 2048 px limit.
 import {groundAt,terrain} from './Geometry.js';
 import {traversalLayout} from '../gameplay/TraversalLayout.js';
 const PALETTES={
@@ -203,15 +203,23 @@ export function paintLandscape(c,level,id){
   }
 }
 export function installLandscape(scene){
-  const canvas=document.createElement('canvas');canvas.width=scene.levelWidth;canvas.height=scene.levelHeight;
-  paintLandscape(canvas.getContext('2d'),scene.levelConfig,scene.currentLevel);
-  const keys=[];
-  for(let i=0;i<canvas.width;i+=1000){
+  // Render in two strips to keep individual canvas dimensions below 8192.
+  // The brush is seeded identically on both sides of the seam.
+  const canvas=document.createElement('canvas'),keys=[];
+  const strip=7000;
+  for(let i=0;i<scene.levelWidth;i+=1000){
+    const left=Math.floor(i/strip)*strip;
+    if(i===left){
+      canvas.width=Math.min(strip,scene.levelWidth-left);canvas.height=scene.levelHeight;
+      const ctx=canvas.getContext('2d');ctx.translate(-left,0);
+      paintLandscape(ctx,scene.levelConfig,scene.currentLevel);
+    }
     const key='kkn-landscape-'+scene.sys.settings.key+'-'+i;
-    const tile=document.createElement('canvas');tile.width=Math.min(1000,canvas.width-i);tile.height=canvas.height;
-    tile.getContext('2d').drawImage(canvas,-i,0);
+    const tile=document.createElement('canvas');tile.width=Math.min(1000,scene.levelWidth-i);tile.height=canvas.height;
+    tile.getContext('2d').drawImage(canvas,left-i,0);
     scene.textures.addCanvas(key,tile);keys.push(key);
     scene.add.image(i,0,key).setOrigin(0).setDepth(2);
   }
+  canvas.width=canvas.height=1;
   scene.events.once('shutdown',()=>keys.forEach(k=>{if(scene.textures.exists(k))scene.textures.remove(k);}));
 }

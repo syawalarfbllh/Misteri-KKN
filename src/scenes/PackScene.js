@@ -217,6 +217,7 @@ export default class PackScene extends Phaser.Scene{
     const s=this.host;
     this.pack.pending=null;s.player.controls.clear();s.input.keyboard.resetKeys();
     s.interaction.lockout=250;s.touchControls.visible(true);
+    if(Number.isInteger(this.index))s.hunt.protect(1150);
     s.isPaused=false;s.saveProgress();
     this.scene.resume('GameScene');this.scene.stop();
   }

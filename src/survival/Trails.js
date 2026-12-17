@@ -21,7 +21,7 @@ export function trail(level,config){
   return {
     nodes:points.map((p,index)=>({...p,index,id:ids[index]})),
     baskets:plan.baskets.map((x,index)=>({index,x,y:floor(x)})),
-    fog:plan.fog.map(([left,right])=>({left,right,bottom:floor(left),height:48}))
+    fog:[...plan.fog,[5100,5240],[7810,7950],[10500,10640]].map(([left,right])=>({left,right,bottom:floor(left),height:48}))
   };
 }
 export function inFog(data,x,feet){

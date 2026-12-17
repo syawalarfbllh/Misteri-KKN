@@ -5,9 +5,9 @@ export const STATES={
   recover:'Lengah',stun:'Silau',watched:'Terpaku'
 };
 export const ROSTER={
-  1:['kunti','pocong','kunti','pocong','kunti'],
-  2:['pocong','kunti','kunti','pocong','pocong','kunti'],
-  3:['bayangan','kunti','bayangan','pocong','bayangan','kunti']
+  1:['kunti','pocong','kunti','pocong','kunti','pocong','kunti','kunti','pocong','pocong','kunti'],
+  2:['pocong','kunti','kunti','pocong','pocong','kunti','kunti','pocong','kunti','pocong','pocong','kunti'],
+  3:['bayangan','kunti','bayangan','pocong','bayangan','kunti','pocong','bayangan','kunti','pocong','bayangan','kunti']
 };
 export const NAMES={kunti:'Kuntilanak',pocong:'Pocong',bayangan:'Bayangan'};
 

@@ -17,7 +17,8 @@ export function sanitizeSnapshot(input = {}) {
     deaths: asInt(raw.deaths), lives: asInt(raw.lives, 3, 1, 5),
     checkpoint: Number.isInteger(raw.checkpoint) && raw.checkpoint >= 0 ? raw.checkpoint : null,
     archive: Object.fromEntries([1,2,3].filter(i=>i<validLevel(raw.level)&&Array.isArray(raw.archive?.[i])).map(i=>[i,ids(raw.archive[i]).filter(n=>n<3)])),
-    pages: ids(raw.pages).filter(n=>n<3), zones: ids(raw.zones).filter(n=>n<3),
+    pages: ids(raw.pages).filter(n=>n<3), zones: ids(raw.zones).filter(n=>n<6),
+    relays: asInt(raw.relays,0,0,3),
     bridgeOpen: raw.bridgeOpen===true, secret:raw.secret===true,
     coins: ids(raw.coins), jamus: ids(raw.jamus), ghosts: ids(raw.ghosts), checkpoints: ids(raw.checkpoints)
   };
@@ -31,7 +32,7 @@ export function fitSnapshot(input, config) {
     result[paid]=ids([...result[paid],...result[kind]]).filter(id=>id<(config[kind]?.length??0));
   }
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoint = null;
-  if(!config.exploration){ result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
+  if(!config.exploration){ result.relays=0; result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
   return result;
 }
 export class WorldState {

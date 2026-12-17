@@ -13,7 +13,7 @@ module.exports=async({game,s,step,shot})=>{
  scene.getScene('InstructionsScene').startLevel1();step(67);
  assert.ok(scene.isActive('GameScene'));assert.equal(s.quest.target,'dimas');
  const p=s.player,q=s.quest,w=s.session.world.state;
- p.respawn(4670,364);step(10);assert.equal(s.isLevelCompleted,false);
+ p.respawn(s.levelConfig.goalX,s.levelConfig.goalY-32);step(10);assert.equal(s.isLevelCompleted,false);
  assert.ok(s.exploration.toast.visible);
  p.respawn(149,360);step(16);p.controls.touch={action:true};step(3);
  const radio=scene.getScene('RadioScene');assert.ok(scene.isActive('RadioScene'));

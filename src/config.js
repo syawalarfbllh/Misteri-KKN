@@ -1,3 +1,4 @@
+import SealScene from './scenes/SealScene.js';
 import ArchiveScene from './scenes/ArchiveScene.js';
 import CaseScene from './scenes/CaseScene.js';
 import PackScene from './scenes/PackScene.js';
@@ -48,6 +49,7 @@ export const GameConfig = {
     EndingScene,      // cerita penutup
     LevelSelectScene, // pilih level & rating bintang
     LevelEditorScene, // editor level (dev)
+    SealScene,
     SecretRoom,
     RadioScene,
     CaseScene,

@@ -14,7 +14,8 @@ export default class RouteMap extends Phaser.Scene{
     }).setOrigin(center?.5:0,.5);
     const button=(x,y,w,label,active,fn)=>{
       const bg=this.add.rectangle(x,y,w,touch?38:31,active?0x293c39:0x181e24).setStrokeStyle(1,active?0x989368:0x34393c);
-      text(x,y,label,touch?15:13,active?'#ffe39d':'#92928a',true);
+      const caption=text(x,y,label,touch?15:13,active?'#ffe39d':'#92928a',true);
+      if(caption.width>w-10)caption.setScale((w-10)/caption.width);
       if(active)bg.setInteractive({useHandCursor:true}).on('pointerdown',fn)
         .on('pointerover',()=>bg.setFillStyle(0x48563e)).on('pointerout',()=>bg.setFillStyle(0x293c39));
     };
@@ -28,7 +29,8 @@ export default class RouteMap extends Phaser.Scene{
     model.zones.forEach((z,i)=>{
       const left=px(z.start),end=px(model.zones[i+1]?.start??s.levelWidth);
       g.fillStyle(i===exp.zone?0x243b3b:0x19262c).fillRect(left,83,end-left-1,111);
-      text((left+end)/2,99,world.zones.includes(i)||i===exp.zone?z.name:'Belum dijelajahi',13,i===exp.zone?'#ffe19c':'#afbab5',true);
+      const name=text((left+end)/2,99,world.zones.includes(i)||i===exp.zone?z.name:'? ? ?',13,i===exp.zone?'#ffe19c':'#afbab5',true);
+      if(name.width>end-left-6)name.setScale((end-left-6)/name.width);
     });
     for(const b of s.geometry.floors){
       const X=px(b.left),Y=py(b.top),w=px(b.left+b.w)-X;
@@ -55,6 +57,13 @@ export default class RouteMap extends Phaser.Scene{
     for(const cp of s.checkpointFlags){
       const X=px(cp.x),Y=py(cp.y);
       g.fillStyle(cp.active?0x92d8ab:0x8b9698).fillRect(X,Y-14,2,14).fillTriangle(X,Y-14,X+9,Y-10,X,Y-6);
+    }
+    if(s.quest){
+      for(const [i,point] of model.relays.entries()){
+        const x=px(point.x),y=py(point.y)-6;
+        g.fillStyle(i<world.relays?0x85ebc9:0xe6a659).fillRect(x-3,y-7,6,12);
+      }
+      text(632,55,'Segel   '+world.relays+' / 3',15,'#f2bc75');
     }
     if(s.quest?.needsObject){
       const u=px(s.quest.job.x),y=py(s.quest.objectY)-13;
@@ -97,7 +106,7 @@ export default class RouteMap extends Phaser.Scene{
     for(const cp of s.checkpointFlags){
       const allowed=exp.canTravel(cp.id);
       const name=model.zones[zoneIndex(s.levelConfig,cp.x)].name;
-      button(202+278*cp.id,451,259,(cp.id+1)+'  ·  '+(cp.active?name:'Belum aktif'),allowed,()=>this.travel(cp.id));
+      button(135+138*cp.id,451,132,(cp.id+1)+'  ·  '+(cp.active?name:'Belum aktif'),allowed,()=>this.travel(cp.id));
     }
     button(732,490,304,touch?'Kembali ke permainan':'Kembali ke permainan  [Esc]',true,()=>this.close());
     text(68,490,s.quest?'▼  '+s.quest.label+'     •     Titipan di bendera   '+world.survival.helped.length+'/3':'Catatan memberi poin tambahan. Tujuan utama tetap posko.',13,'#aabcb8');
@@ -107,7 +116,7 @@ export default class RouteMap extends Phaser.Scene{
   onKey(e){
     if(e.repeat)return;
     if(e.code==='Tab'||e.code==='Escape'){e.preventDefault();this.close();}
-    if(/^Digit[123]$/.test(e.code))this.travel(Number(e.code.slice(-1))-1);
+    if(/^Digit[123456]$/.test(e.code))this.travel(Number(e.code.slice(-1))-1);
   }
   travel(id){if(!this.closing&&this.parentGame.exploration.travel(id))this.close();}
   close(){

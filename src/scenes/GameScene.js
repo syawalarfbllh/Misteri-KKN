@@ -77,7 +77,7 @@ export default class GameScene extends Phaser.Scene {
     // tanpa ini tombol MENU bisa mati setelah keluar-masuk permainan
     this.isPaused = false;
 
-    // 3. Dunia 4860 px dengan kamera berasio tetap.
+    // 3. Dunia 12960 px dengan kamera berasio tetap.
     this.levelWidth = WORLD_BOUNDS.width;
     this.levelHeight = WORLD_BOUNDS.height;
     this.spawnPoint = this.levelConfig.spawnPoint || { x: 100, y: 320 };
@@ -619,7 +619,7 @@ export default class GameScene extends Phaser.Scene {
       'Di gerbang candi, ulangi tanda Naya. '+(this.quest.memory.choice==='proof'?'Putar kaset.':'Nyalakan lampu.'),
       'Radio terdiam. Lihat siapa yang berhasil pulang.'
     ][this.currentLevel] : this.exploration
-      ? ('Catatan '+this.session.world.state.pages.length+'/3   •   Area '+this.session.world.state.zones.length+'/3   •   Jembatan '+(this.session.world.state.bridgeOpen?'terbuka':'belum dibuka'))
+      ? ('Catatan '+this.session.world.state.pages.length+'/3   •   Area '+this.session.world.state.zones.length+'/6   •   Jembatan '+(this.session.world.state.bridgeOpen?'terbuka':'belum dibuka'))
       : isFinalLevel
       ? 'Kamu berhasil menembus seluruh misteri dan tiba di Posko Utama KKN.'
       : `Kamu berhasil melintasi area ${this.levelConfig.title}.`;

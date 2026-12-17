@@ -1,9 +1,11 @@
+import {extendRoute,FINISH_X} from './LongRoute.js';
 import {AREA_IDS} from '../world/AreaManager.js';
 import { gaps,groundAt } from '../world/Geometry.js';
 export const CHASM_DEFAULT_TYPES={1:'bridge_collapse',2:'cliff_fracture',3:'temple_ruin'};
 // Each row is authored in logical pixels. Platform rows use [centre X, surface Y, width].
 // Items refer to ground X or to a platform index and horizontal offset.
 function route(id,plan){
+  extendRoute(id,plan);
   const grounds=plan.land.map(([start,end,y])=>({start,end,y}));
   const platforms=plan.boards.map(([x,top,w,h=18])=>({x,y:top+h/2,w,h}));
   function position(place,lift=0){
@@ -19,8 +21,9 @@ function route(id,plan){
     spawnPoint:position(88,40),chasms:gaps(grounds,CHASM_DEFAULT_TYPES[id]),
     ghosts:plan.patrol.map(([x,patrol,speed])=>({...position(x,36),patrol,speed})),
     coins:plan.coins.map(at=>position(at,27)),jamus:plan.tonics.map(at=>position(at,34)),
-    checkpoints:plan.flags.map(x=>position(x)),goalX:4670,goalY:position(4670).y,
+    checkpoints:plan.flags.map(x=>position(x)),goalX:FINISH_X,goalY:position(FINISH_X).y,
     exploration:{
+      relays:plan.relays.map(x=>position(x)),
       zones:plan.zones.map(([start,name],i)=>({start,name,id:AREA_IDS[id][i]})),
       pages:plan.pages.map(([at,title,body,hint])=>({...position(at,30),title,body,hint})),
       crossing:plan.crossing,switch:position(plan.lever),ladders:plan.ladders,

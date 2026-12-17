@@ -17,12 +17,13 @@ doc.defaultView=win;
 Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',maxTouchPoints:0,platform:'Linux'}});
 process.on('uncaughtException',e=>{console.error(e.stack?.slice(0,1800));process.exit(1)});
 (async()=>{
- const Phaser=(await import('phaser')).default;
- const {GameConfig}=await import(base+'src/config.js');
+ const packed=process.env.KKN_HTML?await require('./offline.cjs')(process.env.KKN_HTML):null;
+ const Phaser=(await import(packed?.ids['vendor/phaser-adapter.js']??'phaser')).default;
+ const {GameConfig}=await import(packed?.ids['src/config.js']??base+'src/config.js');
  const cfg={...GameConfig,type:Phaser.CANVAS,audio:{noAudio:true},banner:false,scene:GameConfig.scene.slice(1),fps:{target:60,smoothStep:false}};
  const Boot=GameConfig.scene[0];
- const raw=fs.readFileSync('src/scenes/BootScene.js','utf8');
- const images=Object.fromEntries([...raw.matchAll(/const (\w+) = new URL\('(.+?)', import.meta.url\)/g)].map(m=>[m[1],fileURLToPath(new URL(m[2],base+'src/scenes/BootScene.js'))]));
+ const raw=packed?.boot??fs.readFileSync('src/scenes/BootScene.js','utf8');
+ const images=packed?.images??Object.fromEntries([...raw.matchAll(/const (\w+) = new URL\('(.+?)', import.meta.url\)/g)].map(m=>[m[1],fileURLToPath(new URL(m[2],base+'src/scenes/BootScene.js'))]));
  const textures=[];
  for(const [,key,name] of raw.matchAll(/this\.load\.image\('(.+?)', (\w+)\)/g))textures.push([key,await loadImage(images[name])]);
  class Harness extends Boot{preload(){}create(){for(const [key,im] of textures)this.textures.addImage(key,im);this.processAllTextures();this.scene.start('TitleScene')}}
@@ -36,6 +37,9 @@ process.on('uncaughtException',e=>{console.error(e.stack?.slice(0,1800));process
    fs.mkdirSync(folder,{recursive:true});
    fs.writeFileSync(require('node:path').join(folder,name+'.png'),game.canvas.toBuffer('image/png'))};
  step(4);shot('title');
+ // For automated input runs avoid encoding thousands of unseen frames.
+ // Screenshots and texture pixel checks still use the native canvas.
+ if(process.env.KKN_FAST && !process.env.KKN_SHOTS)game.scene.render=()=>{game.scene.isProcessing=false;};
  game.scene.stop('TitleScene');game.scene.start('GameScene',{level:+process.env.LVL||1,mode:'practice'});step(40);
  const s=game.scene.getScene('GameScene'),p=s.player;
  console.log('state',p.x,p.y,p.body.bottom,p.motionState);shot('test');

@@ -46,7 +46,7 @@ export default class InstructionsScene extends Phaser.Scene {
     this.add.text(width/2,33,isBriefing?'Suara keenam':'Panduan permainan',{
       fontSize:'25px',fontStyle:'bold',fontFamily:'Georgia,serif',color:'#ffdea0'
     }).setOrigin(.5);
-    this.add.text(width/2,64,'Petualangan dimulai di dekat peti. Bicara dengan Dimas, cari sinyal Naya, lalu capai posko.',{
+    this.add.text(width/2,64,'Bicara dengan Dimas di dekat peti. Ikuti misi, buka tiga segel di setiap bab, lalu capai posko.',{
       fontSize:'14px',fontFamily:'Georgia,serif',color:'#ecdabb'
     }).setOrigin(.5);
     const touch=isTouch(this);
@@ -62,7 +62,7 @@ export default class InstructionsScene extends Phaser.Scene {
     ]);
     card(705,175,'MENJELAJAHI MEDAN',[
       {keycaps:['W','S'],desc:'Naik dan turun tangga. Arah samping untuk lepas.'},
-      {keycaps:['E'],desc:'Bicara, periksa benda atau dorong peti.'},
+      {keycaps:['E'],desc:'Bicara, buka segel, periksa benda atau dorong peti.'},
       {keycaps:['E'],desc:'Masuk atau keluar dari pondok bermata hijau.'},
       {note:'Tahan arah ke tepi saat jatuh untuk bergantung. Gunakan ▲ untuk naik, ▼ untuk turun.'}
     ]);

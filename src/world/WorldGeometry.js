@@ -9,7 +9,7 @@ export function createBackground(scene) {
     .setScrollFactor(frame.factor,0).setTint(scene.levelConfig.ambientColor??0xffffff).setDepth(0);
   // Ambient fireflies stay behind the interaction plane.
   const hue=[0,0xffe990,0x90efdc,0xff9570][scene.currentLevel];
-  for(let i=0;i<56;i++){
+  for(let i=0;i<Math.ceil(scene.levelWidth/157);i++){
     const y=190+(i*43%192),x=(i*157)%scene.levelWidth;
     const mote=scene.add.rectangle(x,y,i%3===0?2:1,2,hue,.63).setDepth(1);
     scene.tweens.add({targets:mote,x:x+12,y:y-23,alpha:.1,duration:1800+i%7*350,delay:i%9*130,yoyo:true,repeat:-1});

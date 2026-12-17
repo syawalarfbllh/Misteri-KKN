@@ -2,7 +2,7 @@ module.exports=async({game,s,p,step,shot})=>{
  const assert=require('node:assert/strict');game.scene.render=()=>{game.scene.isProcessing=false};
  let last='';const log=m=>console.log('L'+s.currentLevel,m,Math.round(p.x),Math.round(p.body.bottom),p.motionState,'lives',s.playerLives,'deaths',s.deathCount);
  let prevX,stuck=0,num=0,jump=0,dodge=0;
- for(let i=0;i<3100&&!s.isLevelCompleted;i++){
+ for(let i=0;i<5200&&!s.isLevelCompleted;i++){
    let x=p.x,feet=p.body.bottom,grounded=p.body.blocked.down||p.body.touching.down;
    let low=s.geometry.ledges[s.exploration.data.crawl];
    let t={right:true};
@@ -23,6 +23,6 @@ module.exports=async({game,s,p,step,shot})=>{
  log(s.isLevelCompleted?'GOAL':'FAIL');console.log('frames',num,s.session.world.state.zones,s.session.world.state.checkpoints);
  assert.ok(s.isLevelCompleted,'Unreachable');
  assert.equal(s.deathCount,0);
- assert.deepEqual(s.session.world.state.zones,[0,1,2]);
- assert.deepEqual(s.session.world.state.checkpoints,[0,1,2]);
+ assert.deepEqual(s.session.world.state.zones,[0,1,2,3,4,5]);
+ assert.deepEqual(s.session.world.state.checkpoints,[0,1,2,3,4,5]);
 }

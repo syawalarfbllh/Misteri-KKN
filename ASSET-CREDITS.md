@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.6
+# Kredit aset Misteri KKN v0.6.1
+
+- Pilar, simbol, indikator frekuensi, lentera dan pelita dibuat dalam kode Phaser untuk perluasan Jalur Panjang. Bunyi interaksi memakai nada sintesis. Versi HTML offline mengompresi salinan PNG ke WebP dan musik ke MP3 stereo 64 kbps. Aset sumber tidak ditimpa.
 
 - Tahap 6 menambahkan karakter Naya, Sinta dan Bayu di `src/horror/PixelArt.js` serta ikon papan bukti di `src/story/Icons.js`. Gambar dibuat dengan kode Canvas dan Phaser untuk proyek ini.
 - Lagu pembuka dan ketiga lagu level berasal dari KKNDES. Level 3 dikonversi dari M4A ke MP3 menggunakan FFmpeg dengan penguatan 4 dB. M4A asli tetap disimpan di source. Konversi format tidak mengubah kepemilikan atau izin distribusi.

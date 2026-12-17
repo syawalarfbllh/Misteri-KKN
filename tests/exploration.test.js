@@ -13,9 +13,9 @@ import {SafeStorage} from '../src/core/Storage.js';
 import {SaveRepository,slotKey} from '../src/systems/SaveRepository.js';
 
 const repo=()=>new SaveRepository(new SafeStorage(()=>{throw new Error('isolated storage')}));
-test('nine distinct areas, fourteen chasms, no duplicated identifiers',()=>{
- assert.equal(new Set(Object.values(AREA_IDS).flat()).size,9);
- assert.equal(Object.values(LEVEL_CONFIGS).flatMap(l=>terrain(l).pits).length,14);
+test('18 distinct areas, 41 chasms, no duplicated identifiers',()=>{
+ assert.equal(new Set(Object.values(AREA_IDS).flat()).size,18);
+ assert.equal(Object.values(LEVEL_CONFIGS).flatMap(l=>terrain(l).pits).length,41);
 });
 for(const id of [1,2,3]){
  const level=LEVEL_CONFIGS[id],data=level.exploration,geometry=terrain(level);
@@ -46,17 +46,17 @@ for(const id of [1,2,3]){
    const low=geometry.ledges[data.crawl];
    assert.equal(groundAt(level,low.left).y-(low.top+low.h),40);
  });
- test('L'+id+' — the three flags, notes and map zones agree at their boundaries',()=>{
+ test('L'+id+' — six flags, notes and seals and map zones agree at their boundaries',()=>{
    const transitions=[],w=new WorldState({level:id}),a=new AreaManager(level,w);
    w.bus.on('area:enter',e=>transitions.push(e.to));
    for(const [i,z] of data.zones.entries()){
      assert.equal(z.id,AREA_IDS[id][i]);assert.equal(zoneIndex(level,z.start),i);
      if(i)assert.equal(zoneIndex(level,z.start-1),i-1);
      assert.equal(zoneIndex(level,level.checkpoints[i].x),i);
-     assert.equal(zoneIndex(level,data.pages[i].x),i);
+     assert.equal(zoneIndex(level,(i<3?data.pages[i]:data.relays[i-3]).x),i);
      assert.ok(!a.enter(i,false));assert.ok(a.enter(i,true));assert.ok(!a.enter(i,true));
    }
-   assert.deepEqual(transitions,AREA_IDS[id]);assert.deepEqual(w.snapshot().zones,[0,1,2]);
+   assert.deepEqual(transitions,AREA_IDS[id]);assert.deepEqual(w.snapshot().zones,[0,1,2,3,4,5]);
  });
  test('L'+id+' — correct sequence, wrong symbol, solved state and room bounds',()=>{
    const room=ROOMS[id],order=room.sequence;
@@ -85,11 +85,11 @@ test('editor geometry derives gaps from sorted union and excludes campaign-only 
  const save=fitSnapshot({pages:[0],zones:[1],bridgeOpen:true,secret:true},{grounds:land});
  assert.deepEqual([save.pages,save.zones,save.bridgeOpen,save.secret],[[],[],false,false]);
 });
-test('v2 save imported once, left intact after v6 clear and never resurrected',()=>{
+test('v2 save imported once, left intact after v7 clear and never resurrected',()=>{
  const r=repo(),key='kkn_save_slot_v2_2';
  r.store.writeJSON(key,{schema:2,level:2,completed:[1],checkpoint:1,score:200,coins:[1],savedAt:42});
  const before=r.store.getItem(key),s=r.load(2);
- assert.equal(s.schema,6);assert.equal(s.score,200);assert.equal(s.checkpoint,1);assert.deepEqual(s.pages,[]);
+ assert.equal(s.schema,7);assert.equal(s.score,200);assert.equal(s.checkpoint,1);assert.deepEqual(s.pages,[]);
  assert.equal(r.store.readJSON(slotKey(2)).location.spawn,'rumah-tua');
  r.clear(2);assert.equal(r.load(2),null);assert.equal(r.store.getItem(key),before);
 });
@@ -114,6 +114,6 @@ test('campaign resume and next chapter retain notes once and reset local mechani
  assert.deepEqual(next.world.state.archive,{1:[2]});assert.deepEqual(next.world.state.pages,[]);
 });
 test('sanitization rejects invalid clue IDs and future journal pages',()=>{
- const s=fitSnapshot({level:2,pages:[0,0,-1,1.2,2,3],zones:[5,2],archive:{1:[1,1,-1],2:[2],3:[0]}},LEVEL_CONFIGS[2]);
+ const s=fitSnapshot({level:2,pages:[0,0,-1,1.2,2,3],zones:[6,2],archive:{1:[1,1,-1],2:[2],3:[0]}},LEVEL_CONFIGS[2]);
  assert.deepEqual(s.pages,[0,2]);assert.deepEqual(s.zones,[2]);assert.deepEqual(s.archive,{1:[1]});
 });

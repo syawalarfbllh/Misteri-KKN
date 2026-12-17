@@ -11,7 +11,8 @@
 import Phaser from 'phaser';
 import { EditorStore } from '../editor/editorStore.js';
 
-const WORLD_W = 4860; // Dunia diperluas: 3 panel latar
+import { WORLD_BOUNDS } from '../core/GameRules.js';
+const WORLD_W = WORLD_BOUNDS.width;
 const WORLD_H = 540;
 const MIN_GROUND_W = 80;
 const BG_PANEL_W = 1620;
@@ -56,7 +57,11 @@ export default class LevelEditorScene extends Phaser.Scene {
       .setDisplaySize(BG_PANEL_W, WORLD_H).setDepth(0);
     this.bgB = this.add.image(BG_PANEL_W, 0, this.cfg.bgKey).setOrigin(0, 0)
       .setDisplaySize(BG_PANEL_W, WORLD_H).setFlipX(true).setDepth(0);
-    // Panel ketiga (tanpa flip) — sesuai dunia gameplay 4860px
+    this.extraPanels=[];
+    for(let i=3;i*BG_PANEL_W<WORLD_W;i++){
+      this.extraPanels.push(this.add.image(i*BG_PANEL_W,0,this.cfg.bgKey).setOrigin(0)
+        .setDisplaySize(BG_PANEL_W,WORLD_H).setFlipX(Boolean(i%2)).setDepth(0));
+    }
     this.bgC = this.add.image(BG_PANEL_W * 2, 0, this.cfg.bgKey).setOrigin(0, 0)
       .setDisplaySize(BG_PANEL_W, WORLD_H).setDepth(0);
     this.applyAmbient();
@@ -307,6 +312,7 @@ export default class LevelEditorScene extends Phaser.Scene {
   // ==================================================
   applyAmbient() {
     const tint = this.cfg.ambientColor || 0xffffff;
+    for(const bg of this.extraPanels)bg.setTexture(this.cfg.bgKey).setTint(tint);
     this.bgA.setTint(tint);
     this.bgB.setTint(tint);
     this.bgC?.setTexture(this.cfg.bgKey);

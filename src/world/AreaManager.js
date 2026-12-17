@@ -1,9 +1,9 @@
 // Stable save identifiers, independent of translations and screen coordinates.
 // Each official area has one flag. Spawn is always a safe anchor, never a raw x/y.
 export const AREA_IDS=Object.freeze({
-  1:['dusun-wening','kampung-hilir','sawah-sungai'],
-  2:['hutan-larangan','rumah-tua','pemakaman'],
-  3:['desa-bayangan','gerbang-mistis','jalan-pulang']
+  1:['dusun-wening','kampung-hilir','sawah-sungai','kebun-tebu','pasar-sepi','bendungan'],
+  2:['hutan-larangan','rumah-tua','pemakaman','rumpun-bambu','telaga-sunyi','pondok-rotan'],
+  3:['desa-bayangan','gerbang-mistis','jalan-pulang','teras-batu','lorong-abu','pelataran']
 });
 export function writeLocation(snapshot){
   const keys=AREA_IDS[snapshot.level];

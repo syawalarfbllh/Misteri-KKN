@@ -59,6 +59,7 @@ export default class RadioScene extends Phaser.Scene {
     if(playCode&&site==='tower')this.knock();
     else if(site==='gate')AudioManager.playTone(235,'triangle',.65,.14,.001,73);
     const page=this.page=dialogue(this.mission.memory,this.mission.level,site,this.host.session.world.state.survival.helped);
+    if(site==='journal'&&this.mission.seals.active)page.text=this.mission.seals.hint;
     if(site==='journal'&&this.mission.canReturn()){
       page.options.unshift(['home','Kembali ke Dimas di awal desa']);
     }

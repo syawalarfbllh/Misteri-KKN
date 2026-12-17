@@ -1,3 +1,4 @@
+import {SealRoute} from './SealRoute.js';
 import {JOBS,team,fromNotes,CARDS,OBJECT_CARD} from './CaseFile.js';
 import {icon} from './Icons.js';
 import Phaser from 'phaser';
@@ -10,7 +11,7 @@ export class FieldMission {
   constructor(scene){
     this.scene=scene;this.level=scene.currentLevel;this.world=scene.session.world;
     this.key=scene.input.keyboard.addKey('J');
-    this.stations=[];
+    this.stations=[];this.seals=new SealRoute(this);
     for(const [id,site] of Object.entries(PLACES)){
       if(site.level!==this.level||id==='verdict')continue;
       const {x}=site,y=groundAt(scene.levelConfig,x).y;
@@ -56,8 +57,8 @@ export class FieldMission {
   }
   get memory(){return this.world.state.story;}
   get target(){return objective(this.memory,this.level);}
-  get targetX(){return PLACES[this.target]?.x??(this.target==='goal'?this.scene.levelConfig.goalX:null);}
-  get label(){return objectiveLabel(this.memory,this.level);}
+  get targetX(){return this.seals.active?this.seals.next.x:PLACES[this.target]?.x??(this.target==='goal'?this.scene.levelConfig.goalX:null);}
+  get label(){return this.seals.active?this.seals.label:objectiveLabel(this.memory,this.level);}
   get timer(){return this.level===1&&this.memory.kit&&!this.memory.warned;}
   get site(){return this.stations.find(a=>a.id===(this.target==='verdict'?'gate':this.target));}
   get party(){
@@ -83,22 +84,23 @@ export class FieldMission {
   nearby(){
     const p=this.scene.player;
     const near=(x,y)=>Math.abs(p.x-x)<=38&&Math.abs(p.body.bottom-y)<=6;
-    if(this.site&&near(this.site.x,this.site.y))return this.target;
+    if(!this.seals.active&&this.site&&near(this.site.x,this.site.y))return this.target;
     if(this.allowed&&this.local==='new'&&near(149,this.scene.levelConfig.groundY))return 'friend';
     if(this.needsObject&&near(this.job.x,this.objectY))return 'object';
     if(this.level===2&&this.memory.choice&&!this.memory.file.naya&&near(2265,this.stations[0].y))return 'naya';
     return null;
   }
-  onStation(){return this.stations.some(a=>Math.abs(this.scene.player.x-a.x)<52)||(this.needsObject&&Math.abs(this.scene.player.x-this.job.x)<46);}
+  onStation(){return this.seals.near()||this.stations.some(a=>Math.abs(this.scene.player.x-a.x)<52)||(this.needsObject&&Math.abs(this.scene.player.x-this.job.x)<46);}
   refresh(){
+    this.seals.sync();
     const m=this.memory,x=this.targetX,p=this.scene.player;
     const prefix=this.timer?clock(m):'MISI';
-    const direction=x===null?'':Math.abs(x-p.x)<=40?'◆':x<p.x?'←':'→';
+    const direction=x===null?'':(this.seals.active&&this.seals.near()||Math.abs(x-p.x)<=40)?'◆':x<p.x?'←':'→';
     const value=prefix+'    '+direction+'  '+this.label+(this.scene.touchControls.enabled?'':'   [J]');
     if(this.text.text!==value)this.text.setText(value);
     this.text.setColor(this.timer&&m.remaining<16000?'#ffa88f':'#ffe1a2');
     for(const a of this.stations){
-      a.flag.setVisible(a===this.site&&!(Math.abs(p.x-a.x)<=38&&this.scene.interaction.prompt.visible));
+      a.flag.setVisible(!this.seals.active&&a===this.site&&!(Math.abs(p.x-a.x)<=38&&this.scene.interaction.prompt.visible));
       if(this.target==='verdict')a.flag.setText('Keputusan  ◆');
     }
     const ready=this.party[this.level-1].ready;
@@ -109,7 +111,7 @@ export class FieldMission {
     const here=atStart||atExit||this.local==='search';
     // Schedule follows story milestones, not the wall clock. An ally at an
     // exit has already taken the other trail while Rangga was investigating.
-    const fx=atStart?149:atExit?4560:this.scene.levelConfig.checkpoints[1].x+42;
+    const fx=atStart?149:atExit?this.scene.levelConfig.goalX-79:this.scene.levelConfig.checkpoints[1].x+42;
     const fy=groundAt(this.scene.levelConfig,fx).y;
     this.friend.setVisible(here).setPosition(fx,fy).setFlipX(p.x<fx);
     const line=atStart?this.job.name+'  •  Bantuan':atExit?this.job.name+'  •  Siap':person.wait;
@@ -123,6 +125,7 @@ export class FieldMission {
     }
   }
   interact(input,grounded){
+    if(grounded&&this.seals.interact(input))return true;
     const s=this.scene,site=this.nearby();
     if(!grounded||!site)return false;
     const label={friend:'Bicara dengan '+this.job.name,object:'Periksa '+this.job.object,naya:'Bicara dengan Naya'}[site]||PLACES[site].label;
@@ -156,6 +159,7 @@ export class FieldMission {
     if(s.exploration.remaining>0||s.player.hidden||this.memory.file.end)return;
     const level=this.level,person=this.party[level-1];
     const lines=[
+      [this.seals.active&&x>4670&&x<5730,'seal',this.seals.spec.intro],
       [level===1&&this.target==='tower'&&x>1120&&x<1610,'radio','Dimas  •  “Radionya ada di bawah gardu kedua. Kalau dengar suaramu sendiri, jangan jawab.”'],
       [level===2&&x>350&&x<1020,'forest','Naya  •  “Aku melihat lampu dari jendela. Ga, itu kamu?”'],
       [level===3&&x>460&&x<980,'temple',this.party[3].ready?'Naya  •  “Ujung tali merah ada di gerbang. Aku pegang yang satunya.”':'Radio  •  “Rangga, pulang saja. Aku sudah bersama Rangga.”'],
@@ -168,9 +172,9 @@ export class FieldMission {
     if(row){this.transmissions.add(row[1]);s.exploration.notify(row[2]);AudioManager.playTone(785,'sine',.12,.1,.001,575);}
   }
   permitGoal(){
-    if(this.target==='goal')return true;
+    if(this.target==='goal'&&!this.seals.active)return true;
     if(this.previousGoal<=0){
-      this.scene.exploration.notify('Posko menunggu pesanmu. '+describe(this.memory,this.level));
+      this.scene.exploration.notify(this.seals.active?this.seals.label+'  •  Buka peta untuk mencari segel.':'Posko menunggu pesanmu. '+describe(this.memory,this.level));
       this.previousGoal=5100;
     }
     return false;
