@@ -1,9 +1,0 @@
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-
-> misteri-kkn@0.6.1 test:audio
-> python3 scripts/qa/audio.py
-
-PASS Level 1.mp3 full HTTP decode, MPEG, HEAD, 4 partial ranges, 416, mean -21.6 dB, first 5 s -25.4 dB
-PASS Level 2.mp3 full HTTP decode, MPEG, HEAD, 4 partial ranges, 416, mean -20.8 dB, first 5 s -21.8 dB
-PASS Level 3.mp3 full HTTP decode, MPEG, HEAD, 4 partial ranges, 416, mean -21.8 dB, first 5 s -21.7 dB
-PASS Opening.mp3 full HTTP decode, MPEG, HEAD, 4 partial ranges, 416, mean -16.2 dB, first 5 s -22.8 dB

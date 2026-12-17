@@ -107,6 +107,9 @@ export default class RadioScene extends Phaser.Scene {
     const [value]=this.page.options[i];
     if(value==='close'){this.close();return;}
     if((this.site==='guide'&&value==='journal')||(this.site==='journal'&&value==='guide')){this.renderPage(value);return;}
+    if(this.site==='verdict'&&(value!=='names'||this.mission.memory.file.links.length===3)){
+      this.covered=true;this.scene.launch('CallScene',{choice:value});this.scene.pause();return;
+    }
     const result=this.mission.act(this.site,value);
     if(result==='choice'){this.renderPage('naya');return;}
     if(result==='rescue'){this.renderPage('verdict');return;}

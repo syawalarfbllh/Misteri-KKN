@@ -94,7 +94,9 @@ export class Exploration {
     const s=this.scene;
     this.zone=zoneIndex(s.levelConfig,s.player.x);
     this.zoneText.setText(this.data.zones[this.zone].name);
-    this.status.setText((s.session.mode==='practice'?'Latihan':'Slot '+s.session.slot)+'   •   Catatan '+this.world.state.pages.length+'/3'+(s.quest?'':'   •   Posko →'));
+    const modeLabel={replay:'Ulang Bab',gate:'Gerbang',plus:'Perjalanan+'}[s.session.variant]
+      || (s.session.mode==='practice'?'Latihan':'Slot '+s.session.slot);
+    this.status.setText(modeLabel+'   •   Catatan '+this.world.state.pages.length+'/3'+(s.quest?'':'   •   Posko →'));
   }
   notify(text){
     this.toast.setText(text).setVisible(true);

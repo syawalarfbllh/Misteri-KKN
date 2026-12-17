@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.7
+# Kredit aset Misteri KKN v0.8
+
+- Jejak Pulang memakai kembali panorama asli proyek dan ikon bukti. Grafik gelombang radio, kartu lencana dan antarmuka dibuat dengan Phaser. Tangkapan layar v0.8 diambil dari permainan dengan profil uji.
 
 - Ketiga topeng, mahkota, mata, rantai, lonceng dan rintangan arena digambar dengan Canvas atau Phaser dalam src/encounters. Efek gema memakai ulang animasi pemain dengan siluet bergaris. Nada peringatan dibuat lewat sintesis. Tahap 7 memakai panorama dan musik bab yang sudah ada.
 

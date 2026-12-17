@@ -1,3 +1,4 @@
+import {rememberStart,finishChapter,medals} from '../story/Journey.js';
 import {FieldPack} from '../survival/FieldPack.js';
 import {preparePixels} from '../horror/PixelArt.js';
 import {HuntSystem} from '../horror/HuntSystem.js';
@@ -40,6 +41,7 @@ export default class GameScene extends Phaser.Scene {
       ? EditorStore.getLevel(this.currentLevel)
       : structuredClone(LEVEL_CONFIGS[this.currentLevel]);
     this.session = new GameSession({ ...data, mode, debug: new URLSearchParams(window.location.search).get('debug') === '1' }, this.levelConfig, DifficultyManager.settings.lives);
+    rememberStart(this.session,!!data.resume);
     this.levelStartScore = this.session.world.state.levelStartScore;
     this.score = this.session.world.state.score;
     this.transitioning = false;
@@ -125,6 +127,11 @@ export default class GameScene extends Phaser.Scene {
       this.exploration?.syncLabel();
     }
     if(this.exploration)this.pack=new FieldPack(this);
+    if(this.session.variant==='gate'&&this.quest?.target==='verdict'&&this.session.world.state.relays===3){
+      const gate=this.quest.site;
+      this.player.respawn(gate.x-10,gate.y-30);this.cameras.main.centerOn(gate.x,270);this.hunt.protect(2000);
+    }
+    if(this.session.variant)this.exploration?.notify({replay:'Ulang bab  •  Progres utama aman.',gate:'Panggilan terakhir  •  Tekan AKSI atau E di gerbang.',plus:'Perjalanan+  •  Pola baru dan pengejaran lebih cepat.'}[this.session.variant]);
     this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
@@ -590,6 +597,7 @@ export default class GameScene extends Phaser.Scene {
     const ratingSave = this.session.allowsRewards
       ? SaveManager.saveLevelRating(this.currentLevel, { ...rating, score: this.score })
       : { record: null, isNewBest: false };
+    this.achieved=finishChapter(this.session);
     this.session.complete(DifficultyManager.settings.lives);
     if (this.session.allowsRewards) {
       const earned = (this.collectedCoins || 0) * 10 + GOAL_COIN_BONUS;
@@ -613,6 +621,12 @@ export default class GameScene extends Phaser.Scene {
       .setDepth(150);
 
     const isFinalLevel = this.currentLevel >= 3;
+    if(this.achieved?.length){
+      const name=medals.find(row=>row[0]===this.achieved[0])[1];
+      this.add.text(centerX,82,'LENCANA BARU    /    '+name+(this.achieved.length>1?'   +'+(this.achieved.length-1):''),{
+        fontSize:'17px',fontFamily:'Georgia,serif',color:'#97f0cb',backgroundColor:'#09212a',padding:{x:14,y:7}
+      }).setOrigin(.5).setScrollFactor(0).setDepth(160);
+    }
     const title = isFinalLevel ? 'PERJALANAN TUNTAS' : `${this.levelConfig.title} SELESAI`;
     const message = this.quest ? [
       '', 'Naya ada di hutan. Cari radio di rumah tua.',
@@ -801,6 +815,7 @@ export default class GameScene extends Phaser.Scene {
         helped:[...(this.session.world.state.story.file.end?this.session.world.state.story.file.returned:this.session.world.state.survival.helped)],
         coins: this.collectedCoins,
         jamus: this.collectedJamus,
+        variant:this.session.variant,achieved:this.achieved,
         mode: this.session.mode,
         slot: this.session.slot
       });
