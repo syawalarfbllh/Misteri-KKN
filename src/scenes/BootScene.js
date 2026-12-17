@@ -1,23 +1,23 @@
 import Phaser from 'phaser';
-import bgDesaUrl from '../../assets/background/latar level 3.png';
-import bgHutanUrl from '../../assets/background/latar level 1.png';
-import bgMistisUrl from '../../assets/background/latar level 2.png';
-import bgOutpostUrl from '../../assets/background/Moonlit KKN Village Outpost.png';
-import characterUrl from '../../assets/karakter/CHARACTER.jpg';
-import playerAnimUrl from '../../assets/karakter/animasi_loncat.jpeg';
-import skin1Url from '../../assets/karakter/skin-1.jpeg';
-import skin2Url from '../../assets/karakter/skin-2.jpeg';
-import ghostUrl from '../../assets/karakter/GHOST.png';
-import coinUrl from '../../assets/object/COIN.png';
-import jamuUrl from '../../assets/object/JAMU.png';
-import sinkholeUrl from '../../assets/environment/Moonlit Pixel-Art Sinkhole.png';
-import poskoUrl from '../../assets/environment/posko kkn.png';
-import pijakanUrl from '../../assets/environment/pijakan.png';
-import coverUrl from '../../assets/environment/Cover.jpeg';
-import audioOpeningUrl from '../../assets/audio/Opening.mp3';
-import audioLevel1Url from '../../assets/audio/Level 1.mp3';
-import audioLevel2Url from '../../assets/audio/Level 2.mp3';
-import audioLevel3Url from '../../assets/audio/Level 3.m4a';
+const bgDesaUrl = new URL('../../assets/background/latar level 3.png', import.meta.url).href;
+const bgHutanUrl = new URL('../../assets/background/latar level 1.png', import.meta.url).href;
+const bgMistisUrl = new URL('../../assets/background/latar level 2.png', import.meta.url).href;
+const bgOutpostUrl = new URL('../../assets/background/Moonlit KKN Village Outpost.png', import.meta.url).href;
+const characterUrl = new URL('../../assets/karakter/CHARACTER.jpg', import.meta.url).href;
+const playerAnimUrl = new URL('../../assets/karakter/animasi_loncat.jpeg', import.meta.url).href;
+const skin1Url = new URL('../../assets/karakter/skin-1.jpeg', import.meta.url).href;
+const skin2Url = new URL('../../assets/karakter/skin-2.jpeg', import.meta.url).href;
+const ghostUrl = new URL('../../assets/karakter/GHOST.png', import.meta.url).href;
+const coinUrl = new URL('../../assets/object/COIN.png', import.meta.url).href;
+const jamuUrl = new URL('../../assets/object/JAMU.png', import.meta.url).href;
+const sinkholeUrl = new URL('../../assets/environment/Moonlit Pixel-Art Sinkhole.png', import.meta.url).href;
+const poskoUrl = new URL('../../assets/environment/posko kkn.png', import.meta.url).href;
+const pijakanUrl = new URL('../../assets/environment/pijakan.png', import.meta.url).href;
+const coverUrl = new URL('../../assets/environment/Cover.jpeg', import.meta.url).href;
+const audioOpeningUrl = new URL('../../assets/audio/Opening.mp3', import.meta.url).href;
+const audioLevel1Url = new URL('../../assets/audio/Level 1.mp3', import.meta.url).href;
+const audioLevel2Url = new URL('../../assets/audio/Level 2.mp3', import.meta.url).href;
+const audioLevel3Url = new URL('../../assets/audio/Level 3.m4a', import.meta.url).href;
 
 /**
  * BootScene:
@@ -93,7 +93,7 @@ export default class BootScene extends Phaser.Scene {
 
     const TIPS = [
       'Waspada jangan-jangan itu kuntilanak...',
-      'Jamu bisa memulihkan nyawa, kumpulkan!',
+      'Jamu Tolak Bala melindungi sementara.',
       'Klik/tekan layar untuk mengaktifkan suara.',
       'Posko KKN adalah tujuan akhir - jangan tersesat.'
     ];

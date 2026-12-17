@@ -1072,7 +1072,7 @@ export default class LevelEditorScene extends Phaser.Scene {
 
   testPlay() {
     this.persist();
-    this.scene.start('GameScene', { level: this.levelNum, score: 0 });
+    this.scene.start('GameScene', { level: this.levelNum, score: 0, mode: 'editor' });
   }
 
   goMenu() {

@@ -9,7 +9,7 @@
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 import SaveManager from '../utils/SaveManager.js';
-import { EditorStore } from '../editor/editorStore.js';
+import { LEVEL_CONFIGS } from '../config/levels.js';
 import { STAR_RATING_RULES } from '../config/gameBalance.js';
 
 const C = {
@@ -55,7 +55,7 @@ export default class LevelSelectScene extends Phaser.Scene {
     const topY = Math.max(42, height * 0.08);
 
     // Header judul & total bintang
-    this.add.text(width / 2, topY, 'PILIH LEVEL', {
+    this.add.text(width / 2, topY, 'LATIHAN LEVEL', {
       fontFamily: serif,
       fontSize: '32px',
       fontStyle: 'bold',
@@ -97,7 +97,7 @@ export default class LevelSelectScene extends Phaser.Scene {
 
     this.cards = LEVELS.map((lvl, idx) => {
       const cx = startX + idx * (cardW + gap);
-      const cfg = EditorStore.getLevel(lvl);
+      const cfg = LEVEL_CONFIGS[lvl];
       const rating = ratings[lvl];
       return this.createLevelCard(cx, cardsY, cardW, cardH, lvl, cfg, rating, idx);
     });
@@ -317,7 +317,7 @@ export default class LevelSelectScene extends Phaser.Scene {
     AudioManager.playButtonClick();
     this.cameras.main.fade(280, 0, 0, 0);
     this.time.delayedCall(300, () => {
-      this.scene.start('GameScene', { level: levelNum, score: 0 });
+      this.scene.start('GameScene', { level: levelNum, score: 0, mode: 'practice' });
     });
   }
 

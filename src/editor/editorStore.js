@@ -1,7 +1,9 @@
+import { storage } from '../core/Storage.js';
+import { validateLevel, assertValidLevel } from '../data/LevelValidator.js';
 // ============================================================
 // FILE: src/editor/editorStore.js
 // Penyimpanan & akses konfigurasi level untuk Level Editor.
-// - Menyimpan override level user di localStorage (otomatis dipakai game)
+// - Menyimpan override level user di localStorage (khusus mode uji editor)
 // - Export / import JSON
 // - Generator kode src/config/levels.js agar bisa di-hardcode permanen
 // ============================================================
@@ -24,8 +26,9 @@ export const EditorStore = {
   /** Muat ulang cache dari localStorage */
   refreshCache() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      this.cache = raw ? JSON.parse(raw) : {};
+      const raw = storage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      this.cache = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch (e) {
       this.cache = {};
       console.warn('EditorStore: gagal membaca localStorage', e);
@@ -43,7 +46,9 @@ export const EditorStore = {
     const base = deepClone(LEVEL_CONFIGS[num] || LEVEL_CONFIGS[1]);
     const ovr = this.cache[num];
     if (!ovr) return base;
+    if (typeof ovr !== 'object' || Array.isArray(ovr)) return base;
     const merged = { ...base, ...ovr };
+    if (validateLevel(merged).length) return base;
     if (ovr.grounds) {
       merged.chasms = this.deriveChasms(merged.grounds, num);
     }
@@ -92,7 +97,7 @@ export const EditorStore = {
 
   /** Reset SEMUA level ke default */
   resetAll() {
-    localStorage.removeItem(STORAGE_KEY);
+    storage.removeItem(STORAGE_KEY);
     this.cache = {};
   },
 
@@ -111,7 +116,7 @@ export const EditorStore = {
   /** Persist cache ke localStorage */
   persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.cache));
+      storage.setItem(STORAGE_KEY, JSON.stringify(this.cache));
     } catch (e) {
       console.warn('EditorStore: gagal menyimpan ke localStorage', e);
     }
@@ -133,12 +138,18 @@ export const EditorStore = {
    */
   importJSON(text) {
     const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Format level tidak valid');
     this.refreshCache();
+    const next = deepClone(this.cache);
     [1, 2, 3].forEach(n => {
-      if (parsed[n]) {
-        this.cache[n] = { ...this.cache[n], ...parsed[n] };
+      if (Object.hasOwn(parsed, n)) {
+        if (!parsed[n] || typeof parsed[n] !== 'object' || Array.isArray(parsed[n])) throw new Error(`Level ${n} bukan objek`);
+        const patch = { ...next[n], ...parsed[n] };
+        assertValidLevel({ ...LEVEL_CONFIGS[n], ...patch });
+        next[n] = patch;
       }
     });
+    this.cache = next;
     this.persist();
   },
 

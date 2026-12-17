@@ -1,3 +1,4 @@
+import { storage } from '../core/Storage.js';
 // ============================================================
 // FILE: src/utils/SkinManager.js
 // Ekonomi skin karakter — koin hasil permainan bisa dibelanjakan:
@@ -40,20 +41,21 @@ export const GOAL_COIN_BONUS = 100;
 const SkinManager = {
   /** Baca dompet koin */
   get coins() {
-    const v = parseInt(window.localStorage.getItem(KEY_COINS), 10);
+    const v = parseInt(storage.getItem(KEY_COINS), 10);
     return Number.isFinite(v) && v > 0 ? v : 0;
   },
 
   /** Tambah koin ke dompet */
   addCoins(amount) {
-    const next = Math.max(0, this.coins + Math.round(amount || 0));
-    window.localStorage.setItem(KEY_COINS, String(next));
+    const delta = Number.isFinite(amount) ? Math.round(amount) : 0;
+    const next = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, this.coins + delta));
+    storage.setItem(KEY_COINS, String(next));
     return next;
   },
 
   /** Belanjakan koin; false bila dompet tidak cukup */
   spendCoins(amount) {
-    if (this.coins < amount) return false;
+    if (!Number.isFinite(amount) || amount < 0 || this.coins < amount) return false;
     this.addCoins(-amount);
     return true;
   },
@@ -61,8 +63,8 @@ const SkinManager = {
   /** Daftar id skin yang sudah dimiliki (selalu termasuk 'default') */
   getOwned() {
     try {
-      const arr = JSON.parse(window.localStorage.getItem(KEY_OWNED) || '[]');
-      return Array.isArray(arr) ? arr : [];
+      const arr = JSON.parse(storage.getItem(KEY_OWNED) || '[]');
+      return Array.isArray(arr) ? [...new Set(arr.filter(id => SKINS.some(s => s.id === id)))] : [];
     } catch (e) {
       return [];
     }
@@ -74,14 +76,14 @@ const SkinManager = {
 
   /** Skin yang sedang dipakai */
   getEquipped() {
-    const id = window.localStorage.getItem(KEY_EQUIPPED);
+    const id = storage.getItem(KEY_EQUIPPED);
     return this.isOwned(id) ? id : 'default';
   },
 
   /** Pakai skin (hanya bila dimiliki); mengembalikan id yang aktif */
   equip(id) {
     if (!this.isOwned(id)) return this.getEquipped();
-    window.localStorage.setItem(KEY_EQUIPPED, id);
+    storage.setItem(KEY_EQUIPPED, id);
     return id;
   },
 
@@ -97,7 +99,7 @@ const SkinManager = {
 
     const owned = this.getOwned();
     owned.push(id);
-    window.localStorage.setItem(KEY_OWNED, JSON.stringify(owned));
+    storage.setItem(KEY_OWNED, JSON.stringify(owned));
     this.equip(id);
     return 'purchased';
   },

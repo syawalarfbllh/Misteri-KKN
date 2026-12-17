@@ -362,7 +362,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.invulnBlinkTween = null;
     }
 
-    this.setPosition(x, y);
+    this.body.reset(x, y);
     this.setVelocity(0, 0);
 
     if (this.visual) {

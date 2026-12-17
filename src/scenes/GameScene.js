@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { createBackground, createWorldExtents, createPlatforms, createChasms, createGoal } from '../world/WorldGeometry.js';
 import Player from '../entities/Player.js';
 import Ghost from '../entities/Ghost.js';
 import AudioManager from '../utils/AudioManager.js';
@@ -7,6 +8,8 @@ import { LEVEL_CONFIGS } from '../config/levels.js';
 import { EditorStore } from '../editor/editorStore.js';
 import SaveManager from '../utils/SaveManager.js';
 import SkinManager, { GOAL_COIN_BONUS } from '../utils/SkinManager.js';
+import { GameSession } from '../core/GameSession.js';
+import { GAME_MODES, WORLD_BOUNDS, validLevel, validMode } from '../core/GameRules.js';
 import {
   JAMU_AURA_MS,
   COMBO_CHAIN_MS,
@@ -20,11 +23,17 @@ export default class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
-  init(data) {
-    this.currentLevel = data.level || 1;
-    this.levelStartScore = data.score || 0;
-    this.score = this.levelStartScore;
-    this.levelConfig = EditorStore.getLevel(this.currentLevel);
+  init(data = {}) {
+    this.currentLevel = validLevel(data.level);
+    const mode = validMode(data.mode);
+    // Editor overrides are sandbox-only; never influence campaign/replay rewards.
+    this.levelConfig = mode === GAME_MODES.EDITOR
+      ? EditorStore.getLevel(this.currentLevel)
+      : structuredClone(LEVEL_CONFIGS[this.currentLevel]);
+    this.session = new GameSession({ ...data, mode, debug: new URLSearchParams(window.location.search).get('debug') === '1' }, this.levelConfig, DifficultyManager.settings.lives);
+    this.levelStartScore = this.session.world.state.levelStartScore;
+    this.score = this.session.world.state.score;
+    this.transitioning = false;
   }
 
   create() {
@@ -51,32 +60,35 @@ export default class GameScene extends Phaser.Scene {
     // pemain kebal dan menyentuh hantu justru menghilangkannya (+50)
     this.jamuAuraTime = 0;
     this.jamuAuraFx = null;
+    this.auraBarBg = null;
+    this.auraBarFill = null;
+    this.events.once('shutdown', () => this.session.dispose());
 
     // Reset status jeda — scene instance dipakai ulang antar permainan,
     // tanpa ini tombol MENU bisa mati setelah keluar-masuk permainan
     this.isPaused = false;
 
     // 3. Dimensi Dunia Gameplay Diperpanjang (4860px — 3 panel latar)
-    this.levelWidth = 4860;
-    this.levelHeight = 540;
+    this.levelWidth = WORLD_BOUNDS.width;
+    this.levelHeight = WORLD_BOUNDS.height;
     this.spawnPoint = this.levelConfig.spawnPoint || { x: 100, y: 320 };
 
     this.physics.world.setBounds(0, 0, this.levelWidth, this.levelHeight + 250);
 
     // 3b. Perpanjangan Visual Dunia (fullscreen): langit di atas & bumi gelap di bawah
-    this.createWorldExtents();
+    createWorldExtents(this);
 
     // 4. Background Panorama Menyatu (2 Panel Mulus)
-    this.createBackground();
+    createBackground(this);
 
     // 5. Platform & Lantai Segmen Solid Dua Arah Mengikuti Kontur
-    this.createPlatforms();
+    createPlatforms(this);
 
     // 6. Celah Jurang Alami: Bebas kotak/persegi panjang gelap, memperlihatkan background asli secara natural
-    this.createChasms();
+    createChasms(this);
 
     // 7. Penanda Tujuan Akhir (Posko KKN Proporsional)
-    this.createGoal();
+    createGoal(this);
 
     // 8. Karakter Mahasiswa KKN
     this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
@@ -92,6 +104,7 @@ export default class GameScene extends Phaser.Scene {
 
     // 11. Objek Koleksi (Koin Emas & Botol Jamu dengan Hitbox Presisi)
     this.createCollectibles();
+    this.restoreSession();
 
     // 12. Kamera Mengikuti Karakter Sepanjang Level
     this.setupCamera();
@@ -109,9 +122,11 @@ export default class GameScene extends Phaser.Scene {
     this.keyP = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+    this.saveProgress();
   }
 
   update(time, delta) {
+    if (this.transitioning) return;
     // Pintasan menu jeda (ESC / P) atau suara langsung (M)
     if (Phaser.Input.Keyboard.JustDown(this.keyEsc) || Phaser.Input.Keyboard.JustDown(this.keyP)) {
       this.openPauseMenu();
@@ -123,22 +138,24 @@ export default class GameScene extends Phaser.Scene {
     }
 
     // Navigasi cepat tombol 1, 2, 3 untuk beralih level saat pengujian
-    if (Phaser.Input.Keyboard.JustDown(this.key1) && this.currentLevel !== 1) {
+    if (this.session.mode === GAME_MODES.EDITOR && Phaser.Input.Keyboard.JustDown(this.key1) && this.currentLevel !== 1) {
       this.switchLevel(1, 0);
       return;
     }
-    if (Phaser.Input.Keyboard.JustDown(this.key2) && this.currentLevel !== 2) {
+    if (this.session.mode === GAME_MODES.EDITOR && Phaser.Input.Keyboard.JustDown(this.key2) && this.currentLevel !== 2) {
       this.switchLevel(2, 0);
       return;
     }
-    if (Phaser.Input.Keyboard.JustDown(this.key3) && this.currentLevel !== 3) {
+    if (this.session.mode === GAME_MODES.EDITOR && Phaser.Input.Keyboard.JustDown(this.key3) && this.currentLevel !== 3) {
       this.switchLevel(3, 0);
       return;
     }
 
     if (this.isLevelCompleted) {
       if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyEnter)) {
-        if (this.currentLevel < 3) {
+        if (this.session.mode === GAME_MODES.EDITOR) {
+          this.goToEditor();
+        } else if (this.currentLevel < 3) {
           this.switchLevel(this.currentLevel + 1, this.score);
         } else {
           // Menuju Cerita Penutup (Ending Story) setelah Level 3 selesai
@@ -163,7 +180,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Perbarui pergerakan patroli hantu
     if (this.ghosts) {
-      this.ghosts.getChildren().forEach(ghost => ghost.update());
+      this.ghosts.getChildren().forEach(ghost => { if (ghost.active) ghost.update(); });
     }
 
     // Tick combo koin & aura jamu (berbasis waktu nyata, bukan frame)
@@ -186,379 +203,6 @@ export default class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Menampilkan gambar background panorama 3240px:
-   * Menggabungkan 2 panel gambar resmi berdampingan secara mulus.
-   */
-  createBackground() {
-    const bgWidth = 1616; // 3 x 1616 = 4848px, menutup dunia 4860px
-
-    const bg1 = this.add.image(0, 0, this.levelConfig.bgKey)
-      .setOrigin(0, 0)
-      .setDisplaySize(bgWidth, this.levelHeight)
-      .setScrollFactor(1)
-      .setDepth(0);
-
-    const bg2 = this.add.image(bgWidth, 0, this.levelConfig.bgKey)
-      .setOrigin(0, 0)
-      .setDisplaySize(bgWidth, this.levelHeight)
-      .setFlipX(true)
-      .setScrollFactor(1)
-      .setDepth(0);
-
-    // Panel ketiga: tanpa flip agar tepi kanan tidak menyambung pola dengan panel 1
-    const bg3 = this.add.image(bgWidth * 2, 0, this.levelConfig.bgKey)
-      .setOrigin(0, 0)
-      .setDisplaySize(bgWidth, this.levelHeight)
-      .setScrollFactor(1)
-      .setDepth(0);
-
-    if (this.levelConfig.ambientColor) {
-      bg1.setTint(this.levelConfig.ambientColor);
-      bg2.setTint(this.levelConfig.ambientColor);
-      bg3.setTint(this.levelConfig.ambientColor);
-    }
-  }
-
-  /**
-   * Perpanjangan visual dunia untuk layar penuh:
-   * area di atas y=0 (langit malam) dan di bawah y=540 (bumi gelap)
-   * diisi warna senada agar tidak tampak ruang kosong saat
-   * viewport lebih tinggi dari desain 960x540.
-   */
-  createWorldExtents() {
-    this.add.rectangle(this.levelWidth / 2, -900, this.levelWidth, 1800, 0x101820).setDepth(-1);
-    this.add.rectangle(this.levelWidth / 2, 540 + 900, this.levelWidth, 1800, 0x05070a).setDepth(-1);
-  }
-
-  /**
-   * Platform & Lantai Segmen Solid Dua Arah:
-   * Mengikuti kontur visual lingkungan spesifik di tiap level:
-   * - Kepala membentur dari bawah
-   * - Mendarat & berdiri di atas permukaan
-   * - Menahan benturan samping
-   */
-  createPlatforms() {
-    this.platforms = this.physics.add.staticGroup();
-
-    const groundThickness = 220;
-    const grounds = this.levelConfig.grounds || [{ start: 0, end: this.levelWidth, y: 373 }];
-
-    grounds.forEach(seg => {
-      const width = seg.end - seg.start;
-      const centerX = seg.start + width / 2;
-      const segY = seg.y !== undefined ? seg.y : (this.levelConfig.groundY || 373);
-
-      const groundCol = this.add.rectangle(
-        centerX,
-        segY + groundThickness / 2,
-        width,
-        groundThickness,
-        0x000000,
-        0
-      );
-      this.physics.add.existing(groundCol, true);
-      groundCol.body.checkCollision.none = false;
-      groundCol.body.checkCollision.up = true;
-      groundCol.body.checkCollision.down = true;
-      groundCol.body.checkCollision.left = true;
-      groundCol.body.checkCollision.right = true;
-      this.platforms.add(groundCol);
-    });
-
-    const platformList = this.levelConfig.platforms || [];
-    platformList.forEach(p => {
-      this.addPlatform(p.x, p.y, p.w, p.h);
-    });
-  }
-
-  /**
-   * Menambahkan pijakan melayang solid dua arah
-   * menggunakan aset resmi pijakan.png dengan hitbox presisi pada rumput.
-   */
-  addPlatform(x, y, width, height) {
-    const img = this.add.image(x, y, 'pijakan');
-    img.setDisplaySize(width, height);
-    img.setDepth(3);
-
-    const grassOffsetY = height * 0.16;
-    const surfaceY = y - height / 2 + grassOffsetY;
-    const bodyHeight = height - grassOffsetY;
-    const bodyWidth = width * 0.94;
-
-    const collider = this.add.rectangle(
-      x,
-      surfaceY + bodyHeight / 2,
-      bodyWidth,
-      bodyHeight,
-      0x000000,
-      0
-    );
-
-    this.physics.add.existing(collider, true);
-
-    collider.body.checkCollision.none = false;
-    collider.body.checkCollision.up = true;
-    collider.body.checkCollision.down = true;
-    collider.body.checkCollision.left = true;
-    collider.body.checkCollision.right = true;
-
-    this.platforms.add(collider);
-  }
-
-  /**
-   * Desain Tampilan Lubang/Jurang Alami:
-   * - Membuat celah jurang terlihat jelas sebagai lubang yang dalam agar tidak
-   *   menyaru dengan gambar latar belakang yang menerus.
-   * - Menggunakan dinding tebing organik, rongga kedalaman bertingkat, patahan
-   *   jembatan/akar/batu sesuai tema level, serta kabut/air lembut di dasar
-   *   jurang — tanpa kotak polos dan tanpa merusak pemandangan latar di atasnya.
-   */
-  createChasms() {
-    const chasms = this.levelConfig.chasms || [];
-    const g = this.add.graphics();
-    g.setDepth(2);
-
-    const THEMES = {
-      bridge_collapse: {
-        pitOuter: 0x090b0f,
-        pitInner: 0x040608,
-        wallDark: 0x2d1e13,
-        wallMid: 0x4b321f,
-        rimHighlight: 0x628532,
-        plankColor: 0x855424,
-        plankDark: 0x4e3015,
-        mistColor: 0x7ea6bd,
-        mistAlpha: 0.16
-      },
-      cliff_fracture: {
-        pitOuter: 0x06090d,
-        pitInner: 0x030507,
-        wallDark: 0x1a1714,
-        wallMid: 0x2c241d,
-        rimHighlight: 0x5c8056,
-        plankColor: 0x3a2618,
-        plankDark: 0x23160d,
-        mistColor: 0x9ab4cf,
-        mistAlpha: 0.14
-      },
-      temple_ruin: {
-        pitOuter: 0x08070b,
-        pitInner: 0x030305,
-        wallDark: 0x202127,
-        wallMid: 0x393b42,
-        rimHighlight: 0x78615b,
-        plankColor: 0x4b4d55,
-        plankDark: 0x2b2c32,
-        mistColor: 0x8c5a63,
-        mistAlpha: 0.15
-      }
-    };
-
-    const defaultType = this.currentLevel === 1
-      ? 'bridge_collapse'
-      : (this.currentLevel === 2 ? 'cliff_fracture' : 'temple_ruin');
-
-    chasms.forEach(ch => {
-      const left = ch.left;
-      const right = ch.right;
-      const gapW = Math.max(24, right - left);
-      const leftY = ch.leftY !== undefined ? ch.leftY : (this.levelConfig.groundY || 373);
-      const rightY = ch.rightY !== undefined ? ch.rightY : (this.levelConfig.groundY || 373);
-      const wallBottomY = Math.min(this.levelHeight - 28, Math.max(leftY, rightY) + 140);
-      const bottomY = this.levelHeight;
-      const theme = THEMES[ch.type || defaultType] || THEMES[defaultType];
-
-      // 1. Rongga jurang organik (taper & bertakik mengikuti kontur tebing)
-      g.fillStyle(theme.pitOuter, 0.72);
-      g.fillPoints([
-        { x: left - 2, y: leftY + 2 },
-        { x: right + 2, y: rightY + 2 },
-        { x: right + 5, y: rightY + 46 },
-        { x: right - 2, y: wallBottomY - 22 },
-        { x: right - 8, y: bottomY - 12 },
-        { x: left + 8, y: bottomY - 12 },
-        { x: left + 2, y: wallBottomY - 22 },
-        { x: left - 5, y: leftY + 46 }
-      ], true);
-
-      // Bayangan terdalam di tengah celah
-      const inset = Math.min(18, gapW * 0.18);
-      g.fillStyle(theme.pitInner, 0.84);
-      g.fillPoints([
-        { x: left + inset, y: leftY + 14 },
-        { x: right - inset, y: rightY + 14 },
-        { x: right - inset * 0.6, y: wallBottomY - 24 },
-        { x: right - inset * 1.1, y: bottomY - 18 },
-        { x: left + inset * 1.1, y: bottomY - 18 },
-        { x: left + inset * 0.6, y: wallBottomY - 24 }
-      ], true);
-
-      // 2. Dinding tebing patahan kiri & kanan (berakhir menyatu dengan kabut/air bawah)
-      g.fillStyle(theme.wallDark, 0.94);
-      g.fillPoints([
-        { x: left - 18, y: leftY + 1 },
-        { x: left + 3, y: leftY + 2 },
-        { x: left + 8, y: leftY + 34 },
-        { x: left + 2, y: leftY + 76 },
-        { x: left + 6, y: wallBottomY - 10 },
-        { x: left - 4, y: wallBottomY + 8 },
-        { x: left - 16, y: wallBottomY + 4 }
-      ], true);
-      g.fillPoints([
-        { x: right + 18, y: rightY + 1 },
-        { x: right - 3, y: rightY + 2 },
-        { x: right - 8, y: rightY + 34 },
-        { x: right - 2, y: rightY + 76 },
-        { x: right - 6, y: wallBottomY - 10 },
-        { x: right + 4, y: wallBottomY + 8 },
-        { x: right + 16, y: wallBottomY + 4 }
-      ], true);
-
-      // Lapisan tebing bagian atas yang sedikit lebih terang
-      g.fillStyle(theme.wallMid, 0.92);
-      g.fillPoints([
-        { x: left - 15, y: leftY + 2 },
-        { x: left + 2, y: leftY + 2 },
-        { x: left + 5, y: leftY + 26 },
-        { x: left - 4, y: leftY + 56 },
-        { x: left - 15, y: leftY + 56 }
-      ], true);
-      g.fillPoints([
-        { x: right + 15, y: rightY + 2 },
-        { x: right - 2, y: rightY + 2 },
-        { x: right - 5, y: rightY + 26 },
-        { x: right + 4, y: rightY + 56 },
-        { x: right + 15, y: rightY + 56 }
-      ], true);
-
-      // Garis tepi alami di bibir kiri & kanan agar batas pijakan terbaca jelas
-      g.fillStyle(theme.rimHighlight, 0.95);
-      g.fillRoundedRect(left - 18, leftY - 2, 21, 5, 2);
-      g.fillRoundedRect(right - 3, rightY - 2, 21, 5, 2);
-
-      // 3. Detail tematik per jenis jurang
-      if ((ch.type || defaultType) === 'bridge_collapse') {
-        // Papan/gelondong jembatan bambu patah menjorok ke celah
-        g.fillStyle(theme.plankColor, 0.95);
-        g.fillPoints([
-          { x: left - 10, y: leftY - 2 },
-          { x: left + 16, y: leftY },
-          { x: left + 13, y: leftY + 6 },
-          { x: left - 10, y: leftY + 5 }
-        ], true);
-        g.fillPoints([
-          { x: right + 10, y: rightY - 2 },
-          { x: right - 16, y: rightY },
-          { x: right - 13, y: rightY + 6 },
-          { x: right + 10, y: rightY + 5 }
-        ], true);
-
-        // Papan miring terputus menggantung ke bawah
-        g.fillStyle(theme.plankDark, 0.92);
-        g.fillPoints([
-          { x: left + 1, y: leftY + 5 },
-          { x: left + 13, y: leftY + 14 },
-          { x: left + 9, y: leftY + 18 },
-          { x: left - 2, y: leftY + 9 }
-        ], true);
-        g.fillPoints([
-          { x: right - 1, y: rightY + 5 },
-          { x: right - 13, y: rightY + 14 },
-          { x: right - 9, y: rightY + 18 },
-          { x: right + 2, y: rightY + 9 }
-        ], true);
-
-        // Tonggak pagar bambu patah di kedua bibir jembatan (14px)
-        g.fillStyle(theme.plankColor, 0.95);
-        g.fillRect(left - 6, leftY - 14, 4, 14);
-        g.fillRect(right + 2, rightY - 14, 4, 14);
-        g.lineStyle(1.5, theme.plankDark, 0.9);
-        g.strokeLineShape(new Phaser.Geom.Line(left - 4, leftY - 11, left + 5, leftY - 5));
-        g.strokeLineShape(new Phaser.Geom.Line(right + 4, rightY - 11, right - 5, rightY - 5));
-
-        // Riak air lembut di dasar celah jembatan
-        g.lineStyle(1.5, theme.mistColor, 0.25);
-        g.strokeLineShape(new Phaser.Geom.Line(left + 12, bottomY - 34, right - 12, bottomY - 34));
-        g.strokeLineShape(new Phaser.Geom.Line(left + 22, bottomY - 22, right - 22, bottomY - 22));
-      } else if ((ch.type || defaultType) === 'cliff_fracture') {
-        // Akar pohon menjuntai di dinding tebing hutan
-        g.lineStyle(2, theme.plankColor, 0.9);
-        g.strokeLineShape(new Phaser.Geom.Line(left + 1, leftY + 4, left + 7, leftY + 34));
-        g.strokeLineShape(new Phaser.Geom.Line(left - 4, leftY + 6, left + 2, leftY + 44));
-        g.strokeLineShape(new Phaser.Geom.Line(right - 1, rightY + 4, right - 7, rightY + 34));
-        g.strokeLineShape(new Phaser.Geom.Line(right + 4, rightY + 6, right - 2, rightY + 44));
-
-        // Tonggak kayu / batu kecil di tepi jurang hutan
-        g.fillStyle(theme.plankColor, 0.95);
-        g.fillRect(left - 6, leftY - 12, 4, 12);
-        g.fillRect(right + 2, rightY - 12, 4, 12);
-      } else {
-        // Pecahan ubin andesit candi menjorok di kedua sisi retakan
-        g.fillStyle(theme.plankColor, 0.95);
-        g.fillPoints([
-          { x: left - 12, y: leftY - 2 },
-          { x: left + 11, y: leftY },
-          { x: left + 7, y: leftY + 7 },
-          { x: left - 12, y: leftY + 6 }
-        ], true);
-        g.fillPoints([
-          { x: right + 12, y: rightY - 2 },
-          { x: right - 11, y: rightY },
-          { x: right - 7, y: rightY + 7 },
-          { x: right + 12, y: rightY + 6 }
-        ], true);
-
-        // Sisa patok batu candi rendah di tepi retakan
-        g.fillStyle(theme.plankDark, 0.95);
-        g.fillRect(left - 7, leftY - 12, 6, 12);
-        g.fillRect(right + 1, rightY - 12, 6, 12);
-        g.fillStyle(theme.rimHighlight, 0.8);
-        g.fillRect(left - 7, leftY - 12, 6, 2);
-        g.fillRect(right + 1, rightY - 12, 6, 2);
-      }
-
-      // 4. Kabut lembut di bagian bawah celah agar menyatu natural dengan latar bawah
-      g.fillStyle(theme.mistColor, theme.mistAlpha);
-      g.fillEllipse(left + gapW / 2, bottomY - 28, gapW * 0.88, 36);
-      g.fillStyle(theme.mistColor, theme.mistAlpha * 0.7);
-      g.fillEllipse(left + gapW / 2, bottomY - 46, gapW * 0.65, 22);
-    });
-  }
-
-  /**
-   * Penanda Tujuan Akhir: Posko KKN (Proporsional & Seimbang)
-   */
-  createGoal() {
-    const goalX = this.levelConfig.goalX || 3050;
-    const goalY = this.levelConfig.goalY || this.levelConfig.groundY || 370;
-
-    this.posko = this.add.image(goalX, goalY, 'posko');
-    this.posko.setOrigin(0.5, 1);
-    this.posko.setDisplaySize(170, 85);
-    this.posko.setDepth(2);
-
-    this.poskoGoalZone = this.add.zone(goalX, goalY - 45, 80, 80);
-    this.physics.add.existing(this.poskoGoalZone, true);
-
-    this.tweens.add({
-      targets: this.posko,
-      alpha: { from: 0.92, to: 1 },
-      duration: 1200,
-      yoyo: true,
-      repeat: -1
-    });
-
-    this.add.text(goalX, goalY - 96, '🏁 POSKO KKN', {
-      fontSize: '11px',
-      color: '#fbbf24',
-      fontStyle: 'bold',
-      fontFamily: 'sans-serif',
-      backgroundColor: 'rgba(5, 10, 20, 0.75)',
-      padding: { x: 5, y: 2 }
-    }).setOrigin(0.5).setDepth(3);
-  }
-
-  /**
    * Checkpoint: bendera batang kayu di titik aman sepanjang rute.
    * Disentuh = aktif (kain menyala emas). Jatuh/nyawa habis sesudahnya
    * = pemain muncul kembali di bendera terakhir, bukan ke awal level.
@@ -568,11 +212,11 @@ export default class GameScene extends Phaser.Scene {
     this.checkpointFlags = [];
     this.lastCheckpoint = null;
 
-    this.checkpointList.forEach(cp => {
+    this.checkpointList.forEach((cp, id) => {
       const pole = this.add.rectangle(cp.x, cp.y - 28, 4, 56, 0x6b5335).setDepth(2);
       const flag = this.add.polygon(cp.x + 2, cp.y - 52, [0, 0, 34, 7, 0, 14], 0x726558).setDepth(2);
       const halo = this.add.circle(cp.x, cp.y - 52, 26, 0xe3c87f, 0.0).setDepth(1);
-      const marker = { x: cp.x, y: cp.y - 6, pole, flag, halo, active: false };
+      const marker = { id, x: cp.x, y: cp.y - 6, pole, flag, halo, active: false };
       this.checkpointFlags.push(marker);
 
       // Zona sentuhan checkpoint
@@ -584,13 +228,21 @@ export default class GameScene extends Phaser.Scene {
 
   /** Nyalakan checkpoint yang disentuh pemain */
   activateCheckpoint(cp) {
+    if (this.player.isDead || this.isLevelCompleted || this.transitioning) return;
+    if (!this.session.world.reachCheckpoint(cp.id)) return;
+    this.lastCheckpoint = cp;
+    this.markCheckpoint(cp);
+    this.saveProgress();
+    AudioManager.playJamu();
+    this.showFloatingText(cp.x, cp.y - 78, 'CHECKPOINT', '#e3c87f');
+  }
+
+  markCheckpoint(cp) {
     if (cp.active) return;
     cp.active = true;
-    this.lastCheckpoint = cp;
-
     cp.flag.setFillStyle(0xe3c87f);
     cp.halo.setFillStyle(0xe3c87f, 0.18);
-    this.tweens.add({
+    cp.tween = this.tweens.add({
       targets: cp.halo,
       scale: { from: 0.85, to: 1.15 },
       alpha: { from: 0.22, to: 0.08 },
@@ -599,14 +251,12 @@ export default class GameScene extends Phaser.Scene {
       repeat: -1
     });
 
-    AudioManager.playJamu();
-    this.showFloatingText(cp.x, cp.y - 78, 'CHECKPOINT', '#e3c87f');
   }
 
   /** Titik muncul kembali: checkpoint terakhir yang dicapai, atau spawn awal */
   getRespawnPoint() {
     if (this.lastCheckpoint) {
-      return { x: this.lastCheckpoint.x, y: this.lastCheckpoint.y - 10 };
+      return { x: this.lastCheckpoint.x, y: this.lastCheckpoint.y - 32 };
     }
     return this.spawnPoint;
   }
@@ -620,9 +270,10 @@ export default class GameScene extends Phaser.Scene {
 
     const ghostList = this.levelConfig.ghosts || [];
     const diffSpeed = DifficultyManager.settings.ghostSpeed;
-    ghostList.forEach(gCfg => {
+    ghostList.forEach((gCfg, id) => {
       // Kecepatan patroli dikalikan tingkat kesulitan aktif
       const ghost = new Ghost(this, gCfg.x, gCfg.y, gCfg.patrol, gCfg.speed * diffSpeed);
+      ghost.worldId = id;
       this.ghosts.add(ghost);
     });
 
@@ -643,8 +294,9 @@ export default class GameScene extends Phaser.Scene {
     const coinList = this.levelConfig.coins || [];
     this.totalCoins = coinList.length;
 
-    coinList.forEach(pos => {
+    coinList.forEach((pos, id) => {
       const coin = this.coins.create(pos.x, pos.y, 'coin');
+      coin.worldId = id;
       coin.initialY = pos.y;
       coin.isCollected = false;
       coin.setDisplaySize(18, 16);
@@ -677,8 +329,9 @@ export default class GameScene extends Phaser.Scene {
     const jamuList = this.levelConfig.jamus || [];
     this.totalJamus = jamuList.length;
 
-    jamuList.forEach(pos => {
+    jamuList.forEach((pos, id) => {
       const jamu = this.jamus.create(pos.x, pos.y, 'jamu');
+      jamu.worldId = id;
       jamu.initialY = pos.y;
       jamu.isCollected = false;
       jamu.setDisplaySize(20, 26);
@@ -705,8 +358,47 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.poskoGoalZone, this.reachGoal, null, this);
   }
 
+  // Restore stable snapshot data, not live transient effects/tweens.
+  restoreSession() {
+    const state = this.session.world.snapshot();
+    this.score = state.score;
+    this.playerLives = Math.min(DifficultyManager.settings.lives, state.lives);
+    this.deathCount = state.deaths;
+    this.collectedCoins = state.coins.length;
+    this.collectedJamus = state.jamus.length;
+    for (const [group, ids] of [[this.coins, state.coins], [this.jamus, state.jamus]]) {
+      for (const item of group.getChildren()) {
+        if (ids.includes(item.worldId)) { item.isCollected = true; item.disableBody(true, true); }
+      }
+    }
+    for (const ghost of this.ghosts.getChildren()) {
+      if (state.ghosts.includes(ghost.worldId)) {
+        ghost.setActive(false).setVisible(false);
+        if (ghost.body) ghost.body.enable = false;
+      }
+    }
+    for (const cp of this.checkpointFlags) {
+      if (state.checkpoints.includes(cp.id)) this.markCheckpoint(cp);
+    }
+    this.lastCheckpoint = state.checkpoint === null ? null : this.checkpointFlags[state.checkpoint];
+    if (this.lastCheckpoint) {
+      const rp = this.getRespawnPoint();
+      this.player.respawn(rp.x, rp.y);
+    }
+  }
+
+  syncSession() {
+    this.session.world.updateVitals({ score: this.score, lives: this.playerLives, deaths: this.deathCount });
+  }
+
+  saveProgress() {
+    if (this.isLevelCompleted || this.transitioning || this.player?.isDead) return null;
+    this.syncSession();
+    return this.session.save();
+  }
+
   checkCoinOverlap(player, coin) {
-    if (!coin.active || coin.isCollected || player.isDead) return false;
+    if (!coin.active || coin.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return false;
 
     const pBody = player.body;
     const coinX = coin.x;
@@ -723,7 +415,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   collectCoin(player, coin) {
-    if (!coin.active || coin.isCollected) return;
+    if (!coin.active || coin.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return;
+    if (!this.session.world.collect('coins', coin.worldId)) return;
     coin.isCollected = true;
     coin.disableBody(true, true);
 
@@ -732,8 +425,8 @@ export default class GameScene extends Phaser.Scene {
     this.collectedCoins += 1;
 
     // COMBO: koin beruntun <2 detik menaikkan multiplier x2..x4 (maks 4)
+    this.comboMultiplier = this.comboTimer > 0 ? Math.min(COMBO_MAX, this.comboMultiplier + 1) : 1;
     this.comboTimer = COMBO_CHAIN_MS;
-    if (this.comboMultiplier < COMBO_MAX) this.comboMultiplier += 1;
     const gained = 10 * this.comboMultiplier;
     this.score += gained;
     this.updateHUD();
@@ -746,7 +439,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   checkJamuOverlap(player, jamu) {
-    if (!jamu.active || jamu.isCollected || player.isDead) return false;
+    if (!jamu.active || jamu.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return false;
 
     const pBody = player.body;
     const jLeft = jamu.x - 7;
@@ -758,7 +451,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   collectJamu(player, jamu) {
-    if (!jamu.active || jamu.isCollected) return;
+    if (!jamu.active || jamu.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return;
+    if (!this.session.world.collect('jamus', jamu.worldId)) return;
     jamu.isCollected = true;
     jamu.disableBody(true, true);
 
@@ -846,7 +540,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   reachGoal(player, zone) {
-    if (this.isLevelCompleted) return;
+    if (this.isLevelCompleted || player.isDead || this.transitioning) return;
     this.isLevelCompleted = true;
 
     // RATING BINTANG: hitung persentase koin & jumlah kematian pada level ini,
@@ -856,25 +550,21 @@ export default class GameScene extends Phaser.Scene {
       this.totalCoins,
       this.deathCount
     );
-    const ratingSave = SaveManager.saveLevelRating(this.currentLevel, {
-      ...rating,
-      score: this.score
-    });
-
-    // SAVE SYSTEM: catat progres — save maju ke level berikutnya;
-    // bila ini level terakhir, perjalanan tuntas dan save dihapus.
-    SaveManager.onLevelCompleted(this.currentLevel, this.score);
-
-    // EKONOMI SKIN: koin level ini masuk dompet + bonus tuntas —
-    // bisa dibelanjakan di Toko Skin dari menu utama
-    const earned = (this.collectedCoins || 0) * 10 + GOAL_COIN_BONUS;
-    SkinManager.addCoins(earned);
-    this.showFloatingText(this.player.x, this.player.y - 50,
-      `+${earned} KOIN DOMPET`, '#ffd76a');
+    this.syncSession();
+    const ratingSave = this.session.allowsRewards
+      ? SaveManager.saveLevelRating(this.currentLevel, { ...rating, score: this.score })
+      : { record: null, isNewBest: false };
+    this.session.complete(DifficultyManager.settings.lives);
+    if (this.session.allowsRewards) {
+      const earned = (this.collectedCoins || 0) * 10 + GOAL_COIN_BONUS;
+      SkinManager.addCoins(earned);
+      this.showFloatingText(this.player.x, this.player.y - 50, `+${earned} KOIN DOMPET`, '#ffd76a');
+    }
 
     AudioManager.playGoal();
 
     this.player.setVelocity(0, 0);
+    this.physics.pause();
     this.cameras.main.flash(350, 255, 255, 255);
 
     const cam = this.cameras.main;
@@ -964,7 +654,9 @@ export default class GameScene extends Phaser.Scene {
       }
     ).setOrigin(0.5).setScrollFactor(0).setDepth(151);
 
-    const nextPromptText = isFinalLevel
+    const nextPromptText = this.session.mode === GAME_MODES.EDITOR
+      ? '[SPASI / ENTER] Kembali ke editor • [R] Uji ulang'
+      : isFinalLevel
       ? '[SPASI / ENTER] Cerita Penutup   •   [R] Ulangi Level'
       : `[SPASI / ENTER] Level ${this.currentLevel + 1}   •   [R] Ulangi Level`;
 
@@ -1008,7 +700,7 @@ export default class GameScene extends Phaser.Scene {
     });
 
     // Tombol Lanjut Interaktif (kanan)
-    const btnLabel = isFinalLevel ? 'LIHAT CERITA PENUTUP' : `LANJUT KE LEVEL ${this.currentLevel + 1}`;
+    const btnLabel = this.session.mode === GAME_MODES.EDITOR ? 'KEMBALI KE EDITOR' : isFinalLevel ? 'LIHAT CERITA PENUTUP' : `LANJUT KE LEVEL ${this.currentLevel + 1}`;
     const nextBtn = this.add.container(centerX + 65, centerY + 104).setScrollFactor(0).setDepth(152);
     const nextBg = this.add.rectangle(0, 0, 240, 34, 0x14161c, 1).setStrokeStyle(1, 0xb39b62);
     const nextText = this.add.text(0, 0, btnLabel, {
@@ -1034,7 +726,9 @@ export default class GameScene extends Phaser.Scene {
 
     nextBtn.on('pointerdown', () => {
       AudioManager.playButtonClick();
-      if (isFinalLevel) {
+      if (this.session.mode === GAME_MODES.EDITOR) {
+        this.goToEditor();
+      } else if (isFinalLevel) {
         this.goToEndingStory();
       } else {
         this.switchLevel(this.currentLevel + 1, this.score);
@@ -1042,26 +736,44 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
+  goToEditor() {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.scene.start('LevelEditorScene', { level: this.currentLevel });
+  }
+
   goToEndingStory() {
+    if (this.transitioning) return;
+    this.transitioning = true;
     this.cameras.main.fade(350, 0, 0, 0);
     this.time.delayedCall(380, () => {
       this.scene.start('EndingScene', {
         score: this.score,
         coins: this.collectedCoins,
-        jamus: this.collectedJamus
+        jamus: this.collectedJamus,
+        mode: this.session.mode,
+        slot: this.session.slot
       });
     });
   }
 
   switchLevel(targetLevel, customScore = null) {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.physics.pause();
+    this.player.setVelocity(0, 0);
     const nextScore = customScore !== null ? customScore : this.score;
+    const nextData = this.session.nextData(targetLevel, nextScore);
     this.cameras.main.fade(300, 0, 0, 0);
     this.time.delayedCall(320, () => {
-      this.scene.restart({ level: targetLevel, score: nextScore });
+      this.scene.restart(nextData);
     });
   }
 
   resetLevelProgress(resetDeaths = true) {
+    if (this.isLevelCompleted || this.transitioning) return;
+    this.syncSession();
+    this.session.world.reset(DifficultyManager.settings.lives, !resetDeaths);
     this.score = this.levelStartScore;
     this.collectedCoins = 0;
     this.collectedJamus = 0;
@@ -1100,6 +812,8 @@ export default class GameScene extends Phaser.Scene {
     if (this.checkpointFlags) {
       this.checkpointFlags.forEach(f => {
         f.active = false;
+        if (f.tween) { f.tween.stop(); f.tween = null; }
+        f.halo.setScale(1).setAlpha(1);
         f.flag.setFillStyle(0x726558);
         f.halo.setFillStyle(0xe3c87f, 0.0);
       });
@@ -1117,13 +831,15 @@ export default class GameScene extends Phaser.Scene {
     const rp = this.getRespawnPoint();
     this.player.respawn(rp.x, rp.y);
     this.updateHUD();
+    this.saveProgress();
   }
 
   handlePlayerHitGhost(player, ghost) {
-    if (this.player.isDead || this.isLevelCompleted) return;
+    if (this.player.isDead || this.isLevelCompleted || this.transitioning || !ghost.active) return;
 
     // AURA TOLAK BALA: pemain kebal & hantu disapu — hadiah skor +50
     if (this.isAuraActive()) {
+      if (!this.session.world.collect('ghosts', ghost.worldId)) return;
       ghost.setActive(false).setVisible(false);
       if (ghost.body) ghost.body.enable = false;
       AudioManager.playGoal(); // fanfare pendek sebagai SFX disapu (sementara)
@@ -1152,6 +868,7 @@ export default class GameScene extends Phaser.Scene {
 
     if (this.playerLives > 0) {
       this.showFloatingText(this.player.x, this.player.y - 30, `NYAWA -1  (SISA ${this.playerLives})`, '#ef4444');
+      this.saveProgress();
     } else {
       // Nyawa habis: catat kematian, hentikan kontrol, lalu ulang level dengan nyawa penuh
       this.deathCount += 1;
@@ -1175,8 +892,6 @@ export default class GameScene extends Phaser.Scene {
     this.playerLives -= 1;
     this.updateHearts();
     this.updateHUD();
-    AudioManager.playFall();
-
     this.player.die(() => {
       this.cameras.main.fade(280, 0, 0, 0);
       this.time.delayedCall(300, () => {
@@ -1184,6 +899,7 @@ export default class GameScene extends Phaser.Scene {
           const rp = this.getRespawnPoint();
           this.player.respawn(rp.x, rp.y);
           this.showFloatingText(rp.x, rp.y - 40, `SISA NYAWA ${this.playerLives}`, '#e3c87f');
+          this.saveProgress();
         } else {
           this.resetLevelProgress(false);
         }
@@ -1306,6 +1022,10 @@ export default class GameScene extends Phaser.Scene {
       duration: 1200
     });
 
+    this.add.text(16, 118, this.session.mode === GAME_MODES.EDITOR ? 'UJI EDITOR • TANPA SAVE / HADIAH' :
+      this.session.mode === GAME_MODES.PRACTICE ? 'LATIHAN • TANPA PROGRES CERITA' : `CERITA • SLOT ${this.session.slot}`, {
+      fontSize: '11px', fontFamily: 'monospace', color: '#d8d0ba'
+    }).setScrollFactor(0).setDepth(101);
     this.updateHUD();
   }
 
@@ -1333,7 +1053,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   openPauseMenu() {
-    if (this.isPaused || this.isLevelCompleted) return;
+    if (this.isPaused || this.isLevelCompleted || this.transitioning || this.player.isDead) return;
     this.isPaused = true;
     this.physics.pause();
     if (this.player) this.player.setVelocity(0, 0);
@@ -1354,7 +1074,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   openAudioSettings() {
-    if (this.isPaused) return; // suara kini diatur lewat menu jeda
+    if (this.isPaused || this.isLevelCompleted || this.transitioning || this.player.isDead) return;
     this.isPaused = true;
     this.physics.pause();
     this.tweens.pauseAll();

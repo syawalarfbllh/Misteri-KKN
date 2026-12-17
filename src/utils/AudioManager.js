@@ -1,9 +1,10 @@
+import { storage } from '../core/Storage.js';
 import Phaser from 'phaser';
 
 /**
  * AudioManager:
  * Mengelola pemutaran musik latar (BGM) dan sound effect (SFX)
- * dengan persistensi pengaturan di localStorage.
+ * dengan persistensi pengaturan di storage.
  */
 class AudioManager {
   constructor() {
@@ -11,13 +12,13 @@ class AudioManager {
     this.currentKey = null;
 
     // Baca pengaturan dari localStorage (atau default)
-    this.musicEnabled = localStorage.getItem('kkn_music_enabled') !== 'false';
-    const savedMusicVol = localStorage.getItem('kkn_music_volume');
-    this.musicVolume = savedMusicVol !== null ? parseFloat(savedMusicVol) : 0.7;
+    this.musicEnabled = storage.getItem('kkn_music_enabled') !== 'false';
+    const savedMusicVol = storage.getItem('kkn_music_volume');
+    this.musicVolume = Number.isFinite(parseFloat(savedMusicVol)) ? Math.max(0, Math.min(1, parseFloat(savedMusicVol))) : 0.7;
 
-    this.sfxEnabled = localStorage.getItem('kkn_sfx_enabled') !== 'false';
-    const savedSfxVol = localStorage.getItem('kkn_sfx_volume');
-    this.sfxVolume = savedSfxVol !== null ? parseFloat(savedSfxVol) : 0.8;
+    this.sfxEnabled = storage.getItem('kkn_sfx_enabled') !== 'false';
+    const savedSfxVol = storage.getItem('kkn_sfx_volume');
+    this.sfxVolume = Number.isFinite(parseFloat(savedSfxVol)) ? Math.max(0, Math.min(1, parseFloat(savedSfxVol))) : 0.8;
 
     this.audioContext = null;
     this.unlocked = false;
@@ -174,24 +175,24 @@ class AudioManager {
 
   setMusicVolume(vol) {
     this.musicVolume = Phaser.Math.Clamp(vol, 0, 1);
-    localStorage.setItem('kkn_music_volume', this.musicVolume.toString());
+    storage.setItem('kkn_music_volume', this.musicVolume.toString());
     this.updateMusicVolume();
   }
 
   setMusicEnabled(enabled) {
     this.musicEnabled = Boolean(enabled);
-    localStorage.setItem('kkn_music_enabled', this.musicEnabled.toString());
+    storage.setItem('kkn_music_enabled', this.musicEnabled.toString());
     this.updateMusicVolume();
   }
 
   setSfxVolume(vol) {
     this.sfxVolume = Phaser.Math.Clamp(vol, 0, 1);
-    localStorage.setItem('kkn_sfx_volume', this.sfxVolume.toString());
+    storage.setItem('kkn_sfx_volume', this.sfxVolume.toString());
   }
 
   setSfxEnabled(enabled) {
     this.sfxEnabled = Boolean(enabled);
-    localStorage.setItem('kkn_sfx_enabled', this.sfxEnabled.toString());
+    storage.setItem('kkn_sfx_enabled', this.sfxEnabled.toString());
   }
 
   // ==========================================

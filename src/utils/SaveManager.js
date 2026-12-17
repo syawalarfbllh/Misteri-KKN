@@ -7,7 +7,8 @@
 // - Save dihapus saat memulai permainan baru / menuntaskan permainan
 // ============================================================
 
-const STORAGE_KEY = 'kkn_save_progress_v1';
+import { saveRepository } from '../systems/SaveRepository.js';
+import { storage } from '../core/Storage.js';
 const RATINGS_STORAGE_KEY = 'kkn_level_ratings_v1';
 
 function sanitizeRatingEntry(entry) {
@@ -33,85 +34,17 @@ function sanitizeRatingEntry(entry) {
 }
 
 const SaveManager = {
-  /**
-   * Baca data save dari localStorage.
-   * @returns {object|null} { level, score, completed[], savedAt }
-   */
-  load() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (!data || typeof data.level !== 'number') return null;
-      return {
-        level: data.level,
-        score: typeof data.score === 'number' ? data.score : 0,
-        completed: Array.isArray(data.completed) ? data.completed : [],
-        savedAt: data.savedAt || 0
-      };
-    } catch (e) {
-      return null;
-    }
-  },
-
-  /** Apakah ada progres tersimpan? */
-  hasSave() {
-    return this.load() !== null;
-  },
-
-  /** Tulis progres lengkap ke localStorage */
-  write(level, score, completed) {
-    try {
-      const data = {
-        level,
-        score,
-        completed: [...new Set(completed)],
-        savedAt: Date.now()
-      };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      return data;
-    } catch (e) {
-      return null;
-    }
-  },
-
-  /**
-   * Checkpoint saat pemain keluar ke menu utama dari menu jeda:
-   * pemain bisa melanjutkan dari level & skor saat ini.
-   */
-  saveCheckpoint(level, score) {
-    const prev = this.load();
-    const completed = prev ? prev.completed : [];
-    return this.write(level, score, completed);
-  },
-
-  /**
-   * Dipanggil saat pemain menuntaskan suatu level:
-   * - Menyimpan rating bintang terbaik bila data rating diberikan
-   * - Level biasa: save maju ke level berikutnya (skor terkumpul dibawa)
-   * - Level terakhir: perjalanan tuntas — save perjalanan dihapus (rating tetap tersimpan)
-   * @returns {'advanced'|'finished'}
-   */
-  onLevelCompleted(level, totalScore, ratingData = null) {
-    if (ratingData) {
-      this.saveLevelRating(level, { ...ratingData, score: totalScore });
-    }
-
-    const prev = this.load();
-    const completed = prev ? [...prev.completed, level] : [level];
-
-    if (level >= 3) {
-      this.clearSave();
-      return 'finished';
-    }
-    this.write(level + 1, totalScore, completed);
-    return 'advanced';
-  },
+  // Compatibility facade: menus and rating code share the same repository.
+  load(slot) { return saveRepository.load(slot); },
+  get activeSlot() { return saveRepository.activeSlot; },
+  selectSlot(slot) { return saveRepository.select(slot); },
+  listSlots() { return saveRepository.list(); },
+  hasSave() { return this.load() !== null; },
 
   /** Baca seluruh rating bintang per level dari localStorage */
   loadRatings() {
     try {
-      const raw = window.localStorage.getItem(RATINGS_STORAGE_KEY);
+      const raw = storage.getItem(RATINGS_STORAGE_KEY);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return {};
@@ -201,7 +134,7 @@ const SaveManager = {
     if (shouldSave) {
       all[lvlKey] = candidate;
       try {
-        window.localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(all));
+        storage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(all));
       } catch (e) {
         /* abaikan */
       }
@@ -223,13 +156,7 @@ const SaveManager = {
   },
 
   /** Hapus save (permainan baru / permainan tuntas — rating level tetap dipertahankan) */
-  clearSave() {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {
-      /* abaikan */
-    }
-  },
+  clearSave() { saveRepository.clear(); },
 
   /**
    * Ringkasan progres untuk ditampilkan di menu utama,
@@ -238,7 +165,7 @@ const SaveManager = {
   getSummaryText() {
     const d = this.load();
     if (!d) return null;
-    return 'Level ' + d.level + ' - Skor ' + d.score;
+    return `Slot ${this.activeSlot} • Level ${d.level} • Skor ${d.score}${d.checkpoint !== null ? ' • CP ' + (d.checkpoint + 1) : ''}`;
   }
 };
 

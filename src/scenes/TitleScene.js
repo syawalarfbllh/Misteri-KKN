@@ -10,7 +10,8 @@ import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
 import SaveManager from '../utils/SaveManager.js';
-import SkinStoreScene from './SkinStoreScene.js';
+import { BUILD_VERSION } from '../core/GameRules.js';
+import { storage } from '../core/Storage.js';
 
 /** Item menu dibangun dinamis — LANJUTKAN hanya muncul bila ada save */
 function buildMenuItems() {
@@ -28,14 +29,15 @@ function buildMenuItems() {
   items.push(
     {
       label: totalStars.earned > 0
-        ? `PILIH LEVEL (${totalStars.earned}/${totalStars.max} ★)`
-        : 'PILIH LEVEL',
+        ? `LATIHAN LEVEL (${totalStars.earned}/${totalStars.max} ★)`
+        : 'LATIHAN LEVEL',
       action: 'levelselect'
     },
     { label: 'TOKO SKIN', action: 'skinstore' },
     { label: 'PETUNJUK PERMAINAN', action: 'instructions' },
     { label: 'PENGATURAN SUARA', action: 'audio' },
     { label: 'TINGKAT KESULITAN: ' + DifficultyManager.label, action: 'difficulty' },
+    { label: `SLOT CERITA: ${SaveManager.activeSlot}/3`, action: 'slot' },
     { label: 'LEVEL EDITOR', action: 'editor' },
     { label: 'KELUAR', action: 'exit' }
   );
@@ -63,6 +65,8 @@ export default class TitleScene extends Phaser.Scene {
     // Bangun ulang menu tiap masuk scene — daftar LANJUTKAN mengikuti ada/tidaknya save
     MENU_ITEMS = buildMenuItems();
     this.selectedIndex = 0;
+    this.transitioning = false;
+    this.modalOpen = false;
     this.menuEntries = [];
 
     this.input.mouse.disableContextMenu();
@@ -170,6 +174,7 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   update() {
+    if (this.transitioning || this.modalOpen) return;
     const up = Phaser.Input.Keyboard.JustDown(this.keyUp) || Phaser.Input.Keyboard.JustDown(this.keyW);
     const down = Phaser.Input.Keyboard.JustDown(this.keyDown) || Phaser.Input.Keyboard.JustDown(this.keyS);
     const confirm = Phaser.Input.Keyboard.JustDown(this.keyEnter) || Phaser.Input.Keyboard.JustDown(this.keySpace);
@@ -211,6 +216,7 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   activate() {
+    if (this.transitioning || this.modalOpen) return;
     const action = MENU_ITEMS[this.selectedIndex].action;
     AudioManager.playButtonClick();
 
@@ -241,6 +247,10 @@ export default class TitleScene extends Phaser.Scene {
       case 'difficulty':
         this.cycleDifficulty();
         break;
+      case 'slot':
+        SaveManager.selectSlot(SaveManager.activeSlot % 3 + 1);
+        this.scene.restart();
+        break;
       case 'editor':
         this.go('LevelEditorScene', { level: 1 });
         break;
@@ -251,6 +261,8 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   go(sceneKey, data) {
+    if (this.transitioning) return;
+    this.transitioning = true;
     this.cameras.main.fade(280, 0, 0, 0);
     this.time.delayedCall(300, () => this.scene.start(sceneKey, data));
   }
@@ -259,13 +271,15 @@ export default class TitleScene extends Phaser.Scene {
   continueGame() {
     const save = SaveManager.load();
     if (!save) return;
-    this.go('GameScene', { level: save.level, score: save.score });
+    this.go('GameScene', { level: save.level, score: save.levelStartScore, mode: 'campaign', slot: SaveManager.activeSlot, resume: save });
   }
 
   // ==================================================
   // KONFIRMASI MULAI BARU (save aktif akan dihapus)
   // ==================================================
   showNewGameConfirm() {
+    if (this.modalOpen) return;
+    this.modalOpen = true;
     const { width, height } = this.scale;
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.72)
@@ -303,6 +317,7 @@ export default class TitleScene extends Phaser.Scene {
     noBtn.on('pointerout', () => noBtn.setColor(C.textDim));
 
     const close = () => {
+      this.modalOpen = false;
       AudioManager.playButtonClick();
       [overlay, box, title, msg, yesBtn, noBtn].forEach(o => o.destroy());
     };
@@ -349,6 +364,7 @@ export default class TitleScene extends Phaser.Scene {
     this.titleTop.setPosition(left + 2, titleY);
 
     this.titleMain.setText('MISTERI KKN');
+    this.titleMain.setFontSize(Math.min(72, w * 0.1, h * 0.12));
     this.titleMain.setPosition(left, titleY + 34);
 
     this.titleSub.setText('TEROR MAHASISWA DI BATAS DESA KERAMAT');
@@ -361,14 +377,14 @@ export default class TitleScene extends Phaser.Scene {
 
     // Menu: mulai di bawah blok judul, memakai sisa tinggi layar
     const menuTop = Math.max(titleY + 178, Math.min(titleY + 210, h * 0.43));
-    const availableH = Math.max(220, h - menuTop - 52);
-    const spacing = Math.max(26, Math.min(54, availableH / MENU_ITEMS.length));
+    const availableH = Math.max(170, h - menuTop - 52);
+    const spacing = Math.max(19, Math.min(54, availableH / MENU_ITEMS.length));
     const compact = spacing < 40;
 
     this.menuEntries.forEach((entry, idx) => {
       const y = menuTop + idx * spacing;
       entry.marker.setFontSize(compact ? '18px' : '22px').setPosition(left - 34, y + 1);
-      entry.label.setFontSize(compact ? '19px' : '24px').setPosition(left, y);
+      entry.label.setFontSize(spacing < 28 ? '15px' : compact ? '19px' : '24px').setPosition(left, y);
       if (entry.summary) {
         if (compact) {
           entry.summary.setPosition(left + entry.label.width + 18, y + 4);
@@ -379,7 +395,7 @@ export default class TitleScene extends Phaser.Scene {
     });
 
     // Footer
-    this.footerLeft.setText('v1.1.0  •  Dibuat dengan Phaser 3');
+    this.footerLeft.setText(`v${BUILD_VERSION} • ${storage.persistent ? 'Phaser 3' : 'SAVE SEMENTARA (storage diblokir)'}`);
     this.footerLeft.setPosition(left, h - 30);
 
     this.footerRight.setText('Pilih dengan panah atas-bawah\nTekan ENTER untuk mulai');
@@ -392,6 +408,8 @@ export default class TitleScene extends Phaser.Scene {
   // NOTICE KELUAR (sederhana, tanpa emoji)
   // ==================================================
   showExitNotice() {
+    if (this.modalOpen) return;
+    this.modalOpen = true;
     const { width, height } = this.scale;
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.72)
@@ -420,6 +438,7 @@ export default class TitleScene extends Phaser.Scene {
     backBtn.on('pointerover', () => backBtn.setColor(C.accent));
     backBtn.on('pointerout', () => backBtn.setColor(C.textDim));
     backBtn.on('pointerdown', () => {
+      this.modalOpen = false;
       AudioManager.playButtonClick();
       [overlay, box, title, msg, backBtn].forEach(o => o.destroy());
     });

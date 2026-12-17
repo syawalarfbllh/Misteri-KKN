@@ -1,3 +1,4 @@
+import { storage } from '../core/Storage.js';
 // ============================================================
 // FILE: src/utils/DifficultyManager.js
 // Pengaturan tingkat kesulitan game (MUDAH / SEDANG / SULIT).
@@ -39,7 +40,7 @@ const ORDER = ['easy', 'normal', 'hard'];
 
 class DifficultyManager {
   constructor() {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = storage.getItem(STORAGE_KEY);
     this.current = DIFFICULTY_PRESETS[saved] ? saved : 'normal';
   }
 
@@ -56,7 +57,7 @@ class DifficultyManager {
   set(key) {
     if (DIFFICULTY_PRESETS[key]) {
       this.current = key;
-      localStorage.setItem(STORAGE_KEY, key);
+      storage.setItem(STORAGE_KEY, key);
     }
   }
 

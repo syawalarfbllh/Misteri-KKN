@@ -13,7 +13,9 @@ export default class EndingScene extends Phaser.Scene {
     super('EndingScene');
   }
 
-  init(data) {
+  init(data = {}) {
+    this.gameMode = data.mode === 'practice' ? 'practice' : 'campaign';
+    this.gameSlot = data.slot;
     this.finalScore = data.score || 0;
     this.totalCoins = data.coins || 0;
     this.totalJamus = data.jamus || 0;
@@ -291,7 +293,7 @@ export default class EndingScene extends Phaser.Scene {
     AudioManager.playButtonClick();
     this.cameras.main.fade(350, 0, 0, 0);
     this.time.delayedCall(380, () => {
-      this.scene.start('GameScene', { level: 1, score: 0 });
+      this.scene.start('GameScene', { level: 1, score: 0, mode: this.gameMode, slot: this.gameSlot });
     });
   }
 

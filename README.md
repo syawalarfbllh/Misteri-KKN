@@ -1,115 +1,74 @@
-# 🎮 Misteri KKN (2D Horror Adventure Platformer)
+# MISTERI KKN 2.0 — The Forgotten Village
+## v0.1.0 Foundation | Tahap 1 dari 10
 
-Game 2D horror adventure platformer bertema KKN (Kuliah Kerja Nyata) di desa terpencil Indonesia. Dikembangkan menggunakan **Phaser 3** dan bundler modern **Vite**, siap untuk di-deploy ke web maupun di-packaging menjadi **APK Android** (menggunakan Capacitor).
+Proyek Phaser 3.90.0 + JavaScript, kelanjutan dari KKNDES.zip. Versi ini adalah **foundation build**, bukan game overhaul final. Tiga level asli, aset, kontrol, toko skin dan level editor tetap ada. Perubahan utama: arsitektur, save, isolasi mode dan perbaikan stabilitas. Desain survival horror semi-open world dijelaskan di `docs/DESIGN-BLUEPRINT.md`.
 
----
+## Cara menjalankan (paling mudah; tanpa npm install)
 
-## 📁 Struktur Direktori Project
+1. Ekstrak ZIP sampai terlihat `package.json`, `play.html`, `assets`, `src`, `scripts`, `vendor`.
+2. Pastikan Node.js 18+ terpasang (Node 22 disarankan; pengujian menggunakan 22.16.0).
+3. Buka terminal di folder proyek (Windows: PowerShell/CMD; macOS/Linux: Terminal).
+4. Jalankan `npm run play` atau `node scripts/serve.mjs`.
+5. Buka **http://127.0.0.1:3000/** di Chrome/Edge/Firefox terbaru. Biarkan terminal tetap berjalan. Tekan Ctrl+C untuk menghentikan server.
 
-```text
-KKN/
-├── .gitignore              # Mengabaikan node_modules, dist, dan file log
-├── index.html              # Entry point HTML dengan viewport landscape mobile-ready
-├── package.json            # Daftar dependensi & script (Phaser 3, Vite)
-├── vite.config.js          # Konfigurasi Vite (base path relatif untuk hybrid mobile)
-├── README.md               # Dokumentasi project & panduan tim
-└── src/
-    ├── main.js             # Inisialisasi game instance Phaser
-    ├── config.js           # Konfigurasi game (resolusi 960x540 landscape, Arcade physics)
-    ├── scenes/
-    │   ├── BootScene.js    # Preload & pembuatan tekstur placeholder procedural
-    │   └── GameScene.js    # Arena level, platform statis, lubang (pit), dan kamera dinamis
-    └── entities/
-        └── Player.js       # Class modular karakter mahasiswa KKN (gerak, lompat, respawn)
-```
+Windows: `START-GAME.bat` dapat digunakan sebagai alternatif. Server hanya menerima koneksi dari komputer sendiri. Jika port 3000 sudah dipakai, PowerShell: `$env:PORT=3001; npm run play`; macOS/Linux: `PORT=3001 npm run play`. Buka port yang sesuai.
 
----
+Jangan membuka `play.html` lewat double-click (file://): ES modules dan pemuatan aset memerlukan HTTP. Jalur preview memakai Phaser ESM yang sudah disertakan, tidak memerlukan internet atau dependensi tambahan. Ini bukan hasil bundling Vite. Simpan progres tetap terikat origin browser, termasuk host dan port; gunakan alamat yang konsisten.
 
-## 🕹️ Kontrol Permainan (Prototype)
+## Pengembangan dengan Vite
 
-| Aksi | Tombol Keyboard |
-|---|---|
-| **Gerak Kiri** | `A` atau Tombol Panah Kiri (`←`) |
-| **Gerak Kanan** | `D` atau Tombol Panah Kanan (`→`) |
-| **Lompat** | `W`, `Spasi`, atau Tombol Panah Atas (`↑`) |
-
-*Catatan: Mekanik lompatan dilengkapi fitur variable jump (seperti Mario Bros); semakin lama tombol ditekan, semakin tinggi lompatannya.*
-
----
-
-## 🚀 Cara Menjalankan Game Secara Lokal
-
-1. Pastikan dependensi sudah terinstal:
-   ```bash
-   npm install
-   ```
-
-2. Jalankan development server lokal:
-   ```bash
-   npm run dev
-   ```
-
-3. Buka URL yang muncul di terminal (biasanya `http://localhost:3000` atau port yang ditentukan) di Google Chrome / Edge / browser pilihanmu.
-
-4. Untuk membuat build siap produksi:
-   ```bash
-   npm run build
-   ```
-   Hasil build akan tersimpan di folder `dist/`.
-
----
-
-## 👥 Panduan Kolaborasi Tim via GitHub (2 Laptop)
-
-Agar project dapat dikerjakan bersama teman tanpa konflik:
-
-### 1. Inisialisasi & Push Perdana (Laptop 1)
-```bash
-git init
-git add .
-git commit -m "feat: inisialisasi fondasi dasar phaser 3 misteri kkn"
-git branch -M main
-git remote add origin <URL_REPOSITORY_GITHUB_KAMU>
-git push -u origin main
-```
-
-### 2. Setup di Laptop Teman (Laptop 2)
-```bash
-git clone <URL_REPOSITORY_GITHUB_KAMU>
-cd KKN
-npm install
+```sh
+npm ci
 npm run dev
+npm run build
+npm run preview
 ```
 
-### 3. Alur Kerja Sehari-hari (Best Practices)
-- **Tarik perubahan terbaru sebelum mulai coding:**
-  ```bash
-  git pull origin main
-  ```
-- **Buat branch fitur saat menambah fitur baru:**
-  ```bash
-  git checkout -b fitur-musuh-pocong
-  # Kerjakan kode...
-  git add .
-  git commit -m "feat: menambahkan rintangan pocong"
-  git push origin fitur-musuh-pocong
-  ```
-- Buat **Pull Request (PR)** di GitHub untuk di-review bersama sebelum di-merge ke `main`.
+Dependensi Vite membutuhkan akses npm saat instalasi pertama. `npm run build` menghasilkan `dist/` apabila berhasil. ZIP tidak menyertakan `node_modules`, `.git`, maupun `dist` lama agar tidak membingungkan versi. Instalasi npm dan build Vite baru **belum terverifikasi dalam lingkungan pengerjaan** karena DNS registry diblokir; gunakan jalur preview di atas. Pengujian browser penuh juga belum dapat dilakukan di lingkungan tersebut.
 
----
+## Kontrol versi ini
 
-## 📱 Persiapan Menuju APK Android (Capacitor)
+| Tombol | Fungsi |
+|---|---|
+| A/D atau panah kiri/kanan | Bergerak |
+| W / panah atas / Spasi | Lompat; tahan untuk lompat lebih tinggi |
+| ESC / P | Jeda |
+| M | Pengaturan suara |
+| R | Ulang level (progres level di-reset) |
+| 1/2/3 | Pindah level **hanya di mode UJI EDITOR** |
 
-Struktur project ini sudah dirancang kompatibel 100% dengan Capacitor:
-- Viewport pada `index.html` sudah mobile-friendly (fullscreen, no zoom, safe-area).
-- `vite.config.js` menggunakan `base: './'` sehingga semua aset ter-load dengan path relatif di WebView Android.
-- Ketika siap melakukan packaging APK nantinya, langkah yang dilakukan cukup:
-  ```bash
-  npm install @capacitor/core @capacitor/cli @capacitor/android
-  npx cap init "Misteri KKN" "com.misterikkn.game" --web-dir dist
-  npm run build
-  npx cap add android
-  npx cap copy
-  npx cap open android
-  ```
+## Tiga mode
 
+- **Mulai Petualangan / Lanjutkan Perjalanan:** campaign resmi; pilih `SLOT CERITA: 1/3` untuk berpindah slot (1 → 2 → 3). Mulai baru dengan slot berisi progres akan meminta konfirmasi; hanya slot itu yang dihapus. Checkpoint, item, skor, nyawa, kematian dan musuh yang disapu disimpan. Restart dari checkpoint terakhir, bukan posisi persis saat keluar. Efek aura/combo dan posisi patroli bersifat sementara.
+- **Latihan Level:** pilih level resmi bebas; rating dan hadiah koin global tetap diperoleh, tetapi tidak mengubah campaign. Menamatkan latihan dan memilih bermain lagi juga tetap dalam mode latihan.
+- **Level Editor → Test Play:** memakai konfigurasi custom, tanpa campaign save, rating, dan hadiah dompet. Tekan ESC lalu kembali ke menu untuk kembali ke editor. Tuntas level juga kembali ke editor. Untuk menguji hasil edit di campaign, ekspor konfigurasi level ke source secara sadar, bukan melalui localStorage.
+
+Rating, toko skin, dan pengaturan audio/difficulty masih global antar slot. Save v1 dari game lama, jika tersedia pada origin yang sama, dipindahkan satu kali ke slot 1. Level yang tersimpan dan daftar level selesai dipertahankan, skor lama di-reset karena tidak membedakan skor level berjalan dan skor sebelumnya. Data v1 tetap ada sebagai cadangan. Slot 2/3 tidak berubah. Apabila browser memblokir localStorage, game menggunakan memori sementara; progres hilang setelah refresh.
+
+## Tes dan debugging
+
+```sh
+npm run check
+npm test
+```
+
+Tidak membutuhkan paket tambahan. Buka `http://127.0.0.1:3000/?debug=1` untuk merekam event sesi. Saat berada di GameScene, Developer Tools → Console:
+
+```js
+const scene = window.__PHASER_GAME__.scene.getScene('GameScene');
+scene.session.world.snapshot();
+scene.session.trace.snapshot();
+```
+
+Mode editor juga merekam event secara otomatis. Trace maksimal 80 event per sesi; tidak dikirim ke server mana pun.
+
+## Dokumentasi
+
+- `docs/CHANGELOG.md` — perubahan nyata dan batasan.
+- `docs/ARCHITECTURE.md` — struktur, data contract, dan keputusan teknis.
+- `docs/DESIGN-BLUEPRINT.md` — konsep story, dunia dan target gameplay tahap berikutnya.
+- `docs/TEST-REPORT.md` — hasil pengujian otomatis dan checklist manual.
+- `docs/GDD-original.md`, `docs/DOKUMENTASI-original.md`, `docs/README-original.md` — dokumen proyek lama sebagai referensi; bukan representasi v0.1.
+- `ASSET-CREDITS.md` — sumber aset/ketentuan yang diketahui.
+
+**Catatan:** fitur survival, musuh reaktif, time loop, puzzle, NPC, dan sembilan area belum diimplementasikan pada tahap ini. Tahap 2 dimulai setelah foundation diuji pada komputer pengguna.

@@ -12,7 +12,7 @@
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
-import SaveManager from '../utils/SaveManager.js';
+import { GAME_MODES } from '../core/GameRules.js';
 
 const C = {
   text: '#d8d0ba',
@@ -230,11 +230,10 @@ export default class PauseMenuScene extends Phaser.Scene {
     // SAVE SYSTEM: simpan checkpoint level & skor berjalan sebelum keluar,
     // sehingga pemain bisa melanjutkan perjalanan dari menu utama.
     const game = this.scene.get(this.returnScene);
-    if (game && typeof game.currentLevel === 'number') {
-      SaveManager.saveCheckpoint(game.currentLevel, game.score || 0);
-    }
-
+    if (game?.saveProgress) game.saveProgress();
+    const isEditor = game?.session?.mode === GAME_MODES.EDITOR;
+    const level = game?.currentLevel;
     this.scene.stop(this.returnScene);
-    this.scene.start('TitleScene');
+    this.scene.start(isEditor ? 'LevelEditorScene' : 'TitleScene', isEditor ? { level } : undefined);
   }
 }

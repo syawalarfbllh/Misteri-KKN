@@ -79,8 +79,7 @@ export default class Ghost extends Phaser.Physics.Arcade.Sprite {
   }
 
   resetPosition() {
-    this.x = this.initialX;
-    this.y = this.initialY;
+    this.body.reset(this.initialX, this.initialY);
     this.direction = 1;
     this.setVelocityX(this.speed);
     this.setFlipX(false);
