@@ -48,17 +48,7 @@ export class Exploration {
     this.door=doorPoint(s.levelConfig,s.currentLevel);
     this.portal=s.add.graphics().setDepth(4);
     this.zone=-1;
-    this.hud=s.add.container(0,0).setDepth(104).setScrollFactor(0);
-    const panel=s.add.rectangle(480,39,234,50,0x0d121a,.87).setStrokeStyle(1,0x947856);
-    this.zoneText=s.add.text(480,28,'',{fontFamily:'Georgia,serif',fontSize:'16px',fontStyle:'bold',color:'#fff0c9'}).setOrigin(.5);
-    this.status=s.add.text(480,49,'',{fontFamily:'Arial,sans-serif',fontSize:'11px',color:'#e2d2b1'}).setOrigin(.5);
-    this.hud.add([panel,this.zoneText,this.status]);
-    const touch=s.touchControls.enabled;
-    const btn=s.add.rectangle(789,touch?38:29,102,touch?48:30,0x0d121a,.87).setStrokeStyle(1,0x947856).setInteractive({useHandCursor:true});
-    this.hud.add([btn,s.add.text(789,touch?38:29,touch?'PETA':'PETA  [TAB]',{fontFamily:'Georgia,serif',fontSize:touch?'17px':'12px',color:'#f4d587'}).setOrigin(.5)]);
-    btn.on('pointerdown',()=>this.openMap());
-    btn.on('pointerover',()=>btn.setFillStyle(0x53422d,.96)).on('pointerout',()=>btn.setFillStyle(0x0d121a,.87));
-    this.toast=s.add.text(480,447,'',{fontFamily:'Georgia,serif',fontSize:'15px',color:'#fff0c7',backgroundColor:'#101519',align:'center',wordWrap:{width:403},padding:{x:13,y:9}}).setOrigin(.5,0).setDepth(119).setScrollFactor(0).setVisible(false);
+    this.toast=s.add.text(480,465,'',{fontFamily:'Arial, DejaVu Sans, sans-serif',fontSize:'15px',color:'#fff0c7',backgroundColor:'#101519',align:'center',wordWrap:{width:416},padding:{x:12,y:7}}).setOrigin(.5,1).setDepth(119).setScrollFactor(0).setVisible(false);
     this.syncLabel();
   }
   refreshBridge(){
@@ -93,10 +83,10 @@ export class Exploration {
     this.syncDoor();
     const s=this.scene;
     this.zone=zoneIndex(s.levelConfig,s.player.x);
-    this.zoneText.setText(this.data.zones[this.zone].name);
+    this.zoneName=this.data.zones[this.zone].name;
     const modeLabel={replay:'Ulang Bab',gate:'Gerbang',plus:'Perjalanan+'}[s.session.variant]
       || (s.session.mode==='practice'?'Latihan':'Slot '+s.session.slot);
-    this.status.setText(modeLabel+'   •   Catatan '+this.world.state.pages.length+'/3'+(s.quest?'':'   •   Posko →'));
+    this.modeLabel=modeLabel;
   }
   notify(text){
     this.toast.setText(text).setVisible(true);
@@ -171,5 +161,5 @@ export class Exploration {
     this.pages.forEach(p=>p.setVisible(true));
     this.remaining=0;this.toast.setVisible(false);this.refreshBridge();this.syncLabel();
   }
-  finish(){this.hud.setVisible(false);this.toast.setVisible(false);}
+  finish(){this.toast.setVisible(false);}
 }

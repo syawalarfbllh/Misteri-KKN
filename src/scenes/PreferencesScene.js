@@ -4,7 +4,7 @@ import {isTouch} from '../ui/MobileShell.js';
 import {storage} from '../core/Storage.js';
 
 const options=[
-  ['compact','Panel status ringkas'],['captions','Teks petunjuk suara'],
+  ['compact','Ringkas status pemain'],['captions','Teks petunjuk suara'],
   ['reduced','Kurangi kilatan'],['steady','Kamera stabil'],
   ['weather','Cuaca & partikel'],['adaptive','Musik adaptif'],
   ['ambient','Volume suasana']
@@ -14,6 +14,7 @@ const help='Panah untuk memilih   •   Enter untuk mengubah   •   Esc untuk k
 export default class PreferencesScene extends Phaser.Scene {
   constructor(){super('PreferencesScene');}
   create({returnTo='TitleScene'}={}){
+    this.scene.bringToTop();
     this.owner=returnTo;this.col=0;this.row=0;this.capture=false;this.rows=[[],[]];
     const touch=isTouch(this);
     this.help=touch?'Ketuk nilai untuk mengubahnya. Pemetaan tombol memerlukan papan ketik.':help;

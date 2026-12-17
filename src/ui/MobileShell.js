@@ -55,12 +55,12 @@ export function mountShell(game){
     if(!game.canvas)return;
     const bounds=game.canvas.getBoundingClientRect(),box=frame.getBoundingClientRect();
     const inside=sceneName==='GameScene';
-    const width=inside?Math.min(106,Math.max(40,bounds.width*.12)):null;
+    const width=inside?Math.min(70,Math.max(32,Math.round(bounds.width*.067))):null;
     button.classList.toggle('compact',inside);
     button.querySelector('span').hidden=inside&&width<96&&bounds.width>bounds.height&&box.width>box.height;
     button.style.width=width?width+'px':'';
-    button.style.left=inside?(bounds.left-box.left+bounds.width*.695-width/2)+'px':'';
-    button.style.top=inside?(bounds.top-box.top+Math.max(2,bounds.height*.022))+'px':'';
+    button.style.left=inside?(bounds.left-box.left+bounds.width*.953-width/2)+'px':'';
+    button.style.top=inside?(bounds.top-box.top+Math.max(2,bounds.height*.024))+'px':'';
   }
   function resize(){
     if(pending)return;

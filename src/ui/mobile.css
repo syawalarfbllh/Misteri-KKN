@@ -18,7 +18,8 @@ button:focus-visible {outline:2px solid #ffd986;outline-offset:2px}
 #expand svg{width:19px;height:19px;flex:none}
 #expand[aria-pressed=true] .out,#expand[aria-pressed=false] .in {display:none}
 #expand.compact{right:auto;gap:5px;font-size:12px;padding:0 3px;height:clamp(33px,7vh,44px);border-radius:4px}
-#expand.compact svg{width:16px;height:16px}
+#expand.compact svg{width:19px;height:19px}
+@media (orientation:landscape){#expand.compact{height:clamp(30px,10.9vh,58px);border-radius:9px;border-color:#626566;background:#0b1924ef}#expand.compact span{display:none}}
 #screen-note,#rotate{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center}
 #screen-note{z-index:42;top:19%;max-width:420px;width:72%;background:#0c131df5;border:1px solid #9d8153;
   font-size:14px;padding:10px 16px;border-radius:6px}

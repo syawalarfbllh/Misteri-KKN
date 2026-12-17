@@ -6,7 +6,6 @@ import {advance,injury,noiseOf,perception,relieve,frightened} from './Condition.
 import AudioManager from '../utils/AudioManager.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
 
-const change=(t,s)=>{if(t.text!==s)t.setText(s);};
 const tone=(hz,end)=>AudioManager.playTone(hz,'sine',.16,.08,.001,end);
 
 export class FieldPack {
@@ -37,7 +36,7 @@ export class FieldPack {
       const w=3*i;
       this.edge.lineStyle(4,0xb52e45,.21-i*.018).strokeRect(w,w,960-w*2,540-w*2);
     }
-    this.edge.setVisible(false);this.makeHud();
+    this.edge.setVisible(false);
     this.restore();
     s.session.bus.on('world:collect',e=>{
       if(e.kind==='jamus'||e.kind==='pages')relieve(this.state,e.kind==='pages'?'page':'jamu');
@@ -57,34 +56,6 @@ export class FieldPack {
     const s=this.scene;
     return Boolean(s.quest&&!s.quest.memory.file.end&&(s.currentLevel!==1||s.quest.memory.warned)&&this.atPost()&&s.player.x>270&&!this.state.helped.includes(s.currentLevel));
   }
-  makeHud(){
-    const s=this.scene,touch=s.touchControls.enabled;
-    this.hud=s.add.container(0,0).setScrollFactor(0).setDepth(108);
-    const add=o=>{this.hud.add(o);return o;};
-    const label=(x,y,txt,sz,c)=>add(s.add.text(x,y,txt,{fontFamily:'Arial,sans-serif',fontSize:sz+'px',color:c,fontStyle:'bold'}).setOrigin(0,.5));
-    const tile=(x,y,w,fn)=>add(s.add.rectangle(x,y,w,43,0x0c1720,.94).setStrokeStyle(1,0x766045)
-      .setInteractive({useHandCursor:true}).on('pointerdown',fn)
-      .on('pointerover',function(){this.setFillStyle(0x243739,.96);})
-      .on('pointerout',function(){this.setFillStyle(0x0c1720,.94);}));
-    tile(135,140,242,()=>this.open());
-    this.stats=[{x:24,ink:'#a0e3c5',color:0x83d6b5},{x:144,ink:'#ffb098',color:0xee846c}].map(({x,ink,color})=>{
-      const text=label(x,133,'',12,ink);
-      add(s.add.rectangle(x,149,102,5,0x3c4242).setOrigin(0,.5));
-      const bar=add(s.add.rectangle(x,149,102,5,color).setOrigin(0,.5));
-      return {text,bar};
-    });
-    this.statParts=this.hud.list.slice();
-    this.opener=tile(309,140,93,()=>this.open());
-    add(s.add.image(282,140,keyOf('tas')).setScale(1.22));
-    label(302,140,touch?'TAS':'TAS  I',touch?15:13,'#ffe2a6');
-    this.bagParts=this.hud.list.slice(-3);
-    this.quickButton=tile(844,132,212,()=>this.useQuick());
-    this.quickIcon=add(s.add.image(763,132,keyOf('wedang')).setScale(1.3));
-    this.quickLabel=label(786,132,'',13,'#ffe2a6');
-    this.effect=label(0,170,'',12,'#c5f6da').setOrigin(.5).setBackgroundColor('#102027').setPadding(7,4).setX(844);
-    this.effect.setVisible(false);
-    this.quickParts=this.hud.list.slice(-4);
-  }
   restore(){
     const s=this.scene,v=this.state;
     this.blocked=null;this.untilSave=0;
@@ -100,17 +71,9 @@ export class FieldPack {
     this.state.cooldown=this.scene.hunt.cooldown;
   }
   refresh(){
-    const v=this.state,q=v.quick;
-    [v.sanity,v.curse].forEach((n,i)=>{
-      const row=this.stats[i];
-      const risk=i?n>=40:n<30;
-      change(row.text,(i?'KUTUK ':'WARAS ')+Math.floor(n)+(risk?' !':''));
-      row.bar.width=102*n/100;
-    });
-    if(this.quickIcon.texture.key!==keyOf(q))this.quickIcon.setTexture(keyOf(q));
-    change(this.quickLabel,(this.scene.touchControls.enabled?'':'X   ')+NAMES[q]+'   ×'+v.bag[q]);
+    const v=this.state;
     const effects=[v.lamp>0?'Api '+Math.ceil(v.lamp/1000)+'s':'',v.silent>0?'Hening '+Math.ceil(v.silent/1000)+'s':'',v.ward?'Rajah':''].filter(Boolean);
-    this.effect.setVisible(effects.length>0);change(this.effect,effects.join('  •  '));
+    this.effectText=effects.join('  •  ');
     this.edge.setVisible(frightened(v)).setAlpha(.6+.15*Math.sin(this.elapsed/530));
   }
   notice(key,txt){
@@ -263,5 +226,5 @@ export class FieldPack {
     this.untilSave+=delta;
     if(this.untilSave>=5000){this.untilSave=0;if(!s.quest?.timer)s.saveProgress();}
   }
-  finish(){this.hud.setVisible(false);this.edge.setVisible(false);this.glow.clear();}
+  finish(){this.edge.setVisible(false);this.glow.clear();}
 }
