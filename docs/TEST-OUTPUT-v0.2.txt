@@ -1,0 +1,48 @@
+
+> misteri-kkn@0.2.0 test
+> node --test tests/*.test.js
+
+✔ EventBus unsubscribe is idempotent and cleanup removes handlers (1.570435ms)
+✔ world collects once, dispatches events and returns detached snapshots (0.831375ms)
+✔ world checkpoint revisit uses last touched checkpoint, retains visited set (0.269804ms)
+✔ world sanitization clamps invalid values and excludes unknown ids (0.224238ms)
+✔ storage fallback handles blocked browser storage without crashing (0.229195ms)
+✔ three slots save, switch and clear independently (0.589061ms)
+✔ legacy save migrates once, retains original and avoids score duplication (0.254903ms)
+✔ corrupt or unsupported saves are ignored without throwing (0.2049ms)
+✔ campaign checkpoint resume restores pickups, enemy ids, lives, deaths and score (0.554631ms)
+✔ checkpoint reset restores level start score and clears ids without erasing carried progress (1.150291ms)
+✔ practice and editor never modify campaign, editor never earns rewards (0.508783ms)
+✔ campaign completion advances once; replay from result is practice (0.238959ms)
+✔ final completion clears only the active campaign slot (0.191129ms)
+✔ rating thresholds and all official level structures (0.148807ms)
+✔ debug trace bounds history, snapshots are detached and disposal stops tracing (0.221674ms)
+✔ level validation accepts all originals and rejects corrupt geometry (0.951701ms)
+✔ acceleration is gradual, caps at walk speed and brakes to zero (1.843544ms)
+✔ air acceleration and crouch speed have separate caps (0.334168ms)
+✔ coyote jump works after departing ground, then cannot double jump (0.219792ms)
+✔ coyote grace expires (0.141247ms)
+✔ jump input is buffered before landing (0.174755ms)
+✔ jump buffer expires while airborne (0.20522ms)
+✔ released jump cuts vertical rise; held jump preserves it (0.137ms)
+✔ sprint drains stamina, exhaustion forces walk, rest regenerates (1.181236ms)
+✔ dodge spends stamina once, enforces cooldown and ground/crouch constraints (0.481494ms)
+✔ stamina insufficient for dodge and hurt interrupts active movement (3.564949ms)
+✔ traversal locked state cancels buffered jump, recuperates stamina (1.001043ms)
+✔ each official level generates in-bounds traversal objects (0.416679ms)
+✔ ledge detector accepts falling approach only, not ground or wrong side (0.194734ms)
+✔ hide enters/exits with action, holds character, restores visibility and gravity (0.637301ms)
+✔ ladder locks gravity, climbs by velocity and snaps onto platform upon reaching top (0.188566ms)
+✔ crate push and pull are bounded, action releases and restores gravity (0.334008ms)
+✔ ledge climb snaps to safe top; dropping unlocks physics (0.202225ms)
+✔ standing hitbox cannot expand into an overhead platform (0.263505ms)
+✔ ledge drop exits safely and temporarily prevents re-grab (0.12317ms)
+✔ interaction reset clears locks, hiding and returns crate to initial position (0.148907ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.160124

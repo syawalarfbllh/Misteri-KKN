@@ -76,7 +76,8 @@ export default class InstructionsScene extends Phaser.Scene {
       [
         { keycaps: ['A', 'D', '◄', '►'], desc: 'Berjalan ke kiri / kanan' },
         { keycaps: ['W', '▲', 'SPASI'], desc: 'Melompat ke atas' },
-        { note: '💡 Tips: Tahan tombol lompat lebih lama untuk lompatan yang lebih tinggi dan jauh melewati celah jurang!' }
+        { keycaps: ['SHIFT','S','Q'], desc: 'Lari / merunduk / hindar (stamina)' },
+        { note: 'E: aksi peti dan persembunyian. W/S: tangga. Tahan lompat untuk lebih tinggi.' }
       ]
     );
 

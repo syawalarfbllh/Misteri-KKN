@@ -24,4 +24,4 @@ const server = createServer(async (req,res) => {
   } catch { res.writeHead(404); res.end('Not found'); }
 });
 server.on('error', error => { console.error(`Server gagal: ${error.message}. Coba port lain melalui variabel PORT.`); process.exitCode=1; });
-server.listen(port,host,()=> console.log(`Misteri KKN v0.1: http://${host}:${port}/`));
+server.listen(port,host,()=> console.log(`Misteri KKN v0.2: http://${host}:${port}/`));

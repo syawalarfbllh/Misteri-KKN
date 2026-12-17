@@ -1,4 +1,4 @@
-export const BUILD_VERSION = '0.1.0-foundation';
+export const BUILD_VERSION = '0.2.0-core-gameplay';
 export const SAVE_SCHEMA = 2;
 export const LEVEL_IDS = Object.freeze([1, 2, 3]);
 export const SLOT_IDS = Object.freeze([1, 2, 3]);

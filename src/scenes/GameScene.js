@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { EnvironmentInteraction } from '../gameplay/EnvironmentInteraction.js';
+import { TouchControls } from '../ui/TouchControls.js';
+import { MovementHUD } from '../ui/MovementHUD.js';
 import { createBackground, createWorldExtents, createPlatforms, createChasms, createGoal } from '../world/WorldGeometry.js';
 import Player from '../entities/Player.js';
 import Ghost from '../entities/Ghost.js';
@@ -91,7 +94,9 @@ export default class GameScene extends Phaser.Scene {
     createGoal(this);
 
     // 8. Karakter Mahasiswa KKN
+    this.interaction = null;
     this.player = new Player(this, this.spawnPoint.x, this.spawnPoint.y);
+    this.interaction = new EnvironmentInteraction(this);
 
     // 9. Tabrakan Pemain dengan Platform & Lantai
     this.physics.add.collider(this.player, this.platforms);
@@ -111,6 +116,8 @@ export default class GameScene extends Phaser.Scene {
 
     // 13. HUD Horor Rapi, Kompak, & Akses Cepat Pengaturan Suara
     this.createHUD();
+    this.movementHUD = new MovementHUD(this);
+    this.touchControls = new TouchControls(this,this.player.controls);
 
     // 14. Tombol Pintas & Kontrol Level
     this.key1 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
@@ -177,6 +184,10 @@ export default class GameScene extends Phaser.Scene {
 
     // Perbarui pergerakan & animasi karakter
     this.player.update(time, delta);
+    this.movementHUD.update(delta);
+    const cam=this.cameras.main;
+    const offset=this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
+    cam.followOffset.x=Phaser.Math.Linear(cam.followOffset.x,-offset,.08);
 
     // Perbarui pergerakan patroli hantu
     if (this.ghosts) {
@@ -398,7 +409,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   checkCoinOverlap(player, coin) {
-    if (!coin.active || coin.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return false;
+    if (!coin.active || coin.isCollected || player.hidden || player.isDead || this.isLevelCompleted || this.transitioning) return false;
 
     const pBody = player.body;
     const coinX = coin.x;
@@ -415,7 +426,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   collectCoin(player, coin) {
-    if (!coin.active || coin.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return;
+    if (!coin.active || coin.isCollected || player.hidden || player.isDead || this.isLevelCompleted || this.transitioning) return;
     if (!this.session.world.collect('coins', coin.worldId)) return;
     coin.isCollected = true;
     coin.disableBody(true, true);
@@ -439,7 +450,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   checkJamuOverlap(player, jamu) {
-    if (!jamu.active || jamu.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return false;
+    if (!jamu.active || jamu.isCollected || player.hidden || player.isDead || this.isLevelCompleted || this.transitioning) return false;
 
     const pBody = player.body;
     const jLeft = jamu.x - 7;
@@ -451,7 +462,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   collectJamu(player, jamu) {
-    if (!jamu.active || jamu.isCollected || player.isDead || this.isLevelCompleted || this.transitioning) return;
+    if (!jamu.active || jamu.isCollected || player.hidden || player.isDead || this.isLevelCompleted || this.transitioning) return;
     if (!this.session.world.collect('jamus', jamu.worldId)) return;
     jamu.isCollected = true;
     jamu.disableBody(true, true);
@@ -542,6 +553,9 @@ export default class GameScene extends Phaser.Scene {
   reachGoal(player, zone) {
     if (this.isLevelCompleted || player.isDead || this.transitioning) return;
     this.isLevelCompleted = true;
+    this.interaction.clear();
+    this.touchControls?.visible(false);
+    this.movementHUD?.hide();
 
     // RATING BINTANG: hitung persentase koin & jumlah kematian pada level ini,
     // lalu simpan rating terbaik melalui SaveManager
@@ -774,6 +788,8 @@ export default class GameScene extends Phaser.Scene {
     if (this.isLevelCompleted || this.transitioning) return;
     this.syncSession();
     this.session.world.reset(DifficultyManager.settings.lives, !resetDeaths);
+    this.interaction?.reset();
+    this.touchControls?.clear();
     this.score = this.levelStartScore;
     this.collectedCoins = 0;
     this.collectedJamus = 0;
@@ -835,7 +851,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   handlePlayerHitGhost(player, ghost) {
-    if (this.player.isDead || this.isLevelCompleted || this.transitioning || !ghost.active) return;
+    if (this.player.isDead || this.player.hidden || this.player.controller.dodge>0 || this.isLevelCompleted || this.transitioning || !ghost.active) return;
 
     // AURA TOLAK BALA: pemain kebal & hantu disapu — hadiah skor +50
     if (this.isAuraActive()) {
@@ -857,7 +873,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     // Sistem 3 nyawa: hit hanya berlaku bila pemain tidak sedang kebal
-    const damageAccepted = this.player.takeHit(null);
+    const damageAccepted = this.player.takeHit(null, ghost.x);
     if (!damageAccepted) return;
 
     this.playerLives -= 1;
@@ -1012,7 +1028,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Petunjuk kontrol singkat (akan pudar setelah beberapa detik)
     this.hintText = this.add.text(16, 106,
-      '[A/D] Jalan   [W/Spasi] Lompat   [R] Ulang   [ESC] Menu', {
+      '[A/D] Jalan  [Spasi] Lompat  [Shift] Lari  [S] Runduk  [Q] Hindar  [E] Aksi', {
       fontFamily: 'Georgia, serif', fontSize: '11px', color: '#b9b2a0'
     }).setScrollFactor(0).setDepth(101);
     this.tweens.add({
@@ -1055,6 +1071,7 @@ export default class GameScene extends Phaser.Scene {
   openPauseMenu() {
     if (this.isPaused || this.isLevelCompleted || this.transitioning || this.player.isDead) return;
     this.isPaused = true;
+    this.touchControls?.visible(false);
     this.physics.pause();
     if (this.player) this.player.setVelocity(0, 0);
     this.tweens.pauseAll();
@@ -1067,6 +1084,7 @@ export default class GameScene extends Phaser.Scene {
   resumeGame() {
     if (!this.isPaused) return;
     this.isPaused = false;
+    this.touchControls?.visible(true);
     this.physics.resume();
     this.tweens.resumeAll();
     // Lanjutkan BGM tepat dari posisi terakhir (bukan mengulang dari awal)
@@ -1076,6 +1094,7 @@ export default class GameScene extends Phaser.Scene {
   openAudioSettings() {
     if (this.isPaused || this.isLevelCompleted || this.transitioning || this.player.isDead) return;
     this.isPaused = true;
+    this.touchControls?.visible(false);
     this.physics.pause();
     this.tweens.pauseAll();
     this.scene.launch('AudioSettingsScene', { returnTo: 'GameScene' });

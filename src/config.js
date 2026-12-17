@@ -11,6 +11,7 @@ import LevelEditorScene from './scenes/LevelEditorScene.js';
 import SkinStoreScene from './scenes/SkinStoreScene.js';
 import LevelSelectScene from './scenes/LevelSelectScene.js';
 
+const compactTouch = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || new URLSearchParams(window.location.search).has('touch'));
 export const GameConfig = {
   type: Phaser.AUTO,
   width: 960,
@@ -18,10 +19,10 @@ export const GameConfig = {
   parent: 'game-container',
   backgroundColor: '#0f171e', // Nuansa malam berkabut / misteri
   scale: {
-    mode: Phaser.Scale.RESIZE,
-    autoCenter: Phaser.Scale.NO_CENTER,
-    width: (typeof window !== 'undefined') ? window.innerWidth : 960,
-    height: (typeof window !== 'undefined') ? window.innerHeight : 540,
+    mode: compactTouch ? Phaser.Scale.FIT : Phaser.Scale.RESIZE,
+    autoCenter: compactTouch ? Phaser.Scale.CENTER_BOTH : Phaser.Scale.NO_CENTER,
+    width: compactTouch ? 960 : (typeof window !== 'undefined') ? window.innerWidth : 960,
+    height: compactTouch ? 540 : (typeof window !== 'undefined') ? window.innerHeight : 540,
     expandParent: true
   },
   physics: {

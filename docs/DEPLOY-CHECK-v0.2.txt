@@ -1,0 +1,1 @@
+PASS — web ZIP CRC integrity; extracted root index.html with local import map. HTTP 200 and exact byte equality for 65 deployed files, plus root route. Source preview HTTP 200. Browser rendering not tested.

@@ -1,7 +1,7 @@
 # MISTERI KKN 2.0 — The Forgotten Village
-## v0.1.0 Foundation | Tahap 1 dari 10
+## v0.2.0 Core Gameplay Engine | Tahap 2 dari 10
 
-Proyek Phaser 3.90.0 + JavaScript, kelanjutan dari KKNDES.zip. Versi ini adalah **foundation build**, bukan game overhaul final. Tiga level asli, aset, kontrol, toko skin dan level editor tetap ada. Perubahan utama: arsitektur, save, isolasi mode dan perbaikan stabilitas. Desain survival horror semi-open world dijelaskan di `docs/DESIGN-BLUEPRINT.md`.
+Proyek Phaser 3.90.0 + JavaScript, kelanjutan dari KKNDES.zip. Versi ini memperdalam gameplay dengan kontrol berbasis akselerasi, stamina, dodge, crouch, tangga, ledge grab, peti, persembunyian, kamera dinamis, serta tutorial dan input sentuh. Tiga level, aset, toko skin, save slot dan level editor asli dipertahankan. Ini bukan game overhaul final. Desain survival horror semi-open world dijelaskan di `docs/DESIGN-BLUEPRINT.md`.
 
 ## Cara menjalankan (paling mudah; tanpa npm install)
 
@@ -24,18 +24,26 @@ npm run build
 npm run preview
 ```
 
-Dependensi Vite membutuhkan akses npm saat instalasi pertama. `npm run build` menghasilkan `dist/` apabila berhasil. ZIP tidak menyertakan `node_modules`, `.git`, maupun `dist` lama agar tidak membingungkan versi. Instalasi npm dan build Vite baru **belum terverifikasi dalam lingkungan pengerjaan** karena DNS registry diblokir; gunakan jalur preview di atas. Pengujian browser penuh juga belum dapat dilakukan di lingkungan tersebut.
+Dependensi Vite membutuhkan akses npm saat instalasi pertama. `npm run build` menghasilkan `dist/` apabila berhasil. ZIP tidak menyertakan `node_modules`, `.git`, maupun `dist` lama agar tidak membingungkan versi. Instalasi npm dan build Vite baru **belum terverifikasi dalam lingkungan pengerjaan** karena DNS registry diblokir; gunakan jalur preview di atas. Pengujian browser v0.2 terhambat executable Chromium yang tidak tersedia; uji otomatis dan HTTP dicatat di docs/TEST-REPORT-v0.2.md.
 
 ## Kontrol versi ini
 
 | Tombol | Fungsi |
 |---|---|
 | A/D atau panah kiri/kanan | Bergerak |
-| W / panah atas / Spasi | Lompat; tahan untuk lompat lebih tinggi |
+| W / panah atas / Spasi | Lompat (tahan lebih tinggi); W/▲ dekat tangga untuk naik |
+| Shift + arah | Sprint, menggunakan stamina |
+| S / panah bawah | Crouch; turun saat di tangga; lepas ledge |
+| Q | Dodge di tanah, menggunakan stamina (cooldown) |
+| E | Pegang/lepas peti, masuk/keluar persembunyian, lepas tangga |
+| A/D saat memegang peti | Dorong/tarik |
+| W / Spasi ketika bergantung | Naik ke pijakan |
 | ESC / P | Jeda |
 | M | Pengaturan suara |
 | R | Ulang level (progres level di-reset) |
 | 1/2/3 | Pindah level **hanya di mode UJI EDITOR** |
+
+Kontrol virtual otomatis pada perangkat sentuh (disarankan landscape). Pada desktop, tambahkan `?touch=1` pada URL untuk menampilkan tombol virtual.
 
 ## Tiga mode
 
@@ -64,10 +72,12 @@ Mode editor juga merekam event secara otomatis. Trace maksimal 80 event per sesi
 
 ## Dokumentasi
 
-- `docs/CHANGELOG.md` — perubahan nyata dan batasan.
+- `docs/CHANGELOG-v0.2.md` — perubahan nyata dan batasan.
+- `docs/CORE-GAMEPLAY.md` — rancangan mekanik, tuning, dan langkah pengujian.
 - `docs/ARCHITECTURE.md` — struktur, data contract, dan keputusan teknis.
 - `docs/DESIGN-BLUEPRINT.md` — konsep story, dunia dan target gameplay tahap berikutnya.
-- `docs/TEST-REPORT.md` — hasil pengujian otomatis dan checklist manual.
+- `docs/TEST-REPORT-v0.2.md` — hasil pengujian otomatis dan checklist manual.
+- Dokumen v0.1 dipertahankan sebagai historis (termasuk README-v0.1.md).
 - `docs/GDD-original.md`, `docs/DOKUMENTASI-original.md`, `docs/README-original.md` — dokumen proyek lama sebagai referensi; bukan representasi v0.1.
 - `ASSET-CREDITS.md` — sumber aset/ketentuan yang diketahui.
 

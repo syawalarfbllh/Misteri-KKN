@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { MovementController } from '../gameplay/MovementController.js';
+import { PlayerInput } from '../gameplay/PlayerInput.js';
 import AudioManager from '../utils/AudioManager.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
 
@@ -35,7 +37,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     // Hitbox Arcade Physics presisi (selebar tubuh, pas di telapak sepatu)
     this.setSize(240, 765);
     this.setOffset(95, 30);
-    this.setCollideWorldBounds(false);
+    this.setCollideWorldBounds(true);
     this.setBounce(0.0);
 
     // Sembunyikan sprite fisika langsung, visual ditampilkan melalui objek terpisah
@@ -73,62 +75,43 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.landingSquash = 0;
     this.headBumpCooldown = 0;
 
-    // Input kontrol (Keyboard Panah & WASD + Spasi)
-    this.cursors = scene.input.keyboard.createCursorKeys();
-    this.keyW = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-    this.keyA = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-    this.keyS = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-    this.keyD = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keySpace = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.controller = new MovementController();
+    this.controls = new PlayerInput(scene);
+    this.crouched = false;
+    this.hidden = false;
+    this.motionState = 'idle';
+    this.noise = 0;
+  }
+
+  setCrouched(value) {
+    if (value === this.crouched) return;
+    if (!value && this.scene.interaction && !this.scene.interaction.canStand()) return;
+    this.crouched = value;
+    // The lower edge stays anchored at the feet (offset + height = 795).
+    this.setSize(240, value ? 440 : 765, false);
+    this.setOffset(95, value ? 355 : 30);
   }
 
   update(time, delta) {
-    const dt = delta || 16.6;
-
-    if (this.headBumpCooldown > 0) {
-      this.headBumpCooldown -= dt;
-    }
-
+    const dt = Math.min(50, delta || 16.6);
+    this.headBumpCooldown = Math.max(0, this.headBumpCooldown - dt);
     if (this.isDead) {
-      if (this.visual) {
-        this.visual.setPosition(this.x, this.y);
-      }
+      this.visual?.setPosition(this.x, this.y);
       return;
     }
-
-    // 1. Pembacaan Input Kontrol
-    const isLeftPressed = this.cursors.left.isDown || this.keyA.isDown;
-    const isRightPressed = this.cursors.right.isDown || this.keyD.isDown;
-    const isJumpPressed = this.cursors.up.isDown || this.keyW.isDown || this.keySpace.isDown;
-    const isJumpJustDown = Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
-                           Phaser.Input.Keyboard.JustDown(this.keyW) ||
-                           Phaser.Input.Keyboard.JustDown(this.keySpace);
-
-    // Gerakan Horizontal
-    if (isLeftPressed) {
-      this.setVelocityX(-this.moveSpeed);
-      this.setFlipX(true);
-    } else if (isRightPressed) {
-      this.setVelocityX(this.moveSpeed);
-      this.setFlipX(false);
-    } else {
-      this.setVelocityX(0);
-    }
-
-    // Gerakan Lompat
-    const onGround = this.body.blocked.down || this.body.touching.down;
-    if (isJumpJustDown && onGround) {
-      this.setVelocityY(-this.jumpForce);
-      AudioManager.playJump();
-    }
-
-    // Variable Jump khas Mario
-    if (!isJumpPressed && this.body.velocity.y < -120) {
-      this.setVelocityY(this.body.velocity.y * 0.5);
-    }
-
-    // 2. Pembaruan Animasi Prosedural Karakter
-    this.updateProceduralAnimation(dt, onGround);
+    const input = this.controls.read();
+    const grounded = this.body.blocked.down || this.body.touching.down;
+    this.setCrouched(!this.scene.interaction?.active && !!input.down && grounded && this.controller.dodge<=0);
+    const locked = this.scene.interaction?.update(input, dt);
+    const result = this.controller.step(input, {
+      grounded, vx:this.body.velocity.x, vy:this.body.velocity.y, crouched:this.crouched, locked
+    }, dt);
+    if (!locked) this.setVelocity(result.vx,result.vy);
+    this.setFlipX(this.controller.facing<0);
+    if (result.jumped) AudioManager.playJump();
+    this.motionState = result.state;
+    this.noise = locked==='hidden'?0:locked==='crate'?0.5:result.state==='sprint'||result.state==='dodge'?1:result.state==='crouch'?0.12:Math.abs(this.body.velocity.x)>12?0.4:0;
+    this.updateProceduralAnimation(dt, grounded && !result.jumped);
   }
 
   /**
@@ -168,7 +151,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       const p = this.skinPrefix;
       let newKey = null;
 
-      if (!onGround) {
+      if (['climb','ledge','dodge'].includes(this.motionState)) {
+        newKey = p ? p+'jump' : 'player_jump';
+      } else if (!onGround) {
         newKey = p ? p + 'jump' : 'player_jump';
       } else if (this.landFrameTimer > 0) {
         newKey = p ? p + 'land' : 'player_land';
@@ -247,6 +232,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
+    if (this.crouched) {scaleModY *= .60;scaleModX *= 1.12;visualOffsetY += 12;}
+    if (this.motionState==='sprint') {targetRotation=this.controller.facing*.11;}
+    if (this.motionState==='dodge') {scaleModY*=.70;scaleModX*=1.18;visualOffsetY+=8;targetRotation=this.controller.facing*.35;}
+    if (this.motionState==='climb'||this.motionState==='ledge') {targetRotation=0;scaleModY=1;}
+    if(this.motionState==='crate') targetRotation=this.controller.facing*.08;
     // Interpolasi rotasi visual secara halus
     this.visual.rotation = Phaser.Math.Linear(this.visual.rotation, targetRotation, 0.2);
 
@@ -269,13 +259,15 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
    * (false bila sedang mati / masih kebal / i-frames).
    * Selama masa kebal karakter berkedip dan tidak bisa disentuh lagi.
    */
-  takeHit(onDone) {
-    if (this.isDead || this.invulnerable) return false;
+  takeHit(onDone, sourceX) {
+    if (this.isDead || this.invulnerable || this.hidden || this.controller.dodge>0) return false;
+    this.scene.interaction?.clear();
+    this.controller.interrupt();
 
     AudioManager.playHurt();
 
     // Dorongan mundur ke arah lawan
-    const knockbackX = this.flipX ? 140 : -140;
+    const knockbackX = Number.isFinite(sourceX) ? (sourceX < this.x ? 140 : -140) : (this.flipX ? 140 : -140);
     this.setVelocity(knockbackX, -220);
 
     this.invulnerable = true;
@@ -329,6 +321,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   die(callback) {
     if (this.isDead) return;
     this.isDead = true;
+    this.scene.interaction?.clear();
+    this.controller.interrupt();
 
     AudioManager.playFall();
 
@@ -347,6 +341,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
    * Reset status & visual pemain saat respawn
    */
   respawn(x, y) {
+    this.scene.interaction?.clear();
+    this.controller.reset();
+    this.controls.clear();
+    this.crouched=false;this.hidden=false;this.motionState='idle';
+    this.setSize(240,765,false);this.setOffset(95,30);this.body.setAllowGravity(true);
     this.isDead = false;
     this.invulnerable = false;
     this.wasInAir = false;
