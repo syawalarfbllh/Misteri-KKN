@@ -19,7 +19,7 @@ module.exports=async({game,s,step,shot,base})=>{
  };
  const pick=n=>{radio.key({code:'Digit'+n});step(6);};
  const panel=()=>{
-   s.quest.box.list[2].emit('pointerdown');step(4);
+   s.fieldHUD.buttons.proof.emit('pointerdown');step(4);
    assert.ok(scenes.isPaused('GameScene'));assert.ok(scenes.isActive('CaseScene'));
    if(s.touchControls.enabled)assert.ok(s.touchControls.pad.hidden);
  };

@@ -24,7 +24,7 @@ module.exports=async({s,p,step,game,shot})=>{
  game.scene.stop('GameScene');game.scene.start('TitleScene');step(6);
  assert.equal(pad.pad,null);
  const title=game.scene.getScene('TitleScene');
- assert.ok(!title.menuEntries.some(entry=>entry.item.action==='editor'));
+ title.menuEntries.find(r=>r.item.action==='more').label.emit('pointerdown');assert.ok(!title.menuEntries.some(entry=>entry.item.action==='editor'));
  shot('mobile-menu');
  title.menuEntries.find(entry=>entry.item.action==='levelselect').label.emit('pointerdown');
  step(70);assert.ok(game.scene.isActive('LevelSelectScene'));

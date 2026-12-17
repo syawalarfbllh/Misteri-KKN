@@ -1,0 +1,15 @@
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS Phaser hit tests at spawn, next to Dimas and after camera scroll touch
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS Phaser hit tests at spawn, next to Dimas and after camera scroll desktop
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS Phaser hit tests at spawn, next to Dimas and after camera scroll touch
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS menu, slot, guide, Dimas, HUD actions, pause, cancel restart, save and continue touch
+Ready true [ 'BootScene' ]
+state 88 363.53 392 idle
+PASS menu, slot, guide, Dimas, HUD actions, pause, cancel restart, save and continue desktop

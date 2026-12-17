@@ -18,7 +18,7 @@ module.exports=async({game,s,step,shot})=>{
  function open(name){
    const p=s.player;
    console.log('visit',name,s.currentLevel,Math.round(p.x),Math.round(p.body.bottom),s.quest.target,p.motionState);
-   if(name==='journal')s.quest.box.list[0].emit('pointerdown');else p.controls.touch={action:true};
+   if(name==='journal')s.fieldHUD.buttons.mission.emit('pointerdown');else p.controls.touch={action:true};
    step(2);p.controls.touch={};step(4);
    assert.ok(game.scene.isActive('RadioScene'),'dialogue '+name);
    if(s.touchControls.enabled)assert.equal(s.touchControls.pad.hidden,true);

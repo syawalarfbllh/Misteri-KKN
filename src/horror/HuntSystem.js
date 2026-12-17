@@ -15,25 +15,7 @@ export class HuntSystem {
     this.keyL=scene.input.keyboard.addKey('L');
     this.keyC=scene.input.keyboard.addKey('C');
     this.reset();
-    const draw=(x,y,v,sz,color='#f2dfb6')=>scene.add.text(x,y,v,{
-      fontFamily:'Arial,sans-serif',fontSize:sz+'px',fontStyle:'bold',color
-    }).setOrigin(.5);
-    const box=(x,y,call)=>{
-      const bg=scene.add.rectangle(x,y,93,44,0x0b151e,.92).setStrokeStyle(1,0x78654b)
-        .setInteractive({useHandCursor:true}).on('pointerdown',call);
-      const label=draw(x,y-5,'',12);
-      const bar=scene.add.rectangle(x-37,y+10,74,4,0xffd077).setOrigin(0,.5);
-      this.panel.add([bg,label,scene.add.rectangle(x,y+10,74,4,0x394149),bar]);
-      return {bg,label,bar,parts:this.panel.list.slice(-4)};
-    };
-    this.panel=scene.add.container(0,0).setScrollFactor(0).setDepth(105);
-    this.lamp=box(309,37,()=>this.toggleLamp());
-    this.bait=box(309,89,()=>this.throwLure());
-    this.levelText=draw(844,83,'',12);
-    this.levelBg=scene.add.rectangle(844,85,212,36,0x0c131c,.85).setStrokeStyle(1,0x434747);
-    this.panel.add([this.levelBg,this.levelText]);
-    this.caution=draw(545,174,'',14).setBackgroundColor('#121624').setPadding(9,5).setVisible(false);
-    this.panel.add(this.caution);
+    this.status={label:"",noise:0,cue:""};
     this.apparitions=new Apparitions(scene);
     this.fx=scene.add.graphics().setDepth(8);
     this.tint=scene.add.rectangle(480,270,960,540,0x6c797b,0).setScrollFactor(0).setDepth(12);
@@ -159,19 +141,15 @@ export class HuntSystem {
         }
       }
     }
-    const touch=s.touchControls.enabled;
-    last(this.lamp.label,(this.light?'NYALA':'SENTER')+(touch?'':'  L'));
-    this.lamp.bar.width=74*this.charge/100;this.lamp.bar.setFillStyle(this.light?0xffcf74:0x88c7b4);
-    last(this.bait.label,this.cooldown?'UMPAN '+Math.ceil(this.cooldown/1000)+' dtk':'UMPAN'+(touch?'':'  C'));
-    this.bait.bar.width=74*(1-this.cooldown/(this.kit==='echo'?5200:8900));
     const label=p.hidden?'SEMBUNYI':safe?'TITIK AMAN':pursuing.length?'DIKEJAR':dir.pressure>54?'TEGANG':'WASPADA';
-    last(this.levelText,label+(s.fieldHUD?.compact?'\n':'    /    ')+'Suara '+Math.round(hero.noise*100)+'%');
     const mode=dir.current;
     this.tint.setAlpha(mode==='mist' ? .16:0);
     const cue=mode==='warning'?(dir.event.type==='mist'?'Kabut turun…':'Langkahmu mulai bergema…'):
       mode==='mist'?'Kabut menutupi pandangan hantu':mode==='echo'?'Gema menguat. Berjalanlah merunduk.':'';
-    this.caution.setVisible(Boolean(cue));if(cue)last(this.caution,cue);
+    this.status.label=label;
+    this.status.noise=Math.round(hero.noise*100);
+    this.status.cue=cue;
     s.soundscape.update(dt,dir.pressure,pursuing.length,protectedZone);
   }
-  finish(){this.apparitions.reset();this.panel.setVisible(false);this.signs.forEach(t=>t.setVisible(false));this.fx.clear();this.tint.setVisible(false);}
+  finish(){this.apparitions.reset();this.signs.forEach(t=>t.setVisible(false));this.fx.clear();this.tint.setVisible(false);}
 }

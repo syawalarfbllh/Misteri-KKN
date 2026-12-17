@@ -97,7 +97,9 @@ test('shell places full screen in the HUD, hides it on the map and pauses on bac
     scene:{getScenes:()=>[{sys:{settings:{key:scene}}}],isActive:key=>key===scene,getScene:()=>({openPauseMenu:()=>{paused=true}})},
     events:{on:(_,fn)=>{update=fn},once:(_,fn)=>{close=fn},off(){}}};
   mountShell(game);update();assert.equal(nodes.expand.hidden,false);
-  scene='GameScene';update();assert.equal(nodes.expand.style.width,'84px');
+  scene='GameScene';update();assert.equal(nodes.expand.style.width,'47px');
+  const left=parseFloat(nodes.expand.style.left);
+  assert.ok(left>874/960*700&&left+47<=700,'fullscreen must clear the pause button');
   document.hidden=true;fire(document,'visibilitychange');assert.ok(paused);
   fire(nodes.expand,'click');await Promise.resolve();assert.equal(nodes.expand.attrs['aria-pressed'],'true');
   scene='RouteMap';update();assert.ok(nodes.expand.hidden);

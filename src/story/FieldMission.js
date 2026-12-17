@@ -4,7 +4,7 @@ import {JOBS,team,fromNotes,CARDS,OBJECT_CARD} from './CaseFile.js';
 import {icon} from './Icons.js';
 import Phaser from 'phaser';
 import {groundAt} from '../world/Geometry.js';
-import {PLACES,objective,objectiveLabel,describe,clock,rewind,runClock,choose} from './Signal.js';
+import {PLACES,objective,objectiveLabel,describe,rewind,runClock,choose} from './Signal.js';
 import DifficultyManager from '../utils/DifficultyManager.js';
 import AudioManager from '../utils/AudioManager.js';
 
@@ -43,15 +43,6 @@ export class FieldMission {
     const note=scene.add.text(0,-42,this.job.object,{fontSize:'13px',fontFamily:'Arial,sans-serif',color:'#a0f4d3',backgroundColor:'#11222a',padding:{x:5,y:3}}).setOrigin(.5,1);
     this.object.add([token,note]);this.objectLabel=note;
     scene.tweens.add({targets:this.object,y:this.objectY-34,duration:900,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
-    this.box=scene.add.container(0,0).setScrollFactor(0).setDepth(107);
-    const panel=scene.add.rectangle(545,85,360,34,0x111820,.94).setStrokeStyle(1,0xa28252);
-    panel.setInteractive({useHandCursor:true}).on('pointerdown',()=>this.open('journal'));
-    this.text=scene.add.text(545,85,'',{fontSize:'14px',fontFamily:'Georgia, serif',color:'#ffe1a2'}).setOrigin(.5);
-    this.box.add([panel,this.text]);
-    const proof=scene.add.rectangle(545,130,360,39,0x101d25,.94).setStrokeStyle(1,0x518477)
-      .setInteractive({useHandCursor:true}).on('pointerdown',()=>this.open('board'));
-    this.boardText=scene.add.text(545,130,'',{fontSize:'14px',fontFamily:'Arial,sans-serif',color:'#9de4cf'}).setOrigin(.5);
-    this.box.add([proof,this.boardText]);
     this.scanNotes();
     this.world.bus.on('world:collect',event=>{if(event.kind==='pages')this.scanNotes();});
     this.transmissions=new Set();this.previousGoal=0;this.persistence=0;this.refresh();
@@ -94,19 +85,14 @@ export class FieldMission {
   onStation(){return this.seals.near()||this.stations.some(a=>Math.abs(this.scene.player.x-a.x)<52)||(this.needsObject&&Math.abs(this.scene.player.x-this.job.x)<46);}
   refresh(){
     this.seals.sync();
-    const m=this.memory,x=this.targetX,p=this.scene.player;
-    const prefix=this.timer?clock(m):({replay:'ULANG',gate:'AKHIR',plus:'KKN+'}[this.scene.session.variant]||'MISI');
-    const direction=x===null?'':(this.seals.active&&this.seals.near()||Math.abs(x-p.x)<=40)?'◆':x<p.x?'←':'→';
-    const value=prefix+'    '+direction+'  '+this.label+(this.scene.touchControls.enabled?'':'   [J]');
-    if(this.text.text!==value)this.text.setText(value);
-    this.text.setColor(this.timer&&m.remaining<16000?'#ffa88f':'#ffe1a2');
+    const p=this.scene.player;
     for(const a of this.stations){
       a.flag.setVisible(!this.seals.active&&a===this.site&&!(Math.abs(p.x-a.x)<=38&&this.scene.interaction.prompt.visible));
       if(this.target==='verdict')a.flag.setText('Keputusan  ◆');
     }
     const ready=this.party[this.level-1].ready;
     const wait=this.local==='new';
-    const atStart=this.level===1&&!m.warned||wait;
+    const atStart=this.level===1&&!this.memory.warned||wait;
     const atExit=!atStart&&ready;
     const person=this.party[this.level-1];
     const here=atStart||atExit||this.local==='search';
@@ -119,8 +105,6 @@ export class FieldMission {
     this.friendLabel.setVisible(this.allowed&&here&&Math.abs(p.x-fx)>38).setPosition(fx,fy-81);
     if(this.friendLabel.text!==line)this.friendLabel.setText(line);
     this.object.setVisible(this.needsObject);this.objectLabel.setVisible(Math.abs(p.x-this.job.x)>38);
-    const info=(this.scene.touchControls.enabled?'BUKTI':'K  BUKTI')+'  '+m.file.links.length+'/3   •   '+(this.side||'Regu & riwayat');
-    if(this.boardText.text!==info)this.boardText.setText(info);
     if(this.supplement&&this.scene.exploration.remaining<=0){
       this.supplement=false;this.scene.exploration.notify('Dua catatan melengkapi satu bukti. Buka BUKTI.');
     }
@@ -213,7 +197,7 @@ export class FieldMission {
       s.pack?.refresh();
       if(result==='choice'&&this.memory.choice==='guide')s.hunt.charge=100;
       s.exploration.notify({
-        start:'Jam berputar. Temukan radio sebelum pukul 18.00.',
+        start:'Ikuti panah. Temukan radio sebelum waktu habis.',
         remember:'Sandi tersimpan. Ketuk misi untuk memutar waktu.',
         warned:'Dimas sudah percaya. Bicara lagi dengannya untuk misi jam gardu, atau lanjut ke posko.',
         search:this.job.object+' ada '+this.job.spot+'. Cari lingkaran hijau.',
@@ -255,5 +239,5 @@ export class FieldMission {
     s.exploration.notify((expired?'Pukul 18.00. Waktu berulang.':'Waktu diputar kembali.')+'  •  Kutuk +18  •  Putaran '+(w.story.loops+1)+'\n'+
       (w.story.heard?'Sandi tetap ada di jurnal. Temui Dimas.':'Ke radio gardu. Bendera aktif masih bisa dipakai.'));
   }
-  finish(){this.box.setVisible(false);this.friendLabel.setVisible(false);this.object.setVisible(false);for(const a of this.stations)a.flag.setVisible(false);}
+  finish(){this.friendLabel.setVisible(false);this.object.setVisible(false);for(const a of this.stations)a.flag.setVisible(false);}
 }

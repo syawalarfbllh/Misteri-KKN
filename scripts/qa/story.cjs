@@ -24,10 +24,10 @@ module.exports=async({game,s,step,shot,base})=>{
    inspect(ending,0,id+'-1');inspect(ending,1,id+'-2');inspect(ending,2,id+'-3');assert.equal(ending.slides.length,4);
  }
  assert.equal(readArchive().length,5);
- const title=go('TitleScene');title.archiveBtn.emit('pointerdown');step(5);
+ const title=go('TitleScene');title.menuEntries.find(r=>r.item.action==='more').label.emit('pointerdown');title.menuEntries.find(r=>r.item.action==='archive').label.emit('pointerdown');step(5);
  assert.ok(scenes.isPaused('TitleScene'));snap('archive');
  scenes.getScene('ArchiveScene').btn.emit('pointerdown');step(5);assert.ok(scenes.isActive('TitleScene'));
- title.menuEntries.find(row=>row.item.action==='audio').label.emit('pointerdown');step(5);
+ title.back();title.menuEntries.find(r=>r.item.action==='settings').label.emit('pointerdown');title.menuEntries.find(row=>row.item.action==='audio').label.emit('pointerdown');step(5);
  const options=scenes.getScene('AudioSettingsScene');assert.ok(scenes.isActive('AudioSettingsScene'));
  const manager=(await import(base+'src/utils/AudioManager.js')).default;
  assert.equal(manager.music.key,'bgm_opening');

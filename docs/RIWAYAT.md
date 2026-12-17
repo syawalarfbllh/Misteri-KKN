@@ -1,8 +1,8 @@
 # Riwayat pengembangan Misteri KKN
 
-[Beranda](../README.md) · [Panduan Tahap 9](TAHAP-9.md) · [Hasil pengujian](TEST-REPORT-v0.9.md)
+[Beranda](../README.md) · [Panduan Tahap 9](TAHAP-9.md) · [Menu dan HUD v0.9.1](ANTARMUKA-v0.9.1.md)
 
-Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP** untuk mengambil seluruh sumber versi tersebut. Versi terbaru untuk langsung dimainkan di Windows tersedia [di sini](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.9.zip).
+Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP** untuk mengambil seluruh sumber versi tersebut. Versi terbaru untuk langsung dimainkan di Windows tersedia [di sini](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/windows-v0.9.1.zip).
 
 | Versi | Perubahan yang bisa diperiksa | Kode sumber |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Setiap baris mengarah ke kode dan dokumentasi saat versi itu dibuat. Pilih **ZIP
 | v0.7 | [Penjaga Kutukan](https://github.com/syawalarfbllh/Misteri-KKN/blob/cdc937801d69e9a51ea9c91a81310ca1a7235e72/docs/TAHAP-7.md) · Tiga boss bertahap, kejaran terakhir dan arena latihan. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/arsip/v0.7) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/arsip/v0.7.zip) |
 | v0.8 | [Jejak Pulang](TAHAP-8.md) · Radio interaktif, penjelasan akibat pilihan, 12 lencana, Ulang Bab dan Perjalanan+. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.8) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/v0.8.zip) |
 | v0.9 | [Gema Senja](TAHAP-9.md) · Cuaca, senter, musik adaptif, petunjuk suara, tampilan ringkas dan tombol khusus. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.9) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/v0.9.zip) |
+| v0.9.1 | [Menu dan HUD](ANTARMUKA-v0.9.1.md) · Empat pilihan utama, panduan Dimas, petunjuk sesuai perangkat, arah misi dan hitung mundur. | [Buka](https://github.com/syawalarfbllh/Misteri-KKN/tree/v0.9.1) · [ZIP](https://github.com/syawalarfbllh/Misteri-KKN/archive/refs/heads/v0.9.1.zip) |
 
 ## Pemeriksaan progres
 
@@ -32,6 +33,7 @@ Gunakan perbandingan berikut untuk memeriksa kode yang ditambahkan tiap tahap. V
 - [v0.6.1 → v0.7](https://github.com/syawalarfbllh/Misteri-KKN/compare/1a2034e90e43ed06da44a124ba16d37b6f658e5a...cdc937801d69e9a51ea9c91a81310ca1a7235e72) · Penjaga Kutukan
 - [v0.7 → v0.8](https://github.com/syawalarfbllh/Misteri-KKN/compare/cdc937801d69e9a51ea9c91a81310ca1a7235e72...v0.8) · Jejak Pulang
 - [v0.8 → v0.9](https://github.com/syawalarfbllh/Misteri-KKN/compare/v0.8...v0.9) · Gema Senja
+- [v0.9 → v0.9.1](https://github.com/syawalarfbllh/Misteri-KKN/compare/v0.9...v0.9.1) · Menu dan HUD
 
 ## Asal berkas
 
@@ -47,3 +49,7 @@ Cabang sumber lengkap v0.6.1 dan v0.7 menggunakan awalan `arsip/`. Dua cabang pe
 ## Acuan Tahap 9
 
 Versi v0.8 diambil langsung dari [commit 8300a34](https://github.com/syawalarfbllh/Misteri-KKN/commit/8300a34cdfbb851f11c77f336e51f298dc4809c6). Sebanyak 297 berkas menghasilkan Git tree `ff9ec18ca2f60ad802de28e62efeb911e3c64405`. Salinan v0.8 tetap di cabang aslinya. Rincian pengujian dan sidik digital HTML v0.9 tersedia di [laporan pengujian](TEST-REPORT-v0.9.md).
+
+## Perbaikan antarmuka Tahap 9
+
+v0.9.1 menggunakan [versi 31e91fd](https://github.com/syawalarfbllh/Misteri-KKN/commit/31e91fd024f6e68236dae34fc3ced197e0c12352) sebagai acuan. [Cabang Windows](https://github.com/syawalarfbllh/Misteri-KKN/tree/windows-v0.9.1) dan [cabang web](https://github.com/syawalarfbllh/Misteri-KKN/tree/web-v0.9.1) memuat paket terpisah. [Lihat pratinjau dan hasil uji](ANTARMUKA-v0.9.1.md).

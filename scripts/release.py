@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'Misteri-KKN-v0.9'
+BASE = 'Misteri-KKN-v0.9.1'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', type=Path, default=ROOT.parent)
 out = parser.parse_args().out.resolve()
@@ -34,7 +34,7 @@ with archive(web) as z:
     z.write(ROOT/'play.html','index.html')
     z.write(ROOT/'ASSET-CREDITS.md','ASSET-CREDITS.md')
     z.writestr('.nojekyll', b'')
-    z.writestr('DEPLOY-README.txt', 'Misteri KKN v0.9\nUntuk bermain tanpa server di laptop, buka file HTML dari paket Windows Offline terpisah.\nLetakkan index.html di akar situs bersama assets, src dan vendor.\nGunakan server HTTP dengan dukungan modul ES dan audio/mpeg. Untuk musik, ketuk menu atau tekan tombol. Jika perlu, pilih Pengaturan Suara lalu Uji Musik. Periksa izin aset lama di ASSET-CREDITS.md sebelum rilis.\n')
+    z.writestr('DEPLOY-README.txt', 'Misteri KKN v0.9.1\nUntuk bermain tanpa server di laptop, buka file HTML dari paket Windows Offline terpisah.\nLetakkan index.html di akar situs bersama assets, src dan vendor.\nGunakan server HTTP dengan dukungan modul ES dan audio/mpeg. Untuk musik, ketuk menu atau tekan tombol. Jika perlu, pilih Pengaturan → Musik dan suara → Uji Musik. Periksa izin aset lama di ASSET-CREDITS.md sebelum rilis.\n')
     for path,key in files():
         if not key.startswith(('src/','assets/','vendor/')) or key.startswith('assets/background/latar level ') or key.endswith('.m4a'):
             continue
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(web) as z:
         server.shutdown()
         server.server_close()
     message=f'PASS ZIP web CRC. HTTP local 200 and byte comparison for {len(z.namelist())} files plus root.\nPASS {refs} local module/asset paths. JS MIME, four audio/mpeg tracks and Phaser import map verified.\n'
-    (ROOT/'docs/DEPLOY-CHECK-v0.9.txt').write_text(message,encoding='utf8')
+    (ROOT/'docs/DEPLOY-CHECK-v0.9.1.txt').write_text(message,encoding='utf8')
     print(message)
 
 with archive(source) as z:

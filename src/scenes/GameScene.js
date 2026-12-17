@@ -7,12 +7,10 @@ import {FieldPack} from '../survival/FieldPack.js';
 import {preparePixels} from '../horror/PixelArt.js';
 import {HuntSystem} from '../horror/HuntSystem.js';
 import {FieldMission} from '../story/FieldMission.js';
-import {isTouch} from '../ui/MobileShell.js';
 import { Exploration } from '../world/Exploration.js';
 import Phaser from 'phaser';
 import { EnvironmentInteraction } from '../gameplay/EnvironmentInteraction.js';
 import { TouchControls } from '../ui/TouchControls.js';
-import { MovementHUD } from '../ui/MovementHUD.js';
 import { createBackground, createPlatforms, createGoal } from '../world/WorldGeometry.js';
 import Player from '../entities/Player.js';
 import Ghost from '../entities/Ghost.js';
@@ -119,9 +117,7 @@ export default class GameScene extends Phaser.Scene {
     // 12. Kamera Mengikuti Karakter Sepanjang Level
     this.setupCamera();
 
-    // 13. HUD Horor Rapi, Kompak, & Akses Cepat Pengaturan Suara
-    this.createHUD();
-    this.movementHUD = new MovementHUD(this);
+    this.fieldHUD=null;
     this.touchControls = new TouchControls(this,this.player.controls);
 
     if(this.levelConfig.exploration)this.exploration=new Exploration(this);
@@ -133,14 +129,13 @@ export default class GameScene extends Phaser.Scene {
     if(this.exploration)this.pack=new FieldPack(this);
     this.soundscape=new Soundscape(this);
     this.atmosphere=new Atmosphere(this);
-    this.fieldHUD=this.pack?new FieldHUD(this):null;
+    this.fieldHUD=new FieldHUD(this);
     if(this.session.variant==='gate'&&this.quest?.target==='verdict'&&this.session.world.state.relays===3){
       const gate=this.quest.site;
       this.player.respawn(gate.x-10,gate.y-30);this.cameras.main.centerOn(gate.x,270);this.hunt.protect(2000);
     }
     if(this.session.variant)this.exploration?.notify({replay:'Ulang bab  •  Progres utama aman.',gate:hintKeys('Panggilan terakhir  •  Tekan AKSI atau E di gerbang.'),plus:'Perjalanan+  •  Pola baru dan pengejaran lebih cepat.'}[this.session.variant]);
     this.keyMap=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
-    if(!this.exploration)this.add.text(480,30,'UJI EDITOR • TANPA SAVE',{fontSize:'13px',color:'#ffe2b4',backgroundColor:'#10191f',padding:{x:10,y:7}}).setOrigin(.5).setScrollFactor(0).setDepth(105);
     // 14. Tombol Pintas & Kontrol Level
     this.key1 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
     this.key2 = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
@@ -199,9 +194,9 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Tombol R untuk restart level manual saat sedang bermain
+    // Confirm before discarding chapter progress.
     if (Phaser.Input.Keyboard.JustDown(this.keyR) && !this.player.isDead) {
-      this.resetLevelProgress();
+      this.openPauseMenu(true);
       return;
     }
 
@@ -215,7 +210,6 @@ export default class GameScene extends Phaser.Scene {
     this.quest?.update(delta);
     if(this.isPaused)return;
     this.exploration?.update(delta);
-    this.movementHUD.update(delta);
     const cam=this.cameras.main;
     const offset=prefs.steady||this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
     cam.followOffset.x=Phaser.Math.Linear(cam.followOffset.x,-offset,.08);
@@ -589,13 +583,12 @@ export default class GameScene extends Phaser.Scene {
     if (this.isLevelCompleted || player.isDead || this.transitioning) return;
     if(this.isPaused||this.quest&&!this.quest.permitGoal())return;
     this.soundscape.dispose();this.atmosphere.finish();
-    this.fieldHUD?.root.setVisible(false);
+    this.fieldHUD?.finish();
     this.pack?.finish();this.hunt.finish();this.quest?.finish();
     this.isLevelCompleted = true;
     this.interaction.clear();
     this.touchControls?.visible(false);
     this.exploration?.finish();
-    this.movementHUD?.hide();
 
     // RATING BINTANG: hitung persentase koin & jumlah kematian pada level ini,
     // lalu simpan rating terbaik melalui SaveManager
@@ -1027,95 +1020,10 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
-  createHUD() {
-    // HUD bergaya RPG umum: panel gelap transparan, tanpa bingkai mencolok
-    this.hudRoot = this.add.container(0, 0).setScrollFactor(0).setDepth(100);
+  updateHearts(){this.fieldHUD?.vitals();}
+  updateHUD(){this.fieldHUD?.vitals();}
 
-    const panel = this.add.rectangle(14, 14, 242, 98, 0x0d121a, 0.86)
-      .setOrigin(0, 0);
-    panel.setStrokeStyle(1,0x867552,.8).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.fieldHUD?.toggle());this.hudRoot.add(panel);
-
-    // Baris 1: nyawa — hati sebanyak pengaturan kesulitan
-    this.heartIcons = [];
-    const maxLives = DifficultyManager.settings.lives;
-    for (let i = 0; i < maxLives; i++) {
-      const heart = this.add.image(32 + i * 23, 33, 'hati').setDisplaySize(22, 22);
-      this.heartIcons.push(heart);
-      this.hudRoot.add(heart);
-    }
-    this.updateHearts();
-
-    // Baris 2: ikon koin + hitungan, ikon jamu + hitungan
-    this.coinIcon = this.add.image(32, 59, 'coin').setDisplaySize(18, 16);
-    this.hudCoinText = this.add.text(46, 59, '', {
-      fontFamily: 'Georgia, serif', fontSize: '15px', color: '#e8e2cf'
-    }).setOrigin(0, 0.5);
-
-    this.jamuIcon = this.add.image(107, 59, 'jamu').setDisplaySize(14, 19);
-    this.hudJamuText = this.add.text(125, 59, '', {
-      fontFamily: 'Georgia, serif', fontSize: '15px', color: '#cfe0c6'
-    }).setOrigin(0, 0.5);
-
-    this.hudRoot.add([this.coinIcon, this.hudCoinText, this.jamuIcon, this.hudJamuText]);
-
-    // Skor & jumlah kematian: rata kanan di dalam panel HUD
-    this.hudScoreText = this.add.text(244, 33, '', {
-      fontFamily: 'Georgia, serif', fontSize: '15px', color: '#ffd76a', fontStyle: 'bold'
-    }).setOrigin(1, 0.5);
-    this.hudDeathText = this.add.text(244, 59, '', {
-      fontFamily: 'Georgia, serif', fontSize: '13px', color: '#b9b2a0'
-    }).setOrigin(1, 0.5);
-    this.hudRoot.add([this.hudScoreText, this.hudDeathText]);
-
-    // Tombol MENU di pojok kanan atas layar
-    this.menuBtn = this.add.container(0, 0).setScrollFactor(0).setDepth(102);
-    const mobile=isTouch(this);
-    const mbBg = this.add.rectangle(0, 0, 92, mobile?48:30, 0x0d121a, 0.86).setStrokeStyle(1, 0x827158);
-    const mbText = this.add.text(0, 0, mobile?'MENU':'MENU [ESC]', {
-      fontFamily: 'Georgia, serif', fontSize: mobile?'17px':'12px', color: '#e3c87f'
-    }).setOrigin(0.5);
-    this.menuBtn.add([mbBg, mbText]);
-    this.menuBtn.setSize(92, mobile?54:30);
-    this.menuBtn.setInteractive({ useHandCursor: true });
-    this.menuBtn.on('pointerover', () => mbBg.setFillStyle(0x2a2d1f, 1));
-    this.menuBtn.on('pointerout', () => mbBg.setFillStyle(0x000000, 0.45));
-    this.menuBtn.on('pointerdown', () => this.openPauseMenu());
-
-    // Posisi tombol mengikuti lebar jendela & saat resize
-    const placeMenuBtn = () => {
-      this.menuBtn.setPosition(this.scale.width - 62, mobile?38:29);
-    };
-    placeMenuBtn();
-    this.scale.on('resize', placeMenuBtn, this);
-    this.events.once('shutdown', () => this.scale.off('resize', placeMenuBtn, this));
-
-    this.updateHUD();
-  }
-
-  /** Perbarui tampilan tiga hati nyawa */
-  updateHearts() {
-    if (!this.heartIcons) return;
-    this.heartIcons.forEach((heart, i) => {
-      if (i < this.playerLives) {
-        heart.setAlpha(1).clearTint();   // hati masih penuh
-      } else {
-        heart.setAlpha(0.25).setTint(0x333333); // hati sudah hilang
-      }
-    });
-  }
-
-  updateHUD() {
-    if (!this.hudScoreText) return;
-    this.hudCoinText.setText(`${this.collectedCoins}/${this.totalCoins}`);
-    this.hudJamuText.setText(`${this.collectedJamus}/${this.totalJamus}`);
-    this.hudScoreText.setText(`SKOR ${this.score}`);
-    if (this.hudDeathText) {
-      this.hudDeathText.setText(`MATI ${this.deathCount}`);
-      this.hudDeathText.setColor(this.deathCount > 0 ? '#c96a5a' : '#b9b2a0');
-    }
-  }
-
-  openPauseMenu() {
+  openPauseMenu(confirmRestart=false) {
     if (this.isPaused || this.isLevelCompleted || this.transitioning || this.player.isDead) return;
     this.isPaused = true;
     this.touchControls?.visible(false);
@@ -1123,7 +1031,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.player) this.player.setVelocity(0, 0);
     this.tweens.pauseAll();
     AudioManager.pauseMusic(); // jeda BGM, posisi lagu tetap tersimpan
-    this.scene.launch('PauseMenuScene', { returnScene: 'GameScene' });
+    this.scene.launch('PauseMenuScene', {returnScene:'GameScene',confirmRestart});
     this.scene.pause('GameScene');
   }
 

@@ -43,7 +43,7 @@ module.exports=async({game,s,p,step,shot})=>{
   act();assert.ok(!p.hidden);
   v.sanity=15;v.curse=76;step(12);snap('panic');
   assert.equal(pack.sensitivity,1.26);assert.ok(pack.edge.visible);
-  assert.ok(hunt.levelText.text.includes('32%'));
+  assert.equal(hunt.status.noise,32);s.fieldHUD.toggle();step(1);assert.equal(s.fieldHUD.numbers[2].text,'32%');s.fieldHUD.toggle();
   assert.ok(pack.action('craft','ruwat').ok);assert.ok(pack.action('use','ruwat').ok);
   assert.equal(v.curse,44);assert.equal(pack.sensitivity,1.13);
   assert.ok(pack.action('use','wedang').ok);assert.ok(!pack.edge.visible);

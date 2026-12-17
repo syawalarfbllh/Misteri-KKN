@@ -1,4 +1,4 @@
-import {hintKeys} from '../ui/Preferences.js';
+import {promptFor} from '../ui/MovementHUD.js';
 import { traversalLayout, intersects, findLedge } from './TraversalLayout.js';
 import { MOVEMENT } from './MovementController.js';
 /** Scene adapter for traversal. These props are reset on restart, not saved. */
@@ -19,7 +19,10 @@ export class EnvironmentInteraction {
       for(const x of [-16,14])for(const y of [-15,13]){detail.fillStyle(0x281d1c);detail.fillRect(x,y,3,3);}
       this.crateMark=detail;
     }
-    this.prompt=scene.add.text(0,0,'',{fontFamily:'Arial',fontSize:'13px',color:'#f3e6c9',backgroundColor:'#131b17',padding:{x:7,y:4}}).setOrigin(.5,1).setDepth(20);
+    this.prompt=scene.add.text(0,0,'',{fontFamily:'Arial, DejaVu Sans, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#f3e6c9',backgroundColor:'#131b17',padding:{x:10,y:8}}).setOrigin(.5,1).setDepth(20);
+    this.prompt.setInteractive?.({useHandCursor:true}).on('pointerdown',()=>{
+      if(this.prompt.visible&&this.canTap&&!scene.isPaused)this.player.controls.tapped.add('action');
+    });
     this.prompt.setVisible(false);
   }
   props(){return [...this.scene.platforms.getChildren(),...(this.crate?[this.crate]:[])];}
@@ -33,9 +36,17 @@ export class EnvironmentInteraction {
   clear(){this.active=null;this.ledge=null;this.grabSide=0;this.player.hidden=false;this.setGravity(true);this.player.visual?.setVisible(true);this.prompt?.setVisible(false);}
   reset(){this.clear();this.lockout=200;if(this.crate)this.moveCrate(this.layout.crate.x);}
   moveCrate(x){this.crate.setX(x);this.crate.body.updateFromGameObject();this.crateMark.setX(x);}
-  offer(text){this.prompt.setText(hintKeys(text));
+  offer(text){
+    const {line,action}=promptFor(text,this.scene.touchControls?.enabled);
+    if(this.prompt.text!==line)this.prompt.setText(line);
+    if(this.canTap!==action){
+      this.canTap=action;
+      if(this.prompt.input)this.prompt.input.enabled=action;
+      this.prompt.setBackgroundColor?.(action?'#163f36':'#101d26');
+    }
     const cam=this.scene.cameras.main,margin=this.prompt.width/2+6;
-    this.prompt.setPosition(Math.max(cam.scrollX+margin,Math.min(cam.scrollX+cam.width-margin,this.player.x)),this.player.y-43).setVisible(true);}
+    this.prompt.setPosition(Math.max(cam.scrollX+margin,Math.min(cam.scrollX+cam.width-margin,this.player.x)),this.player.y-43).setVisible(true);
+  }
   update(input,dt){
     const p=this.player,b=p.body,dir=Number(!!input.right)-Number(!!input.left),grounded=b.blocked.down||b.touching.down;
     this.prompt.setVisible(false);this.lockout=Math.max(0,this.lockout-dt);

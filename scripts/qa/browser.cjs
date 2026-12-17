@@ -25,14 +25,14 @@ async function test(browser,url,touch,full=true){
  console.log('START',touch?'touch':'desktop',url.split('/').pop());
  try{
    await page.goto(url);await active('TitleScene');await snap('menu');
-   assert.ok(await page.evaluate(()=>document.title.includes('v0.9')));
+   assert.ok(await page.evaluate(()=>document.title.includes('v0.9.1')));
    if(!full){assert.deepEqual(errors,[]);return}
    if(!touch){
      await page.keyboard.press('f');await page.waitForTimeout(340);
      console.log('fullscreen',await page.evaluate(()=>!!document.fullscreenElement));
      if(await page.evaluate(()=>!!document.fullscreenElement)){await page.keyboard.press('f');await page.waitForTimeout(220)}
    }
-   if(touch)await tap(820,405);else await page.keyboard.press('a');
+   if(touch){await tap(225,345);await tap(246,337);}else await page.keyboard.press('a');
    await active('ArchiveScene');await tap(370,112);await snap('lencana');
    const tab=()=>page.evaluate(()=>window.__PHASER_GAME__.scene.getScene('ArchiveScene').tab);
    assert.equal(await tab(),1);
@@ -52,7 +52,7 @@ async function test(browser,url,touch,full=true){
    });
    const slots=()=>page.evaluate(()=>[1,2,3].map(i=>localStorage.getItem('kkn_save_slot_v8_'+i)));
    const before=await slots();
-   await tap(820,405);await active('ArchiveScene');await tap(373,115);await snap('koleksi');
+   await page.keyboard.press('a');await active('ArchiveScene');await tap(373,115);await snap('koleksi');
    await tap(802,112);await snap('perjalanan');await tap(612,443);await tap(329,414);
    await tap(580,116);await snap('bab');await tap(686,430);await snap('konfirmasi');await tap(615,413);await active('GameScene');
    await page.waitForTimeout(950);
@@ -70,7 +70,7 @@ async function test(browser,url,touch,full=true){
    for(const i of [4,3,0,1,2])await tap(166+157*i,368);
    await active('GameScene');assert.equal((await state())[2],'goal');assert.deepEqual(await slots(),before);
    console.log('PASS radio, cancellation, five speakers, preserved slots');
-   await page.reload();await active('TitleScene');await page.waitForTimeout(380);await tap(818,405);await active('ArchiveScene');
+   await page.reload();await active('TitleScene');await page.waitForTimeout(380);await page.keyboard.press('a');await active('ArchiveScene');
    await tap(795,113);await tap(639,444);await tap(619,415);await active('GameScene');await page.waitForTimeout(600);
    assert.deepEqual((await state()).slice(0,2),['plus',1]);assert.deepEqual(await slots(),before);
    await snap('plus');console.log('PASS Perjalanan+, preserved slots');

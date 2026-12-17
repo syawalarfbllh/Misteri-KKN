@@ -1,37 +1,57 @@
-import {hintKeys} from '../ui/Preferences.js';
-export class MovementHUD {
-  constructor(scene){
-    this.scene=scene;this.root=scene.add.container(17,72).setScrollFactor(0).setDepth(102);
-    this.bg=scene.add.rectangle(0,0,236,36,0x0e1613,0).setOrigin(0);
-    this.fill=scene.add.rectangle(9,23,216,5,0x9bb981).setOrigin(0);
-    this.text=scene.add.text(9,5,'',{fontFamily:'Arial',fontSize:'11px',color:'#e3e4ca'});
-    this.root.add([this.bg,scene.add.rectangle(9,23,216,5,0x454342).setOrigin(0),this.fill,this.text]);
-    this.hint=scene.add.text(0,0,'',{fontFamily:'Arial',fontSize:'14px',color:'#eedfc2',backgroundColor:'#152018',padding:{x:10,y:6},wordWrap:{width:364},align:'center'}).setOrigin(.5,0).setScrollFactor(0).setDepth(110);
-    this.triedHide=false;
-    this.timer=0;this.hint.setVisible(scene.currentLevel===1);
-  }
-  update(dt){
-    const p=this.scene.player;const c=p.controller;
-    const labels={idle:'SIAP',walk:'JALAN',sprint:'LARI',crouch:'MERUNDUK',jump:'LOMPAT',fall:'JATUH',dodge:'HINDAR',hurt:'TERLUKA',climb:'PANJAT',ledge:'BERPEGANG',hidden:'SEMBUNYI',crate:'PEGANG PETI'};
-    this.fill.width=216*c.stamina/100;this.fill.setFillStyle(c.stamina<24?0xc37c61:0x9bb981);
-    this.text.setText('STAMINA '+Math.round(c.stamina)+'%  ·  '+(labels[p.motionState]||'SIAP'));
-    if(this.scene.currentLevel!==1)return;
-    if(p.hidden)this.triedHide=true;
-    this.timer+=dt;
+import {hintKeys,prefs} from './Preferences.js';
 
-    const {width,height}=this.scene.scale;
-    this.hint.setPosition(width/2,Math.max(194,height-75));
-    const touch=this.scene.touchControls.enabled;
-    let tip=touch?'Gunakan tombol arah. Tahan LOMPAT untuk melompat tinggi.':'A / D untuk berjalan. Tahan Spasi untuk lompat tinggi.';
-    if(p.x>155)tip=touch?'AKSI untuk memegang peti, lalu gunakan arah.':'Tekan E untuk mendorong peti atau lompat melewatinya.';
-    if(p.x>292)tip=touch?'Naik tangga dengan ▲. Cari catatan di jalur atas.':'Naiki tangga dengan W. Cari catatan di jalur atas.';
-    if(p.x>560)tip=this.triedHide?'Buka peta untuk membaca kembali catatan.':'Pondok bermata hijau adalah tempat bersembunyi.';
-    if(p.x>800)tip=touch?'Tahan ▶ dan LOMPAT sebelum patok jingga.':'Tahan D dan Spasi sebelum patok jingga.';
-    if(this.scene.quest?.target==='dimas'&&p.x<260)tip=touch?'Dekati Dimas di dekat peti dan ketuk AKSI.':'Dekati Dimas di dekat peti lalu tekan E.';
-    if(this.scene.quest?.target==='goal'&&p.x<190)tip='Bicara lagi dengan Dimas untuk menyelidiki jam gardu.';
-    this.hint.setText(hintKeys(tip));
-    // Tutorial is guidance only, never blocks progress.
-    this.hint.setVisible(this.timer<32000 && !this.scene.interaction.prompt.visible && !p.isDead && p.x<1060 && !this.scene.exploration?.toast.visible);
+// Use the same targets, clock and pit edges as the simulation.
+export function nextStep(q,playerX,goalX,practice=false){
+  let title=practice?'Capai posko di ujung jalur':'Uji jalur ke posko';
+  let target=goalX,seconds=null;
+  if(q){
+    title=q.label;
+    target=q.targetX;
+    if(q.timer)seconds=Math.ceil(q.memory.remaining/1000);
+    if(q.target==='rewind')title='Buka jurnal untuk putar waktu';
+    if(q.target==='dimas'&&!q.memory.heard)title='Temui Dimas di dekat peti';
   }
-  hide(){this.hint.setVisible(false);}
+  const dx=target==null?0:target-playerX;
+  const direction=Math.abs(dx)<=38?0:Math.sign(dx);
+  return {title,direction,seconds};
+}
+export function remaining(n){
+  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+}
+export function movementHint(s){
+  const p=s.player,q=s.quest,touch=s.touchControls.enabled,x=p.x;
+  if(s.interaction.prompt.visible||p.isDead||p.hidden||s.exploration?.toast.visible)return '';
+  const ground=p.body.blocked.down||p.body.touching.down;
+  const dir=p.controller.facing;
+  const i=s.geometry.pits.findIndex(g=>dir>0?g.left-x>0&&g.left-x<166:x-g.right>0&&x-g.right<166);
+  if(ground&&i>=0&&!(i===s.levelConfig.exploration?.crossing&&s.session.world.state.bridgeOpen)){
+    if(p.body.bottom>=s.geometry.pits[i].leftY-24)
+      return touch?'Tahan arah dan LOMPAT sebelum patok jingga.':hintKeys('Tahan '+(dir<0?'A':'D')+' + Spasi sebelum patok jingga.');
+  }
+  if(q?.target==='rewind')return touch?'Ketuk misi di atas, lalu pilih putar waktu.':'Tekan J, lalu pilih putar waktu.';
+  if(s.currentLevel!==1||!ground)return '';
+  if(q?.target==='dimas'){
+    if(x<111)return touch?'Tahan ▶ untuk mendekati Dimas.':hintKeys('Tahan D atau → untuk mendekati Dimas.');
+    if(x>187)return touch?'Kembali ke Dimas di kiri.':hintKeys('Tahan A atau ← untuk kembali ke Dimas.');
+  }
+  if(x<160&&!q)return touch?'Tahan ▶ untuk berjalan.':'Gunakan '+hintKeys('A dan D')+' untuk berjalan.';
+  if(x>=160&&x<249)return touch?'Lompati peti dengan ▶ dan LOMPAT.':hintKeys('Tahan D dan tekan Spasi untuk melompati peti.');
+  if(x>=249&&x<356)return touch?'Gunakan NAIK di tangga untuk mencari catatan.':hintKeys('Tekan W di tangga untuk mencari catatan.');
+  if(x>548&&x<640)return 'Pondok bermata hijau adalah tempat berlindung.';
+  return '';
+}
+// Show only the applicable input scheme. A tap on the prompt also counts as an action.
+export function promptFor(text,touch){
+  const prefix=touch?'AKSI':hintKeys('E');
+  const cleaned=text.replace(/^\[?E \/ AKSI\]?\s*/, 'E   ');
+  if(/^(E|AKSI)\s/.test(cleaned)){
+    const rest=cleaned.replace(/^(E|AKSI)[\s•]+/,'');
+    return {action:true,line:prefix+'   '+(touch?rest:hintKeys(rest))};
+  }
+  const words=touch?cleaned.replace('S / ▼','TUNDUK').replace(/\bE\b/g,'AKSI'):
+    hintKeys(cleaned.replace('▲ / LOMPAT','W / Spasi'));
+  return {action:false,line:words};
+}
+export function showTools(s){
+  return !prefs.compact||!s.quest||!!s.quest.memory.kit||s.currentLevel!==1||s.player.x>210||s.hunt.light||s.hunt.cooldown>0;
 }

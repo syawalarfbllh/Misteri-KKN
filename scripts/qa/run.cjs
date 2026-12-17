@@ -11,6 +11,8 @@ function check(name,level=1,touch=false,deliver=false,branch=''){
   count++;
 }
 check('touch',1,true);
+check('navigasi');check('navigasi',1,true);
+check('sentuh');check('sentuh',1,true);
 check('senja');check('senja',1,true);
 for(const name of ['survival','surfaces','state','route','upper','maps','room']){
   for(const id of [1,2,3])check(name,id);

@@ -9,7 +9,7 @@ module.exports=async({game,s,step,shot,base})=>{
     return manager.getScene(key);
   };
   const title=start('TitleScene');
-  title.settingsBtn.emit('pointerdown');step(4);
+  title.menuEntries.find(r=>r.item.action==='settings').label.emit('pointerdown');title.menuEntries.find(r=>r.item.action==='options').label.emit('pointerdown');step(4);
   active('PreferencesScene');
   const panel=manager.getScene('PreferencesScene');
   shot('options');
@@ -24,12 +24,12 @@ module.exports=async({game,s,step,shot,base})=>{
   panel.key({key:'Escape'});step(4);active('TitleScene');
   start('GameScene',{level:1,mode:'campaign',slot:1});step(20);shot('desa');
   assert.equal(s.player.controls.keys.action.keyCode,71);
-  assert.ok(s.fieldHUD.compact&&!s.hudRoot.visible);
-  const pos=s.pack.opener.y;
+  assert.ok(s.fieldHUD.compact&&!s.fieldHUD.details.visible);
+  const pos=s.fieldHUD.buttons.pack.y;
   s.fieldHUD.toggle();step(2);
-  assert.ok(s.hudRoot.visible&&!s.fieldHUD.root.visible);
-  assert.notEqual(pos,s.pack.opener.y);
-  s.fieldHUD.toggle();assert.equal(pos,s.pack.opener.y);
+  assert.ok(s.fieldHUD.details.visible&&s.fieldHUD.root.visible);
+  assert.equal(pos,s.fieldHUD.buttons.pack.y);assert.ok(s.fieldHUD.tools.visible);
+  s.fieldHUD.toggle();assert.equal(pos,s.fieldHUD.buttons.pack.y);
   s.openPauseMenu();step(4);active('PauseMenuScene');shot('pause');
   const pause=manager.getScene('PauseMenuScene');
   pause.preferences();step(4);active('PreferencesScene');
@@ -44,7 +44,7 @@ module.exports=async({game,s,step,shot,base})=>{
   assert.match(s.soundscape.caption.text,/Bisikan/);assert.ok(s.soundscape.caption.visible);
   change({captions:false});step(2);assert.ok(!s.soundscape.caption.visible);
   change({captions:true});s.soundscape.stop();
-  s.pack.opener.emit('pointerdown');step(4);active('PackScene');shot('tas');
+  s.fieldHUD.buttons.pack.emit('pointerdown');step(4);active('PackScene');shot('tas');
   const bag=manager.getScene('PackScene');
   assert.ok(bag.capacity.text);bag.close();step(3);
   s.player.respawn(144,360);step(24);s.quest.open('dimas');step(5);active('RadioScene');shot('dimas');

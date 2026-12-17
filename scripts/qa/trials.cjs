@@ -12,7 +12,7 @@ module.exports=async({game,s,step,shot})=>{
  const old=repo.load(slot);
  sm.stop('GameScene');sm.start('TitleScene');step(45);
  const title=sm.getScene('TitleScene');snap('main');
- title.menuEntries.find(e=>e.item.action==='trials').label.emit('pointerdown');step(40);
+ title.menuEntries.find(r=>r.item.action==='more').label.emit('pointerdown');title.menuEntries.find(e=>e.item.action==='trials').label.emit('pointerdown');step(40);
  const menu=sm.getScene('TrialSelect');assert.ok(sm.isActive('TrialSelect'));snap('cards');
  menu.key({code:'ArrowLeft'});assert.equal(menu.chosen,2);
  for(let i=0;i<3;i++){

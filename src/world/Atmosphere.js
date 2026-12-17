@@ -25,28 +25,17 @@ export function frameShot(s,index){
 export function titleAir(s){
   const sky=warm(s).setPosition(717,98).setScale(2.6).setDepth(.5).setAlpha(.24);
   const g=s.add.graphics().setDepth(1.5);
-  const box=s.add.rectangle(751,267,330,96,0x091921,.9).setDepth(2).setStrokeStyle(1,0x8e7148);
-  const line=(y,t,size,color)=>s.add.text(box.x-146,y,t,{color,fontSize:size+'px',
-    fontFamily:size>16?'Georgia,serif':'Arial,sans-serif'}).setDepth(3).setOrigin(0,.5);
-  line(242,'HT 04    /    17.56',14,'#f0b975');
-  line(270,'“Itu suaraku di radio.”',20,'#fff0d1');
-  line(294,'Padahal aku belum bicara.',15,'#b9d7ce');
-  const signal=s.add.graphics().setDepth(3);
   return (ms,options)=>{
     const t=ms/1000,wind=options.steady?0:t;
     const scale=Math.max(960/s.bg.width,540/s.bg.height)*(1+.035*(1-Math.cos(wind*.23)));
     s.bg.setScale(scale).setPosition((960-s.bg.width*scale)*.69,(540-s.bg.height*scale)/2);
     sky.alpha=options.reduced ? .19:.19+.05*wave(t*.9);
-    signal.clear().fillStyle(0x9edfc2,.94);
-    for(let i=0;i<23;i++){
-      const h=2+14*Math.abs(wave(i*.47)*wave(i*2-wind*2.7));
-      signal.fillRect(787+5*i,242-h/2,2,h);
-    }
+    if(s.cover)s.cover.lamp.rotation=.05*wave(wind*1.8);
     g.clear();
     if(!options.weather)return;
     for(let i=0;i<48;i++){
       const x=392+mod(i*367-wind*(4+i%7),580),y=482-mod(i*71+wind*(3+i%4),338)+5*wave(i+wind);
-      g.fillStyle(0xffcc73,.15).fillCircle(x,y,3+i%3);
+      g.fillStyle(0xffcc73,.095).fillCircle(x,y,3+i%3);
       g.fillStyle(0xffeaac,.75).fillRect(x-1,y-1,i%2+1,2);
     }
   };

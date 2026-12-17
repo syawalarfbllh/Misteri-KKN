@@ -1,4 +1,6 @@
-# Kredit aset Misteri KKN v0.9
+# Kredit aset Misteri KKN v0.9.1
+
+- Menu v0.9.1 memadukan panorama desa yang sudah ada dengan lentera, daun, papan nama dan huruf yang digambar dalam `src/ui/TitleArt.js`. Ikon di `src/ui/Ink.js` digambar dengan Phaser. Pratinjau v0.9.1 berasal dari pengujian Canvas.
 
 - Gema Senja memakai kembali aset proyek. Kode di `src/world/Atmosphere.js` menggambar cuaca, cahaya, dedaunan dan debu. `src/utils/Soundscape.js` menyintesis angin, hujan, langkah, bisikan tanpa kata, detak dan lapisan musik. Pratinjau Tahap 9 berasal dari render Phaser dengan profil uji.
 

@@ -15,7 +15,7 @@ module.exports=async({game,s,step,shot,base})=>{
  };
  const archive=()=>{
    const title=run('TitleScene');
-   title.archiveBtn.emit('pointerdown');step(6);active('ArchiveScene');
+   title.menuEntries.find(r=>r.item.action==='more').label.emit('pointerdown');title.menuEntries.find(r=>r.item.action==='archive').label.emit('pointerdown');step(6);active('ArchiveScene');
    assert.ok(scenes.isPaused('TitleScene'));return scenes.getScene('ArchiveScene');
  };
  const menu=archive();
@@ -38,7 +38,7 @@ module.exports=async({game,s,step,shot,base})=>{
  const enter=()=>{a.handle({code:'ArrowRight'});a.handle({code:'Enter'});step(48);active('GameScene');};
  a.rows[3].fn();snap('konfirmasi');a.close();assert.equal(a.pending,null);
  a.rows[3].fn();enter();
- assert.equal(s.session.variant,'gate');assert.match(s.exploration.status.text,/Gerbang/);assert.equal(s.quest.target,'verdict');
+ assert.equal(s.session.variant,'gate');assert.match(s.exploration.modeLabel,/Gerbang/);assert.equal(s.quest.target,'verdict');
  assert.ok(Math.abs(s.player.x-12580)<46);snap('gerbang');
  s.player.controls.touch={action:true};step(3);s.player.controls.touch={};step(6);active('RadioScene');
  const radio=scenes.getScene('RadioScene');

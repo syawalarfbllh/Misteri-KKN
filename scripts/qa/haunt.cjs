@@ -12,7 +12,7 @@ module.exports=async({game,s,p,step,shot})=>{
  assert.equal(s.quest,null);
  assert.ok(hunt.safe());step(55);
  p.respawn(1620,370);p.controller.facing=-1;step(6);assert.equal(hunt.safe(),false);
- hunt.lamp.bg.emit('pointerdown');assert.ok(hunt.light);
+ s.fieldHUD.buttons.flash.emit('pointerdown');assert.ok(hunt.light);
  step(19);assert.equal(g.brain.state,'stun');assert.ok(hunt.charge<100);snap('senter');
  hunt.toggleLamp();const before=hunt.charge;step(12);assert.ok(hunt.charge>before);
  assert.ok(hunt.throwLure());assert.equal(hunt.lure.x,1770);assert.equal(hunt.throwLure(),false);

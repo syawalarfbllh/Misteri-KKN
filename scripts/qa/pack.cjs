@@ -16,7 +16,7 @@ module.exports=async({game,s,step,shot})=>{
     s.interaction.clear();s.player.respawn(x,y-32);s.cameras.main.centerOn(x,270);step(25);
   };
   const open=()=>{
-    s.pack.opener.emit('pointerdown');step(5);
+    s.fieldHUD.buttons.pack.emit('pointerdown');step(5);
     assert.ok(manager.isPaused('GameScene')&&manager.isActive('PackScene'));
     if(s.touchControls.enabled)assert.equal(s.touchControls.pad.hidden,true);
   };
@@ -47,7 +47,7 @@ module.exports=async({game,s,step,shot})=>{
   step(20);assert.equal(bag().bag.sirih,1);
   point(520);assert.ok(bag().sanity<100&&bag().curse>0);
   const value=bag().curse;
-  s.pack.quickButton.emit('pointerdown');step(10);
+  s.fieldHUD.buttons.quick.emit('pointerdown');step(10);
   assert.equal(bag().curse,value);assert.equal(bag().bag.pelita,0);
   assert.ok(bag().lamp>16500);s.hunt.toggleLamp();step(20);
   assert.equal(s.hunt.charge,100);snap('light');
