@@ -64,7 +64,7 @@ export default class TitleScene extends Phaser.Scene {
     super('TitleScene');
   }
 
-  create() {
+  create(data={}) {
     // Bangun ulang menu tiap masuk scene — daftar LANJUTKAN mengikuti ada/tidaknya save
     MENU_ITEMS = buildMenuItems();
     this.selectedIndex = 0;
@@ -166,7 +166,7 @@ export default class TitleScene extends Phaser.Scene {
         this.scene.launch('AudioSettingsScene',{returnTo:'TitleScene'});this.scene.pause();
       });
     this.keyArchive=this.input.keyboard.addKey('A');
-    this.archiveBtn=this.add.text(916,405,(isTouch()?'':'A   •   ')+'Arsip akhir cerita   '+readArchive().length+'/5',{
+    this.archiveBtn=this.add.text(916,405,(isTouch()?'':'A   •   ')+'Jejak Pulang   •   '+readArchive().length+'/5',{
       fontSize:'15px',fontFamily:'Georgia,serif',fontStyle:'bold',color:'#a7e9d2',backgroundColor:'#10272d',padding:{x:14,y:12}
     }).setOrigin(1,.5).setDepth(5).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.openArchive());
     // Footer
@@ -195,6 +195,7 @@ export default class TitleScene extends Phaser.Scene {
 
     // Responsif: tata ulang seluruh elemen saat jendela berubah
     this.layout();
+    if(data?.journal){data.journal=false;this.time.delayedCall(30,()=>this.openArchive());}
     const onResize = () => this.layout();
     this.scale.on('resize', onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', onResize, this));
@@ -388,7 +389,7 @@ export default class TitleScene extends Phaser.Scene {
     const left = 58;
     this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
     this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
-    this.titleSub.setText('PENJAGA KUTUKAN   •   v0.7').setFontSize('13px').setPosition(left+3,139);
+    this.titleSub.setText('JEJAK PULANG   •   v0.8').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
     this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 

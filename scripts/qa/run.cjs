@@ -21,7 +21,7 @@ check('campaign');
 check('campaign',2,true);
 check('campaign',1,false,true);
 check('campaign',2,true,true);
-check('story');
+check('story');check('jejak');check('jejak',1,true);
 check('investigation');
 check('investigation',1,true);
 check('campaign',1,false,false,'empty');

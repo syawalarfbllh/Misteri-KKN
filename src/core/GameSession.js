@@ -1,3 +1,4 @@
+import {variants,sideRepository} from '../story/Journey.js';
 import { nextChapter } from '../survival/Supplies.js';
 import { EventBus, EVENTS } from './EventBus.js';
 import { DebugTrace } from './DebugTrace.js';
@@ -6,8 +7,10 @@ import { GAME_MODES, validMode, validLevel, validSlot, canSaveCampaign, canEarnR
 import { saveRepository } from '../systems/SaveRepository.js';
 export class GameSession {
   constructor(data = {}, config, lives, repository = saveRepository) {
-    this.repository = repository;
     this.mode = validMode(data.mode);
+    this.variant = this.mode==='campaign'&&variants.includes(data.variant)?data.variant:null;
+    if(this.variant)repository=sideRepository(this.variant);
+    this.repository=repository;
     this.slot = validSlot(data.slot ?? repository.activeSlot);
     this.level = validLevel(data.level);
     this.bus = new EventBus();
@@ -19,7 +22,7 @@ export class GameSession {
     this.finished = false;
     this.bus.emit(EVENTS.SESSION_START, { level: this.level, mode: this.mode, slot: this.slot });
   }
-  get allowsRewards() { return canEarnRewards(this.mode); }
+  get allowsRewards() { return !this.variant && canEarnRewards(this.mode); }
   save() {
     if (!canSaveCampaign(this.mode) || this.finished) return null;
     const saved = this.repository.write(this.slot, this.world.snapshot(), this.completedLevels);
@@ -45,7 +48,7 @@ export class GameSession {
   nextData(target, score) {
     // Replaying a completed level is practice; never roll campaign progress backwards.
     const mode = this.finished && target === this.level && this.mode === GAME_MODES.CAMPAIGN ? GAME_MODES.PRACTICE : this.mode;
-    return { level: validLevel(target), score: asInt(score), mode, slot: this.slot, survival:mode===GAME_MODES.CAMPAIGN?nextChapter(this.world.state.survival):null, story:mode===GAME_MODES.CAMPAIGN?this.world.snapshot().story:null, archive: mode===GAME_MODES.CAMPAIGN?this.archive():{} };
+    return { ...(this.variant?{variant:this.variant}:{}), level: validLevel(target), score: asInt(score), mode, slot: this.slot, survival:mode===GAME_MODES.CAMPAIGN?nextChapter(this.world.state.survival):null, story:mode===GAME_MODES.CAMPAIGN?this.world.snapshot().story:null, archive: mode===GAME_MODES.CAMPAIGN?this.archive():{} };
   }
   dispose() { this.trace.dispose(); this.bus.clear(); }
 }

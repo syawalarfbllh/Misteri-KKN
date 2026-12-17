@@ -50,6 +50,8 @@ module.exports=async({game,s,step,shot,base})=>{
  pick(3);key('Digit2');verify();key('Escape');assert.ok(scenes.isActive('RadioScene'));
  radio.key({code:'Escape'});step(28);assert.equal(s.quest.target,'verdict');assert.ok(!s.quest.permitGoal());
  s.saveProgress();start(3,s.session.repository.load(3));move(12580);tap('verdict');pick(1);
+ const call=scenes.getScene('CallScene');assert.ok(scenes.isActive('CallScene'));
+ for(const i of [3,4]){call.tiles[i].tile.emit('pointerdown');step(6);}
  assert.equal(s.quest.memory.file.end,'off');assert.ok(s.quest.permitGoal());assert.ok(!s.pack.canDeliver());
  // Restore prepared evidence and test every card, detail and keyboard path.
  const saved=s.session.repository.load(3);saved.story.file={proof:[0,1,2],jobs:['shared','shared','shared']};

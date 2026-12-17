@@ -1,3 +1,4 @@
+import {bossMedal,medals} from '../story/Journey.js';
 import Phaser from 'phaser';
 import {Trial,BOOK,FLOOR} from '../encounters/Trials.js';
 import {Effigy} from '../encounters/Effigy.js';
@@ -19,6 +20,8 @@ export default class TrialScene extends Phaser.Scene{
     const opt={difficulty:DifficultyManager.current,stage:pending?.stage||0,
       ally:q?.party[friends[key]].ready,curse:this.host?.pack.state.curse||0,
       seed:q?(q.memory.kit==='echo'?5:2)+(q.memory.choice==='proof'?3:0)+q.memory.loops:Math.floor(Math.random()*120)};
+    opt.plus=this.host?.session.variant==='plus';
+    this.startStage=opt.stage;this.badge=null;
     this.model=new Trial(key,opt);this.screen='';this.closing=false;
     this.faded=false;this.watched=-1;this.lastMode='';
     this.player=new Player(this,405,FLOOR-29);
@@ -94,7 +97,7 @@ export default class TrialScene extends Phaser.Scene{
       pause?'Waktu berhenti selama jeda. Lanjutkan saat kamu sudah siap.':
       t.mode==='escape'?'Rantai terakhir putus! Kabut mulai menelan jalan di belakangmu.':story);
     this.tips.setText(win?(this.campaign?'Segel sudah terbuka. Lanjutkan perjalanan dari pilar.':'Pilih lawan lain atau ulangi latihan. Progres cerita tetap sama.'):this.explain());
-    this.extra.setText(win?(this.campaign?'Bendera dan segel tersimpan.':'Waktu aktif   '+(t.total/1000).toFixed(1)+' detik'):
+    this.extra.setText(win?(this.campaign?(this.badge?'Lencana baru   •   '+this.badge:'Bendera dan segel tersimpan.'):'Waktu aktif   '+(t.total/1000).toFixed(1)+' detik'):
       t.ally&&!pause&&!fail&&t.mode!=='escape'?s.boon:keys);
     this.exit.text.setText(this.campaign?'Kembali ke pilar':'Daftar lawan');
     const action=win?(this.campaign?'Lanjutkan':'Ulangi'):fail?'Ulangi fase':pause||t.stage?'Lanjut':'Mulai';
@@ -145,7 +148,10 @@ export default class TrialScene extends Phaser.Scene{
     if(t.failed){this.overlay('lost');return;}
     if(stage!==t.stage){
       if(this.campaign)this.host.quest.seals.advance(t.key,t.stage);
-      if(t.won){AudioManager.playGoal();this.overlay('won');return;}
+      if(t.won){
+        const earned=this.campaign?bossMedal(t,this.startStage):[];
+        this.badge=medals.find(row=>row[0]===earned[0])?.[1];
+        AudioManager.playGoal();this.overlay('won');return;}
       this.setupBounds(false);
       this.watched=-1;AudioManager.playCoin();
       if(t.mode==='escape'){this.draw();this.overlay('escape');return;}

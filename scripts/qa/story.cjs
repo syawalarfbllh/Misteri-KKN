@@ -21,7 +21,7 @@ module.exports=async({game,s,step,shot,base})=>{
    const story=cleanStory({heard:true,kit:'light',loops:1,warned:true,choice:'guide',rescued:true,file:{end,naya,jobs,proof:[0,1,2],links:[0,1,2]}},3);
    const ending=go('EndingScene',{mode:'campaign',story,helped:jobs?[]:[1,2,3]});
    assert.equal(ending.outcome,id);
-   inspect(ending,0,id+'-1');inspect(ending,1,id+'-2');
+   inspect(ending,0,id+'-1');inspect(ending,1,id+'-2');inspect(ending,2,id+'-3');assert.equal(ending.slides.length,4);
  }
  assert.equal(readArchive().length,5);
  const title=go('TitleScene');title.archiveBtn.emit('pointerdown');step(5);

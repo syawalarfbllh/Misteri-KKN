@@ -193,8 +193,23 @@ module.exports=async({game,s,step,shot})=>{
    tap('tab1');snap('party');tap('tab2');snap('history');
    tap('close');assert.ok(game.scene.isActive('RadioScene'));
    assert.ok(game.scene.isPaused('GameScene'));assert.equal(radio().site,'verdict');
-   snap('complete');pick(2);assert.equal(s.quest.memory.file.end,'names');
+   snap('complete');pick(2);
  }else pick(['rope','alone'].includes(alt)?1:0);
+ const call=game.scene.getScene('CallScene');
+ assert.ok(game.scene.isActive('CallScene'));assert.equal(s.quest.memory.file.end,null);
+ snap('panggilan');
+ const seq=investigate?[4,3,0,1,2]:['rope','alone'].includes(alt)?[2,3,4]:[3,4];
+ call.key({code:'Digit1'});step(4);
+ assert.equal(call.call.index,0);
+ call.key({code:'Escape'});step(6);
+ assert.ok(game.scene.isActive('RadioScene'));assert.equal(s.quest.memory.file.end,null);
+ pick(seq.length===5?2:seq.length===3?1:0);
+ for(const i of seq){
+   if(s.touchControls.enabled)call.tiles[i].tile.emit('pointerdown');
+   else call.key({code:'Digit'+(i+1)});
+   step(6);
+ }
+ assert.ok(game.scene.isActive('GameScene'));assert.equal(s.quest.memory.file.end,investigate?'names':seq.length===3?'bait':'off');
  assert.equal(s.quest.target,'goal');finish(3);
  s.goToEndingStory();step(45);assert.ok(game.scene.isActive('EndingScene'));
  assert.match(game.scene.getScene('EndingScene').slides[1].text,path?/kaset/:/tanda tangan/);

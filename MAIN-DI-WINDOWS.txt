@@ -1,14 +1,20 @@
-MISTERI KKN v0.7 | PENJAGA KUTUKAN
-17 Desember 2026
+MISTERI KKN • JEJAK PULANG  |  v0.8  |  17 Desember 2026
 
-1. Jika kamu mengunduh ZIP Windows Offline, klik kanan lalu pilih Extract All atau Ekstrak Semua.
-2. Buka file HTML bertuliskan Main-Langsung dari folder hasil ekstraksi dengan Microsoft Edge atau Google Chrome. Kalau sudah mengunduh HTML langsung, cukup buka file itu dari folder Unduhan.
-3. Klik menu untuk mengaktifkan audio. Pilih perjalanan baru untuk mencoba misi cerita. Pilih Latihan Boss untuk mencoba tiga lawan dengan angka 1, 2 atau 3. Latihan Level untuk menjelajahi medan.
-4. Tekan F untuk layar penuh. Gunakan A/D untuk bergerak, Spasi untuk melompat dan E untuk berbicara atau membuka segel.
-5. Tab membuka peta dan perjalanan cepat. J membuka misi. Gunakan angka atau klik pada teka-teki. H memberi petunjuk, R mengulang teka-teki saat panel itu terbuka. Di luar panel, R mengulang seluruh level.
-6. Agar bisa melanjutkan dari bendera, pakai file yang sama di lokasi dan profil browser yang sama. Hindari mode privat. Jika penyimpanan lokal diblokir, progres hanya bertahan selama game terbuka.
+Klik kanan ZIP dan pilih Extract All. Buka folder hasil ekstraksi.
 
-Di arena, tahan S untuk tunduk, tekan E di dekat sasaran, H untuk melihat ulang gerak bayangan dan Esc untuk jeda. Saat fokus habis, tekan Enter untuk mengulang fase.
+- Untuk paket Windows, buka index.html atau HTML bertuliskan Main-Langsung dengan Edge atau Chrome.
+- Untuk paket sumber, klik dua kali index.html. Biarkan folder windows beserta media di tempatnya.
+- Untuk paket web deploy, sajikan lewat server HTTP. Paket ini ditujukan untuk hosting.
 
-File HTML ini memuat game dan musik. Tidak ada installer, server, akun, Node.js atau internet yang diperlukan untuk memainkannya.
-ZIP Web Deploy digunakan untuk hosting. ZIP Penjaga Kutukan memuat kode sumber. Jika tautan di chat gagal, cari versi 0.7 di Library ChatGPT pada akun yang sama dan gunakan menu unduh.
+Klik sekali pada menu untuk mengaktifkan suara. Tekan F untuk layar penuh.
+Gunakan A/D untuk berjalan, S untuk menunduk, Spasi untuk melompat, Shift untuk berlari, Q untuk menghindar dan E untuk berinteraksi.
+Tekan J untuk misi, K untuk bukti, Tab untuk peta, I untuk tas dan M untuk suara.
+Tekan Esc untuk jeda. Tekan A di menu utama untuk membuka Jejak Pulang.
+
+Baru mencoba? Mulai Petualangan lalu dekati Dimas di samping peti.
+Untuk demonstrasi, pilih Latihan Boss dan tekan 1, 2 atau 3.
+Saat tiba di radio terakhir, baca pesan lalu pilih nama dengan angka 1–5 atau ketuk kartunya. Tekan Esc bila ingin mengubah keputusan sebelum jawaban terakhir.
+Perjalanan+ terbuka setelah kamu mencapai satu akhir cerita.
+
+Jika musik belum terdengar, buka Pengaturan Suara lalu pilih Uji Musik.
+Simpanan mengikuti browser dan lokasi halaman. Jangan hapus data situs jika ingin melanjutkan progres.

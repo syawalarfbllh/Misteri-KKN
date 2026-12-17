@@ -1,4 +1,4 @@
-export const BUILD_VERSION = '0.7.0';
+export const BUILD_VERSION = '0.8.0';
 export const SAVE_SCHEMA = 8;
 export const LEVEL_IDS = Object.freeze([1, 2, 3]);
 export const SLOT_IDS = Object.freeze([1, 2, 3]);

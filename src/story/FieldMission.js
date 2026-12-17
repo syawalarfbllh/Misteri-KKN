@@ -1,3 +1,4 @@
+import {bookmark} from './Journey.js';
 import {SealRoute} from './SealRoute.js';
 import {JOBS,team,fromNotes,CARDS,OBJECT_CARD} from './CaseFile.js';
 import {icon} from './Icons.js';
@@ -94,7 +95,7 @@ export class FieldMission {
   refresh(){
     this.seals.sync();
     const m=this.memory,x=this.targetX,p=this.scene.player;
-    const prefix=this.timer?clock(m):'MISI';
+    const prefix=this.timer?clock(m):({replay:'ULANG',gate:'AKHIR',plus:'KKN+'}[this.scene.session.variant]||'MISI');
     const direction=x===null?'':(this.seals.active&&this.seals.near()||Math.abs(x-p.x)<=40)?'◆':x<p.x?'←':'→';
     const value=prefix+'    '+direction+'  '+this.label+(this.scene.touchControls.enabled?'':'   [J]');
     if(this.text.text!==value)this.text.setText(value);
@@ -193,6 +194,7 @@ export class FieldMission {
       s.hunt.protect(1300);s.exploration.syncLabel();this.refresh();s.saveProgress();
       return 'home';
     }
+    if(site==='verdict'&&s.session.variant!=='gate'&&(value!=='names'||this.memory.file.links.length===3))bookmark(this.world.snapshot());
     const result=choose(this.memory,this.level,site,value);
     if(['wrong','invalid','needClues'].includes(result))return result;
     s.session.bus.emit('story:choice',{site,value,result});

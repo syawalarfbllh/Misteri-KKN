@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Misteri KKN v0.7 • Penjaga Kutukan</title>
+  <title>Misteri KKN v0.8 • Jejak Pulang</title>
   <meta name="theme-color" content="#080c13">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,15 +25,10 @@
     <div id="screen-note" role="status" hidden></div>
     <div id="rotate">Putar HP mendatar agar permainan lebih jelas.</div>
   </main>
+  <script type="importmap">{"imports":{"phaser":"./vendor/phaser-adapter.js"}}</script>
   <script>
-    if(location.protocol==='file:'){
-      const help=document.createElement('div');
-      help.style.cssText='position:fixed;inset:0;display:grid;place-content:center;background:#101a22;color:#ffe0a2;font:20px/1.6 system-ui;padding:10%;z-index:3000';
-      help.textContent='Ini halaman untuk pengembangan. Jalankan START-GAME.bat dengan Node.js dari folder proyek atau buka file Main-Langsung dari paket Windows Offline.';
-      document.body.appendChild(help);
-    }
+    if (location.protocol === 'file:') location.replace('./windows/index.html');
   </script>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
-

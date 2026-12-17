@@ -1,3 +1,4 @@
+import {reasons} from '../story/Journey.js';
 import {recordEnding} from '../story/Archive.js';
 import {endingText} from '../story/CaseFile.js';
 import {preparePixels} from '../horror/PixelArt.js';
@@ -18,7 +19,7 @@ export default class EndingScene extends Phaser.Scene {
 
   init(data = {}) {
     this.gameMode = data.mode === 'practice' ? 'practice' : 'campaign';
-    this.gameSlot = data.slot;
+    this.gameSlot = data.slot;this.variant=data.variant;
     this.story=data.story;this.helped=Array.isArray(data.helped)?data.helped:[];
     this.finalScore = data.score || 0;
     this.totalCoins = data.coins || 0;
@@ -48,7 +49,9 @@ export default class EndingScene extends Phaser.Scene {
        text:result?result.title+'   •   Bukti terhubung '+this.story.file.links.length+'/3   •   Titipan '+this.helped.length+'/3':'Hasil latihan'}
     ];
 
-    this.currentSlideIndex = 0;
+    if(result)this.slides.splice(2,0,{chapter:'EPILOG III   /   AKIBAT PILIHANMU',actorKey:'radio',actorScale:6,actorY:259,text:reasons[result.id]});
+    if(result)this.slides[3].chapter='EPILOG IV   /   CATATAN PERJALANAN';
+    this.turning=false;this.currentSlideIndex = 0;
     this.isTyping = false;
     this.fullText = '';
     this.typewriterTimer = null;
@@ -148,14 +151,15 @@ export default class EndingScene extends Phaser.Scene {
       this.handleAdvance();
     });
 
-    this.restartBtn = this.createEndingButton(140, btnY, '🔄  MAIN LAGI', '#38bdf8', 160, () => {
+    this.restartBtn = this.createEndingButton(140, btnY, this.gameMode==='campaign'?'JEJAK PULANG':'MAIN LAGI', '#38bdf8', 160, () => {
       this.restartGame();
     }).setVisible(false);
 
-    this.menuBtn = this.createEndingButton(width - 140, btnY, '🏠  MENU UTAMA', '#eab308', 160, () => {
+    this.menuBtn = this.createEndingButton(width - 140, btnY, 'MENU UTAMA', '#eab308', 160, () => {
       this.returnToTitle();
     }).setVisible(false);
 
+    this.keyExit=this.input.keyboard.addKey('ESC');this.leaving=false;
     // Keyboard Input
     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
@@ -165,8 +169,11 @@ export default class EndingScene extends Phaser.Scene {
   }
 
   update() {
+    if(this.leaving)return;
+    if(Phaser.Input.Keyboard.JustDown(this.keyExit)&&this.slides[this.currentSlideIndex]?.isStats){this.returnToTitle();return;}
     if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyEnter)) {
-      this.handleAdvance();
+      if(this.slides[this.currentSlideIndex]?.isStats&&!this.isTyping)this.restartGame();
+      else this.handleAdvance();
     }
   }
 
@@ -225,7 +232,7 @@ export default class EndingScene extends Phaser.Scene {
 
     this.headerText.setText(slide.chapter);
 
-    const dots = ['○', '○', '○'];
+    const dots = this.slides.map(()=> '○');
     dots[index] = '●';
     this.dotsText.setText(dots.join('   '));
 
@@ -234,8 +241,9 @@ export default class EndingScene extends Phaser.Scene {
       this.nextBtn.setVisible(false);
       this.restartBtn.setVisible(true);
       this.menuBtn.setVisible(true);
-      this.promptHint.setText('Perjalanan selesai. Pilihan berbeda membuka akhir yang lain.');
+      this.promptHint.setText(this.sys.game.device.input.touch?'Pilih tombol untuk melanjutkan.':this.gameMode==='campaign'?'Enter   Jejak Pulang            Esc   Menu utama':'Enter   Main lagi            Esc   Menu utama');
     } else {
+      this.nextBtn.setVisible(true);this.menuBtn.setVisible(false);this.restartBtn.setVisible(false);
       this.statsContainer.setVisible(false);
     }
 
@@ -268,21 +276,24 @@ export default class EndingScene extends Phaser.Scene {
   handleAdvance() {
     AudioManager.playButtonClick();
 
+    if(this.turning)return;
     if (this.isTyping) {
       if (this.typewriterTimer) this.typewriterTimer.remove();
       this.isTyping = false;
       this.narrativeText.setText(this.fullText);
     } else if (this.currentSlideIndex < this.slides.length - 1) {
-      this.cameras.main.fade(200, 0, 0, 0);
+      this.turning=true;this.cameras.main.fade(200, 0, 0, 0);
       this.time.delayedCall(220, () => {
         this.cameras.main.fadeIn(200, 0, 0, 0);
-        this.displaySlide(this.currentSlideIndex + 1);
+        this.turning=false;this.displaySlide(this.currentSlideIndex + 1);
       });
     }
   }
 
   restartGame() {
+    if(this.leaving)return;this.leaving=true;
     AudioManager.playButtonClick();
+    if(this.gameMode==='campaign'){this.scene.start('TitleScene',{journal:true});return;}
     this.cameras.main.fade(350, 0, 0, 0);
     this.time.delayedCall(380, () => {
       this.scene.start('GameScene', { level: 1, score: 0, mode: this.gameMode, slot: this.gameSlot });
@@ -290,6 +301,7 @@ export default class EndingScene extends Phaser.Scene {
   }
 
   returnToTitle() {
+    if(this.leaving)return;this.leaving=true;
     AudioManager.playButtonClick();
     this.cameras.main.fade(300, 0, 0, 0);
     this.time.delayedCall(320, () => {

@@ -50,11 +50,13 @@ export function reflections(stage,seed){
   return {ref,copies,column,wrong};
 }
 export class Trial {
-  constructor(key,{difficulty='normal',stage=0,seed=0,ally=false,curse=0}={}){
+  constructor(key,{difficulty='normal',stage=0,seed=0,ally=false,curse=0,plus=false}={}){
     this.key=key;this.spec=BOOK[key];this.stage=readTrial({key,stage},this.spec.level,this.spec.seal).stage;
+    this.plus=plus;if(plus)seed+=7;
     this.seed=Math.abs(Math.floor(seed))%120;this.ally=ally;
     this.limit={easy:5,normal:3,hard:2}[difficulty]||3;
     this.speed={easy:.80,normal:1,hard:1.14}[difficulty]||1;
+    if(this.plus)this.speed*=1.10;
     this.pressure=clamp(curse,0,100)/100;this.total=0;this.hits=0;this.retries=0;
     this.life=this.limit;this.won=false;this.failed=false;this.setup();
   }
@@ -62,7 +64,7 @@ export class Trial {
     this.clock=0;this.notice='';this.noteMs=0;this.shield=0;this.noise=0;
     this.stepIndex=0;this.pattern=0;this.targetX=0;this.outcome='';
     if(this.key==='forest'){
-      this.bell=[2,0,1][this.stage];this.phase('wake',1800);
+      this.bell=(this.plus?[0,2,1]:[2,0,1])[this.stage];this.phase('wake',1800);
     }else if(this.key==='mirror'){
       this.clones=reflections(this.stage,this.seed);this.replay();
     }else if(this.stage===3){
@@ -139,7 +141,7 @@ export class Trial {
   }
   defend(p){
     if(this.mode==='ready'&&!this.left){
-      this.attack=plans[this.stage][this.pattern];this.targetX=p.x;
+      this.attack=(this.plus?[...plans[this.stage]].reverse():plans[this.stage])[this.pattern];this.targetX=p.x;
       this.phase('warning',this.attack==='roots'?1730:1850);return;
     }
     if(this.mode==='warning'&&!this.left){

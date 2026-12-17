@@ -1,3 +1,4 @@
+import CallScene from './scenes/CallScene.js';
 import TrialScene from './scenes/TrialScene.js';
 import TrialSelect from './scenes/TrialSelect.js';
 import SealScene from './scenes/SealScene.js';
@@ -53,6 +54,7 @@ export const GameConfig = {
     LevelEditorScene, // editor level (dev)
     TrialSelect,
     TrialScene,
+    CallScene,
     SealScene,
     SecretRoom,
     RadioScene,
