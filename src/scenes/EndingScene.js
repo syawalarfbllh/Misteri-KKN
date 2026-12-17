@@ -1,3 +1,6 @@
+import {recordEnding} from '../story/Archive.js';
+import {endingText} from '../story/CaseFile.js';
+import {preparePixels} from '../horror/PixelArt.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 import SaveManager from '../utils/SaveManager.js';
@@ -16,7 +19,7 @@ export default class EndingScene extends Phaser.Scene {
   init(data = {}) {
     this.gameMode = data.mode === 'practice' ? 'practice' : 'campaign';
     this.gameSlot = data.slot;
-    this.story=data.story;this.helped=data.helped??0;
+    this.story=data.story;this.helped=Array.isArray(data.helped)?data.helped:[];
     this.finalScore = data.score || 0;
     this.totalCoins = data.coins || 0;
     this.totalJamus = data.jamus || 0;
@@ -32,38 +35,19 @@ export default class EndingScene extends Phaser.Scene {
     });
 
     // 2. Daftar Adegan Cerita Penutup (3 Bab Penutup)
-    this.slides = [
-      {
-        chapter: 'EPILOG I • FAJAR MENYINGSING DI POSKO KKN',
-        actorKey: 'posko',
-        actorScale: 0.17,
-        actorY: 275,
-        text: 'Setelah perjuangan panjang menembus kegelapan desa keramat, langkah kakimu akhirnya tiba di depan pintu POSKO UTAMA KKN!\n\nSaat sinar mentari fajar merekah di ufuk timur, kabut tebal dan aura mistis perlahan sirna. Suara bisikan gaib dan teror kuntilanak pun lenyap tertelan bumi.'
-      },
-      {
-        chapter: 'EPILOG II • KELOMPOK KKN SELAMAT BERSATU',
-        actorKey: 'player',
-        actorScale: 0.17,
-        actorY: 270,
-        text: this.story?.rescued
-          ? this.story.choice==='proof'
-            ? 'Naya dan Dimas menunggu di posko. Di kaset itu, ada suara Rangga yang lain. Suara itu masih menghitung mundur menuju pukul enam. Naya menyimpan kasetnya sebagai bukti.'
-            : 'Teras posko berkedip. Naya membalas tanda dari balik pintu. Dimas mengeluarkan daftar hadir dan Naya membubuhkan tanda tangannya. Akhirnya lengkap. Lima nama, lima tanda tangan.'
-          : 'Pintu posko terbuka lebar. Seluruh rekan mahasiswa KKN menyambutmu dengan penuh kelegaan dan rasa haru.\n\nBerkat botol jamu tolak bala dan bekal yang kamu kumpulkan sepanjang perjalanan, seluruh regu berhasil selamat melewati malam paling mencekam dalam sejarah KKN!'
-      },
-      {
-        chapter: 'EPILOG III • LAPORAN AKHIR & PENGHARGAAN MAHASISWA',
-        actorKey: 'coin',
-        actorScale: 0.12,
-        actorY: 270,
-        isStats: true,
-        text: 'Misi KKN telah selesai dengan sukses gilang-gemilang! Berikut adalah rekapitulasi pencapaian petualanganmu:'
-      }
+    preparePixels(this);
+    const result=this.gameMode==='campaign'&&this.story?.file?.end?endingText(this.story,this.helped):null;
+    this.outcome=result?.id;
+    if(result)recordEnding(result.id);
+    this.slides=[
+      {chapter:'EPILOG I   /   '+(result?.title.toUpperCase()||'DI POSKO'),actorKey:'posko',actorY:265,actorScale:.17,
+       text:result?.intro||'Rangga tiba di posko. Perjalanan latihan selesai. Masuk ke petualangan untuk menentukan nasib regu.'},
+      {chapter:'EPILOG II   /   SETELAH LONCENG',actorKey:result?.id==='alone'?'radio':'naya',actorY:273,actorScale:7,
+       text:result?.last||'Di atas meja ada sebuah radio. Seseorang memanggil nama Naya. Suara itu mirip suaramu sendiri.'},
+      {chapter:'EPILOG III   /   CATATAN PERJALANAN',actorKey:'coin',actorScale:.12,actorY:270,isStats:true,
+       text:result?result.title+'   •   Bukti terhubung '+this.story.file.links.length+'/3   •   Titipan '+this.helped.length+'/3':'Hasil latihan'}
     ];
 
-    if(this.gameMode==='campaign'&&this.helped===3&&this.story?.rescued){
-      this.slides[1].text+='\n\nDi dekat radio tergeletak pesan dari Dimas, Sinta dan Bayu. “Tiga bendera, tiga bekal. Kami sampai karena kamu.”';
-    }
     this.currentSlideIndex = 0;
     this.isTyping = false;
     this.fullText = '';
@@ -127,9 +111,9 @@ export default class EndingScene extends Phaser.Scene {
 
     // Teks Narasi
     this.narrativeText = this.add.text(boxX - boxW / 2 + 30, boxY - boxH / 2 + 45, '', {
-      fontSize: '14px',
+      fontSize: '16px',
       color: '#e2e8f0',
-      lineSpacing: 8,
+      lineSpacing: 4,
       fontFamily: 'sans-serif',
       wordWrap: { width: boxW - 60 }
     }).setDepth(17);
@@ -250,7 +234,7 @@ export default class EndingScene extends Phaser.Scene {
       this.nextBtn.setVisible(false);
       this.restartBtn.setVisible(true);
       this.menuBtn.setVisible(true);
-      this.promptHint.setText('Selamat! Kamu telah menyelesaikan seluruh petualangan Misteri KKN.');
+      this.promptHint.setText('Perjalanan selesai. Pilihan berbeda membuka akhir yang lain.');
     } else {
       this.statsContainer.setVisible(false);
     }

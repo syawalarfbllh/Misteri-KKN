@@ -614,7 +614,11 @@ export default class GameScene extends Phaser.Scene {
 
     const isFinalLevel = this.currentLevel >= 3;
     const title = isFinalLevel ? 'PERJALANAN TUNTAS' : `${this.levelConfig.title} SELESAI`;
-    const message = this.exploration
+    const message = this.quest ? [
+      '', 'Naya ada di hutan. Cari radio di rumah tua.',
+      'Di gerbang candi, ulangi tanda Naya. '+(this.quest.memory.choice==='proof'?'Putar kaset.':'Nyalakan lampu.'),
+      'Radio terdiam. Lihat siapa yang berhasil pulang.'
+    ][this.currentLevel] : this.exploration
       ? ('Catatan '+this.session.world.state.pages.length+'/3   •   Area '+this.session.world.state.zones.length+'/3   •   Jembatan '+(this.session.world.state.bridgeOpen?'terbuka':'belum dibuka'))
       : isFinalLevel
       ? 'Kamu berhasil menembus seluruh misteri dan tiba di Posko Utama KKN.'
@@ -794,7 +798,7 @@ export default class GameScene extends Phaser.Scene {
       this.scene.start('EndingScene', {
         score: this.score,
         story: this.session.world.snapshot().story,
-        helped:this.session.world.state.survival.helped.length,
+        helped:[...(this.session.world.state.story.file.end?this.session.world.state.story.file.returned:this.session.world.state.survival.helped)],
         coins: this.collectedCoins,
         jamus: this.collectedJamus,
         mode: this.session.mode,

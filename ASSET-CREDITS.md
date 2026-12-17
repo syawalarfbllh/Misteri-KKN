@@ -1,4 +1,8 @@
-# Kredit aset Misteri KKN v0.5
+# Kredit aset Misteri KKN v0.6
+
+- Tahap 6 menambahkan karakter Naya, Sinta dan Bayu di `src/horror/PixelArt.js` serta ikon papan bukti di `src/story/Icons.js`. Gambar dibuat dengan kode Canvas dan Phaser untuk proyek ini.
+- Lagu pembuka dan ketiga lagu level berasal dari KKNDES. Level 3 dikonversi dari M4A ke MP3 menggunakan FFmpeg dengan penguatan 4 dB. M4A asli tetap disimpan di source. Konversi format tidak mengubah kepemilikan atau izin distribusi.
+- Melodi cadangan 16 detik di `src/utils/Soundtrack.js` dan ketukan sandi di `src/scenes/RadioScene.js` disusun secara terprogram untuk game ini.
 
 - Ikon enam racikan, empat bahan, tas dan besek digambar per piksel di `src/survival/FieldArt.js`. Kabut merah, penanda jalur dan efek bekal digambar oleh Phaser. Versi ini memakai kembali panorama, karakter dan audio dari versi sebelumnya.
 

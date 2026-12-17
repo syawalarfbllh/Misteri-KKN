@@ -6,7 +6,7 @@ import AudioManager from '../utils/AudioManager.js';
 export default class RadioScene extends Phaser.Scene {
   constructor(){super('RadioScene');}
   create({site}){
-    this.scene.bringToTop();this.site=site;this.closing=false;
+    this.scene.bringToTop();this.site=site;this.closing=false;this.covered=false;
     this.host=this.scene.get('GameScene');this.mission=this.host.quest;
     this.touch=this.host.touchControls.enabled;
     const memory=this.mission.memory;
@@ -28,6 +28,9 @@ export default class RadioScene extends Phaser.Scene {
     box(186,333,214,1,0x987747);
     this.speaker=text(186,357,'',20,'#ffe3a0','Georgia,serif').setOrigin(.5);
     this.meter=this.add.graphics();
+    this.replay=box(186,399,205,44,0x284c49,0x82c5b4).setInteractive({useHandCursor:true})
+      .on('pointerdown',()=>this.knock());
+    this.replayText=text(186,399,this.touch?'Dengar sandi':'Dengar sandi  [U]',15,'#b2f4d3').setOrigin(.5);
     text(186,443,'KANAL  04     •     KKN',12,'#99d3c7').setOrigin(.5);
     text(340,94,'SINYAL  /  PUTARAN '+String(memory.loops+1).padStart(2,'0')+'      '+(this.mission.timer?clock(memory):'HT 04'),13,'#95d9c2');
     const btn=box(836,95,104,38,0x202f34,0x54696a).setInteractive({useHandCursor:true});
@@ -51,21 +54,47 @@ export default class RadioScene extends Phaser.Scene {
   }
   renderPage(site){
     this.site=site;
-    const page=this.page=dialogue(this.mission.memory,this.mission.level,site);
+    const playCode=site==='tower'||site==='journal'&&this.mission.memory.heard&&!this.mission.memory.choice;
+    this.replay.setVisible(playCode);this.replayText.setVisible(playCode);this.meter.setVisible(!playCode);
+    if(playCode&&site==='tower')this.knock();
+    else if(site==='gate')AudioManager.playTone(235,'triangle',.65,.14,.001,73);
+    const page=this.page=dialogue(this.mission.memory,this.mission.level,site,this.host.session.world.state.survival.helped);
     if(site==='journal'&&this.mission.canReturn()){
       page.options.unshift(['home','Kembali ke Dimas di awal desa']);
     }
-    this.actor.setTexture(site==='dimas'?'dimas':'radio').setScale(site==='dimas'?6:7);
+    const actor=page.actor||(site==='dimas'?'dimas':'radio');
+    this.actor.setTexture(actor).setScale(actor==='radio'?7:6);
+    this.feedback.setColor('#b5c8c7');
     this.title.setText(page.title);this.speaker.setText(page.name);
     this.bodyText.setText(page.text).setFontSize(17);
     while(this.bodyText.height>129&&parseInt(this.bodyText.style.fontSize)>14)this.bodyText.setFontSize(parseInt(this.bodyText.style.fontSize)-1);
     this.rows.forEach(({bg,index,label},i)=>{
       const choice=page.options[i];
       for(const o of [bg,index,label])o.setVisible(Boolean(choice));
-      if(choice)label.setText(choice[1]);
+      if(choice){label.setFontSize(16).setText(choice[1]);if(label.width>490)label.setFontSize(14);}
     });
     this.feedback.setText(this.touch?'Ketuk jawaban untuk memilih.':'Pilih 1–3 atau gunakan panah dan Enter.');
     this.select(0);
+  }
+  knock(){
+    if(this.knocking||!this.replay.visible)return;
+    this.knocking=true;
+    const code=CODES[codeIndex(this.mission.memory)].split(' · ').map(Number);
+    let offset=0;
+    for(const n of code){
+      for(let j=1;j<=n;j++){
+        this.time.delayedCall(offset,()=>{
+          this.replayText.setText('●  '.repeat(j).trim());
+          AudioManager.playTone(490,'triangle',.14,.27,.001,170);
+        });
+        offset+=220;
+      }
+      this.time.delayedCall(offset+50,()=>this.replayText.setText('·'));
+      offset+=420;
+    }
+    this.time.delayedCall(offset,()=>{
+      this.knocking=false;this.replayText.setText(this.touch?'Dengar sandi':'Dengar sandi  [U]');
+    });
   }
   select(i){
     if(!this.page.options[i])return;
@@ -73,11 +102,16 @@ export default class RadioScene extends Phaser.Scene {
     this.rows.forEach(({bg},n)=>bg.setFillStyle(n===i?0x2e4948:0x1c292f).setStrokeStyle(1,n===i?0xe9bb6d:0x405255));
   }
   pick(i){
-    if(this.closing||!this.page.options[i])return;
+    if(this.closing||this.covered||!this.page.options[i])return;
     const [value]=this.page.options[i];
     if(value==='close'){this.close();return;}
     if((this.site==='guide'&&value==='journal')||(this.site==='journal'&&value==='guide')){this.renderPage(value);return;}
     const result=this.mission.act(this.site,value);
+    if(result==='choice'){this.renderPage('naya');return;}
+    if(result==='rescue'){this.renderPage('verdict');return;}
+    if(result==='needClues'){
+      this.covered=true;this.scene.launch('CaseScene',{radio:true});this.scene.pause();return;
+    }
     if(result==='wrong'){
       const m=this.mission.memory;
       this.feedback.setText(this.site==='dimas'?'Dimas menggeleng. Catatanmu berbunyi   '+CODES[codeIndex(m)]:
@@ -87,9 +121,10 @@ export default class RadioScene extends Phaser.Scene {
     if(result!=='invalid')this.close();
   }
   key(event){
-    if(event.repeat||this.closing)return;
+    if(event.repeat||this.closing||this.covered)return;
     const k=event.code,n=this.page.options.length;
     if(k==='Escape'||k==='KeyJ')this.close();
+    else if(k==='KeyU')this.knock();
     else if(k==='ArrowDown'||k==='KeyS')this.select((this.index+1)%n);
     else if(k==='ArrowUp'||k==='KeyW')this.select((this.index+n-1)%n);
     else if(k==='Enter'||k==='Space')this.pick(this.index);

@@ -3,9 +3,9 @@ const {spawnSync}=require('node:child_process');
 const path=require('node:path');
 const cwd=path.resolve(__dirname,'../..');
 let count=0;
-function check(name,level=1,touch=false,deliver=false){
-  console.log('###',name,level,touch?'touch':'desktop',deliver?'all deliveries':'');
-  const env={...process.env,LVL:String(level),TOUCH:touch?'1':'',DONATE:deliver?'1':''};
+function check(name,level=1,touch=false,deliver=false,branch=''){
+  console.log('###',name,level,touch?'touch':'desktop',deliver?'all deliveries':'',branch);
+  const env={...process.env,LVL:String(level),TOUCH:touch?'1':'',DONATE:deliver?'1':'',INVESTIGATE:branch==='together'?'1':'',ALT:branch==='together'?'':branch};
   const test=spawnSync(process.execPath,['scripts/qa/phaser.cjs','scripts/qa/'+name+'.cjs'],{cwd,env,stdio:'inherit'});
   if(test.status!==0)throw test.error||Error('Failed '+name+' L'+level+' '+(test.signal||test.status));
   count++;
@@ -20,4 +20,12 @@ check('campaign');
 check('campaign',2,true);
 check('campaign',1,false,true);
 check('campaign',2,true,true);
+check('story');
+check('investigation');
+check('investigation',1,true);
+check('campaign',1,false,false,'empty');
+check('campaign',2,true,false,'alone');
+check('campaign',1,false,false,'rope');
+check('campaign',1,false,true,'together');
+check('campaign',2,true,true,'together');
 console.log('PASS',count,'scenarios');

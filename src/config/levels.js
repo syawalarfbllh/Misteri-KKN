@@ -45,9 +45,9 @@ export const LEVEL_CONFIGS={
     coins:[302,[0,23],[2,-20],913,1290,[3,22],[4,-36],[5,-42],2460,[6],[8,-20],3080,[9,18],[11],4265,[12,-32]],
     tonics:[[0,-28],[3,-32], [6,-45], [9,-26],[12,28]],
     pages:[
-      [[1],'Daftar hadir','Lima nama tertulis di sini. Kenapa hanya ada empat tanda tangan?','Naiki tangga di dekat peti, lalu lompat ke loteng.'],
-      [[4,26],'Pesan Naya','Aku naik ke gardu untuk mencari sinyal. Tuas di sebelah kanan menurunkan jembatan.','Lihat loteng di atas patroli pertama.'],
-      [[10],'Jejak di lumpur','Jejak kaki Naya menuju hutan. Sandalnya masih di tepi sawah.','Periksa gardu tinggi sesudah bendera ketiga.']
+      [[1],'Daftar hadir','Jam gardu mati tepat saat Naya belum menandatangani daftar hadir.','Naiki tangga di dekat peti, lalu lompat ke loteng.'],
+      [[4,26],'Pesan Naya','Di balik jam tertulis “Empat menit untuk mencari yang tertinggal.” Tuas di kanan membuka jembatan.','Lihat loteng di atas patroli pertama.'],
+      [[10],'Jejak di lumpur','Jejak Naya menuju hutan. Jarum jam di pematang juga berhenti di 17.56.','Periksa gardu tinggi sesudah bendera ketiga.']
     ],
     lever:[5,34],crossing:1,crawl:7,hiding:[705,1458,2588,3810,4376],
     landmarks:[[24,'lamp'],[892,'fence'],[1140,'lamp'],[2010,'lamp'],[2300,'fence'],[3030,'rice'],[3350,'rice'],[3940,'lamp'],[4230,'rice'],[4570,'lamp']]
@@ -64,9 +64,9 @@ export const LEVEL_CONFIGS={
     coins:[290,[0,24],748,1034,[2], [3,-32],[4],1990,[5,28],[6,-42], [7,-28],2940,[9,-30],3363,[10,24],[12],4414,[13,-24]],
     tonics:[[0,-24],[2,-40],[5,-26],[9,28],[10,-26],[13,24]],
     pages:[
-      [[1],'Sobekan peta','Hanya satu pohon yang selalu menghadap bulan. Di bawahnya ada kain merah.','Cari cabang tertinggi sebelum jurang pertama.'],
-      [[6,26],'Buku tamu','Nama kelompok kita tercatat di rumah ini, dua puluh tahun lalu.','Intip bagian atas rumah panggung.'],
-      [[11],'Batu tanpa nama','Di balik lumut ada lambang yang sama dengan stempel surat KKN kita.','Naik ke pelataran di atas pemakaman.']
+      [[1],'Sobekan peta','Sinta menandai tempat latihan siaran. Pita kaset tersangkut di cabang pohon.','Cari cabang tertinggi sebelum jurang pertama.'],
+      [[6,26],'Buku tamu','“Jika ada yang hilang, empat menit akan terulang.” Di bawahnya terselip potongan pita.','Intip bagian atas rumah panggung.'],
+      [[11],'Batu tanpa nama','Di balik batu ada secarik kertas naskah siaran. “Naya, jangan ke rumah tua sendirian.”','Naik ke pelataran di atas pemakaman.']
     ],
     lever:[7,22],crossing:2,hiding:[542,1195,2080,3030,3990,4550],
     landmarks:[[110,'tree'],[710,'tree'],[1020,'lamp'],[1630,'tree'],[2220,'house'],[2520,'lamp'],[2860,'tree'],[3290,'tree'],[3715,'grave'],[3830,'grave'],[4100,'grave'],[4440,'lamp']]
@@ -83,9 +83,9 @@ export const LEVEL_CONFIGS={
     coins:[292,[0,-30],734,986,[2,22],[3,-38], [4],1862,[5,-26],[6,34],[7,-24],2800,[9,-20],3138,[10,24],[12],4310,[13,-28]],
     tonics:[[0,28],[2,-26],[5,24],[9,28],[10,-30],[13,28]],
     pages:[
-      [[1],'Foto berdua','Aku dan Naya berdiri di depan posko. Di kaca, ada orang ketiga.','Periksa puncak reruntuhan di dekat pintu masuk.'],
-      [[6,-28],'Tulisan di batu','Jika ada yang memanggil dari belakang, hitung bayanganmu dahulu.','Naik ke atas ambang gerbang merah.'],
-      [[11],'Pita kaset','Suara Naya berbisik, “Rangga, tunggu aku di posko.” Lalu terdengar suaraku menjawab.','Cari undakan tertinggi di Jalan Pulang.']
+      [[1],'Foto berdua','Kami berlima berdiri di depan lima cap tangan. Di kaca ada orang keenam.','Periksa puncak reruntuhan di dekat pintu masuk.'],
+      [[6,-28],'Tulisan di batu','Panggil semua nama dalam satu tarikan napas. Gema tidak mampu melakukannya.','Naik ke atas ambang gerbang merah.'],
+      [[11],'Pita kaset','Gema gagal mengucapkan dua nama berturut-turut. Bayu melingkari lima cap tangan di peta.','Cari undakan tertinggi di Jalan Pulang.']
     ],
     lever:[7,28],crossing:2,hiding:[548,1222,2020,2900,3722,4386],
     landmarks:[[140,'gate'],[720,'lamp'],[1092,'grave'],[1580,'lamp'],[1910,'gate'],[2412,'lamp'],[2740,'grave'],[3070,'gate'],[3598,'lamp'],[4026,'grave'],[4338,'gate'],[4560,'lamp']]

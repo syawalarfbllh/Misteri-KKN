@@ -1,18 +1,25 @@
-# Misteri KKN • Bekal Terakhir
+# Misteri KKN • Suara Keenam
 
-**v0.5.0 · Tahap 5 · 16 Desember 2026**
+**v0.6.0 · Tahap 6 · 17 Desember 2026**
 
-Damar terakhir di tas bisa menyalakan pelita untuk Rangga. Di hutan, Sinta juga butuh pelita untuk menuntun Bayu pulang. Pilih kapan memakai bekal, kapan memutar lewat jalur atas dan apa yang berani kamu ambil dari besek berbenang merah.
+Setiap sore Naya memanggil empat nama di radio. Rangga biasanya menjawab dengan nama kelima, “Naya! Lengkap.” Hari ini seseorang mendahuluinya. Suaranya persis seperti Rangga. Radio Rangga masih di dalam tas.
 
-![Menu tas, biaya bahan dan efek pelita](docs/pratinjau/v0.5/pack-bag.png)
+Kamu punya empat menit waktu cerita sebelum lonceng magrib memutar waktu. Temui Dimas di peti, cari radio gardu dan dengarkan pesan Naya. Apa yang terjadi jika salah satu teman tidak ikut pulang?
 
-**Mulai Petualangan** menjalankan cerita tiga level tentang pencarian Naya. Untuk mencoba semua titipan regu, pilih slot kosong sejak desa. **Latihan Level** memungkinkan kamu mencoba racikan dan bahaya di setiap level tanpa mengubah simpanan cerita. Panduan lengkap tersedia di [Tahap 5](docs/TAHAP-5.md) dan [laporan uji](docs/TEST-REPORT-v0.5.md).
+![Papan penyelidikan Rangga](docs/pratinjau/v0.6/board.png)
 
-## Uji cepat
+## Mulai bermain
 
-1. Masuk ke desa lalu tekan **I** atau ketuk **TAS**. Pilih **Pelita** dan **Racik satu**. Bekal awal sudah cukup.
-2. Pasang pelita di pintasan. Tutup tas, lewati peti dan cari patok merah di bawah pijakan kayu. Gunakan **X** atau ketuk ikon pelita di kanan atas sebelum melewati kabut. Angka kutukan akan tetap saat pelita menyala.
-3. Dekati besek pertama, tekan **E** atau **AKSI** dan baca ketiga akibatnya. Untuk membawa isinya tanpa menambah kutukan, pilih **Putuskan ikatan**. Satu garam akan terpakai.
+- Pilih slot kosong lalu **Mulai Petualangan** untuk mengalami ketiga bab. Nama teman di atas karakter menandai percakapan. Tekan **E** atau **AKSI** saat berdiri di dekatnya.
+- Ikuti **MISI** untuk tujuan utama. Buka **BUKTI** untuk menyambungkan petunjuk, melihat kepercayaan regu atau membaca riwayat. Keduanya menghentikan hitungan waktu.
+- **Latihan Level** langsung membuka medan tanpa cerita dan tanpa mengubah perjalanan. Untuk memeriksa semua penambahan, baca [catatan Tahap 6](docs/TAHAP-6.md). [Panduan bercabang](docs/RUTE-CERITA-v0.6.md) berisi jawaban dan akhir cerita.
+- **Arsip akhir cerita** di menu utama menyimpan lima kemungkinan akhir. Judul akhir yang belum ditemukan tetap dirahasiakan. Progres tersimpan di browser yang dipakai.
+
+## Agar musik terdengar
+
+Klik, ketuk atau tekan tombol saat menu terlihat. Jika musik masih tidak terdengar, pilih **Pengaturan Suara → Uji Musik** atau tekan **U** di panel suara. Tombol ini mengaktifkan musik dan mengembalikan volume ke 65% jika sebelumnya nol. Atur volume musik dan efek secara terpisah. Di dalam game, gunakan M atau buka MENU dan pilih Pengaturan Suara.
+
+Periksa juga izin suara situs, status tab, keluaran Bluetooth dan volume media perangkat. Di beberapa HP, volume fisik mengatur kerasnya lagu. Musik berhenti saat halaman disembunyikan atau menu jeda dibuka. Jika panel suara dibuka melalui menu jeda, tombol uji dapat memutar contoh lagu selama panel aktif. Bila pemutaran MP3 gagal karena jaringan atau dekode, game mencoba memainkan melodi cadangan dan menampilkan status di panel suara.
 
 ## Cara menjalankan source
 
@@ -33,11 +40,12 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 
 ## Demo untuk dosen
 
-1. Pilih slot kosong dan **Mulai Petualangan**. Di dekat peti pertama, tekan E atau AKSI untuk bicara dengan Dimas. Pilih baterai atau pemancar. Jam desa berjalan dari 17.56. Tunjukkan bahwa waktu berhenti saat membuka tas.
-2. Ikuti uji cepat di atas. Bandingkan melintasi kabut dengan pelita dan tanpa pelita. Coba ketuk satu bahan di dalam tas saat berdiri di bendera aktif. Dua bahan sejenis dapat ditukar dengan satu bahan lain.
-3. Cari radio di bawah gardu kedua sebelum jembatan. Simpan sandinya lalu putar waktu. Tunjukkan bahwa bahan di jalan muncul kembali, isi tas tetap dan besek yang sudah dipilih menghilang. Periksa sandi di jurnal, lalu beri peringatan kepada Dimas.
-4. Dekati bendera aktif. Gunakan E atau AKSI untuk menitipkan perban kepada Dimas sebelum menuju posko. Di hutan, titipkan pelita untuk Sinta dan sepakati tanda dengan Naya lewat radio rumah tua. Di candi, titipkan tapak senyap untuk Bayu. Ulangi tanda Naya di radio gerbang sebelum jurang terakhir.
-5. Terus ke posko dan baca epilog kedua. Bandingkan dengan permainan tanpa titipan di slot lain. Gunakan [lembar uji pemain](docs/PLAYTEST-v0.5.md) untuk mencatat apakah dampak setiap pilihan mudah dipahami.
+1. Tunjukkan tombol **Uji Musik** di menu utama. Mulai petualangan. Perhatikan musik berpindah dari pembuka ke desa.
+2. Temui Dimas, pilih alat dan buka jurnal. Tunjukkan bahwa jam berhenti saat membaca. Cari radio sebelum jembatan. Dengarkan ketukan, putar waktu, lalu berikan sandi kepada Dimas.
+3. Bicara lagi dengan Dimas untuk membagi tugas. Cari jam gardu yang ditandai lingkaran hijau. Buka **BUKTI → Regu KKN** sebelum dan sesudah membagikan informasi.
+4. Di hutan, temui Sinta di dekat peti dan cari radio rumah tua. Pilih tanda khusus dengan Naya. Dengarkan tawarannya dan periksa kaset di kanan radio.
+5. Di candi, temui Bayu lalu teliti prasasti. Ulangi tanda di gerbang dan buka papan bukti dari dialog terakhir. Coba satu pasangan keliru, lalu hubungkan kartu yang menjawab pertanyaan sama. Pilih tindakan dan capai posko.
+6. Periksa **Arsip akhir cerita**. Gunakan [lembar evaluasi](docs/PLAYTEST-v0.6.md) untuk menguji pemahaman cerita, pilihan, kontrol dan audio di perangkat lain.
 
 ## Kontrol
 
@@ -55,6 +63,12 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 | B berulang, 1–3, Enter | Ketuk bahan asal, pengganti dan Tukar | Barter saat berpijak di awal rute atau bendera aktif. R kembali ke resep |
 | 1–3 di besek, Enter di titipan | Ketuk pilihan | Memutuskan tindakan. Esc atau Tutup untuk menunda |
 | J | Ketuk baris misi di atas | Jurnal misi, sandi, panduan hantu dan pilihan putar waktu saat tersedia |
+| K | BUKTI | Buka atau tutup papan bukti dan informasi anggota |
+| 1–6 atau panah dan Enter di papan | Ketuk dua kartu | Hubungkan dua petunjuk. Pilih kartu gelap untuk petunjuk lokasi |
+| Tab di papan | Ketuk nama halaman | Pindah antara Papan bukti, Regu KKN dan Riwayat |
+| U saat sandi tampil | Dengar sandi | Putar ulang ketukan. Titik pada layar mengikuti ketukan |
+| U di Pengaturan Suara | Uji Musik | Aktifkan musik dan ulangi lagu saat ini |
+| A di menu utama | Arsip akhir cerita | Buka koleksi akhir yang telah ditemukan |
 | L | SENTER | Menyalakan atau mematikan senter. Saat mati, baterai terisi kembali |
 | C | UMPAN | Menaruh pengalih suara di belakang Rangga |
 | 1–3 atau panah dan Enter | Ketuk jawaban | Memilih jawaban dalam dialog |
@@ -65,17 +79,18 @@ File HTML memakai modul ES dan perlu dibuka lewat server HTTP. Untuk mengembangk
 
 ## Publikasi web
 
-Ekstrak paket **Misteri-KKN-v0.5-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Tidak ada layanan server game atau akun yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
+Ekstrak paket **Misteri-KKN-v0.6-Web-Deploy.zip**. Tempatkan `index.html`, `assets/`, `src/`, `vendor/` dan berkas pendampingnya di direktori yang sama pada hosting statis. Bila platform menerima ZIP game HTML5, unggah ZIP web dengan `index.html` di akar. Pertahankan huruf besar dan spasi pada nama berkas. Uji hasil unggahan di browser lain. Pastikan server mengenali audio/mpeg dan sebaiknya mendukung permintaan bagian berkas MP3 (HTTP 206). Tidak ada akun game yang perlu disiapkan. Simpanan terikat pada browser, perangkat dan alamat situs.
 
 Untuk uji lokal paket web, buka terminal di folder hasil ekstrak lalu jalankan `python3 -m http.server 8080 --bind 127.0.0.1`. Buka **http://127.0.0.1:8080/**. Periksa izin aset warisan, khususnya audio, sebelum distribusi publik. Rujuk [kredit aset](ASSET-CREDITS.md).
 
 ## Dokumentasi dan pengujian
 
+- [Karakter, sistem bukti, musik dan simpanan v0.6](docs/TAHAP-6.md)
 - [Aturan bekal, kutukan, titipan dan migrasi simpanan](docs/TAHAP-5.md)
 - [AI, cerita, kontrol dan simpanan v0.4](docs/TAHAP-4.md)
 - [Perubahan, desain area dan kompatibilitas](docs/TAHAP-3.md)
-- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.5.md)
+- [Pengujian, perintah dan batas verifikasi](docs/TEST-REPORT-v0.6.md)
 - [Prompt tiga panorama baru](docs/PROMPTS-v0.3.md)
-- [Rencana desain jangka panjang](docs/DESIGN-BLUEPRINT.md) dan [README v0.4](docs/README-v0.4.md)
+- [Rencana desain jangka panjang](docs/DESIGN-BLUEPRINT.md) dan [README v0.5](docs/README-v0.5.md)
 
 Gunakan `npm test` dan `npm run check` untuk verifikasi dasar. Jalankan `python3 scripts/release.py` untuk membentuk kembali kedua ZIP di direktori sejajar dengan folder proyek. Dokumen versi sebelumnya dipertahankan sebagai riwayat.

@@ -55,7 +55,7 @@ export class FieldPack {
   }
   canDeliver(){
     const s=this.scene;
-    return Boolean(s.quest&&(s.currentLevel!==1||s.quest.memory.warned)&&this.atPost()&&s.player.x>270&&!this.state.helped.includes(s.currentLevel));
+    return Boolean(s.quest&&!s.quest.memory.file.end&&(s.currentLevel!==1||s.quest.memory.warned)&&this.atPost()&&s.player.x>270&&!this.state.helped.includes(s.currentLevel));
   }
   makeHud(){
     const s=this.scene,touch=s.touchControls.enabled;
@@ -237,7 +237,7 @@ export class FieldPack {
     const hunted=near.some(g=>['chase','warn','strike'].includes(g.brain.state));
     const before=v.curse,wasLow=frightened(v);
     advance(v,delta,{safe:s.hunt.safe(),hidden:p.hidden,aura:s.isAuraActive(),
-      hunted,near:near.length>0,miasma:danger,light:s.hunt.light});
+      guidance:s.quest?.party[1].ready,hunted,near:near.length>0,miasma:danger,light:s.hunt.light});
     if((v.curse>=40&&before<40)||(v.curse>=75&&before<75))this.notice('curse'+perception(v),'Kutukan menguat. Hantu lebih peka. Racik air ruwat.');
     if(frightened(v)&&!wasLow)this.notice('panic','Napasmu terdengar. Minum wedang atau berlindung di pondok.');
     if(this.layout.fog.some(f=>p.x>=f.left-170&&p.x<f.left-20)&&

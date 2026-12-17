@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'Misteri-KKN-v0.5'
+BASE = 'Misteri-KKN-v0.6'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', type=Path, default=ROOT.parent)
 out = parser.parse_args().out.resolve()
@@ -19,7 +19,7 @@ if ROOT == out or ROOT in out.parents:
     raise SystemExit('Pilih direktori keluaran di luar proyek.')
 out.mkdir(parents=True, exist_ok=True)
 web = out / (BASE + '-Web-Deploy.zip')
-source = out / (BASE + '-Bekal-Terakhir.zip')
+source = out / (BASE + '-Suara-Keenam.zip')
 
 def files():
     for directory in ('src','assets','vendor','docs','scripts','tests'):
@@ -34,9 +34,9 @@ with archive(web) as z:
     z.write(ROOT/'play.html','index.html')
     z.write(ROOT/'ASSET-CREDITS.md','ASSET-CREDITS.md')
     z.writestr('.nojekyll', b'')
-    z.writestr('DEPLOY-README.txt', 'Misteri KKN v0.5\nLetakkan index.html di akar situs bersama assets, src dan vendor.\nGunakan server HTTP dengan dukungan modul ES. Periksa izin aset lama di ASSET-CREDITS.md sebelum rilis.\n')
+    z.writestr('DEPLOY-README.txt', 'Misteri KKN v0.6\nLetakkan index.html di akar situs bersama assets, src dan vendor.\nGunakan server HTTP dengan dukungan modul ES dan audio/mpeg. Untuk musik, ketuk menu atau tekan tombol. Jika perlu, pilih Pengaturan Suara lalu Uji Musik. Periksa izin aset lama di ASSET-CREDITS.md sebelum rilis.\n')
     for path,key in files():
-        if not key.startswith(('src/','assets/','vendor/')) or key.startswith('assets/background/latar level '):
+        if not key.startswith(('src/','assets/','vendor/')) or key.startswith('assets/background/latar level ') or key.endswith('.m4a'):
             continue
         z.write(path,key)
 
@@ -46,6 +46,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(web) as z:
     assert z.testzip() is None
+    assert len([k for k in z.namelist() if k.endswith('.mp3')])==4
     z.extractall(temp)
     folder=Path(temp).resolve()
     assert (folder/'index.html').read_bytes()==(ROOT/'play.html').read_bytes()
@@ -67,14 +68,16 @@ with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(web) as z:
         for key in z.namelist():
             with http.open(base+urllib.parse.quote(key),timeout=10) as res:
                 assert res.status==200 and res.read()==z.read(key),key
+                if key.endswith('.mp3'):
+                    assert res.headers.get_content_type()=='audio/mpeg',key
                 if key.endswith('.js'):
                     assert 'javascript' in res.headers['Content-Type'],key
         assert http.open(base,timeout=10).read()==z.read('index.html')
     finally:
         server.shutdown()
         server.server_close()
-    message=f'PASS ZIP web CRC. HTTP local 200 and byte comparison for {len(z.namelist())} files plus root.\nPASS {refs} local module/asset paths. JS MIME and Phaser import map verified.\n'
-    (ROOT/'docs/DEPLOY-CHECK-v0.5.txt').write_text(message,encoding='utf8')
+    message=f'PASS ZIP web CRC. HTTP local 200 and byte comparison for {len(z.namelist())} files plus root.\nPASS {refs} local module/asset paths. JS MIME, four audio/mpeg tracks and Phaser import map verified.\n'
+    (ROOT/'docs/DEPLOY-CHECK-v0.6.txt').write_text(message,encoding='utf8')
     print(message)
 
 with archive(source) as z:

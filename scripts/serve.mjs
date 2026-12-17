@@ -23,8 +23,27 @@ const server = createServer(async (req,res) => {
     if (!target.startsWith(allowedRoot + sep)) { res.writeHead(403); res.end(); return; }
     const file = await stat(target);
     if (!file.isFile()) throw Error('Not a file');
-    res.writeHead(200, { 'Content-Type': types[extname(target).toLowerCase()] || 'application/octet-stream', 'Content-Length':file.size, 'Cache-Control':'no-cache', 'X-Content-Type-Options':'nosniff' });
-    if (req.method === 'HEAD') res.end(); else createReadStream(target).pipe(res);
+    const mime=types[extname(target).toLowerCase()]||'application/octet-stream';
+    const headers={'Content-Type':mime,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'};
+    const audio=mime.startsWith('audio/');
+    let start=0,end=file.size-1,status=200;
+    if(audio)headers['Accept-Ranges']='bytes';
+    if(audio&&req.headers.range){
+      const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+      if(range){
+        if(range[1])start=Number(range[1]);
+        else start=Math.max(0,file.size-Number(range[2]));
+        if(range[1]&&range[2])end=Math.min(end,Number(range[2]));
+      }
+      if(!range||start>end){
+        res.writeHead(416,{'Content-Range':'bytes */'+file.size});res.end();return;
+      }
+      status=206;
+      headers['Content-Range']='bytes '+start+'-'+end+'/'+file.size;
+    }
+    res.writeHead(status,{...headers,'Content-Length':end-start+1});
+    if(req.method==='HEAD'||file.size===0)res.end();
+    else createReadStream(target,{start,end}).on('error',()=>res.destroy()).pipe(res);
   } catch { res.writeHead(404); res.end('Not found'); }
 });
 server.on('error', error => { console.error(`Server gagal: ${error.message}. Coba port lain melalui variabel PORT.`); process.exitCode=1; });

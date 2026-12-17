@@ -1,11 +1,13 @@
 // One accelerated night. Knowledge persists. The local countdown runs only
 // between accepting the radio and warning Dimas in the village.
+import {cleanFile,decision} from './CaseFile.js';
 export const DURATION=90000;
 export const CODES=['2 · 1 · 3','3 · 2 · 1','1 · 3 · 2'];
 export const PLACES={
   dimas:{level:1,x:149,label:'Dimas',hint:'Temui Dimas di samping peti awal.'},
   tower:{level:1,x:2046,label:'Radio gardu',hint:'Periksa HT di tanah, sesudah tangga gardu kedua dan sebelum jembatan.'},
   cabin:{level:2,x:2265,label:'HT rumah tua',hint:'Periksa radio di depan rumah tua, sesudah jurang kedua.'},
+  verdict:{level:3,x:4000,label:'Keputusan',hint:'Putuskan nasib radio di gerbang. Buka BUKTI untuk menghubungkan petunjuk sebelum memilih.'},
   gate:{level:3,x:4000,label:'HT gerbang',hint:'Periksa radio di bawah pilar terakhir sebelum jurang terakhir.'}
 };
 export function cleanStory(value,level=1){
@@ -16,8 +18,10 @@ export function cleanStory(value,level=1){
   const warned=level>1||Boolean(heard&&loops>0&&v.warned===true);
   const choice=level>1&&['guide','proof'].includes(v.choice)?v.choice:level===3?'guide':null;
   const remaining=Number.isFinite(v.remaining)?Math.ceil(v.remaining):DURATION;
-  return {kit,heard,warned,loops,choice,pendingRewind:heard&&!warned&&(loops===0||v.pendingRewind===true),rescued:level===3&&v.rescued===true,
+  const state={kit,heard,warned,loops,choice,pendingRewind:heard&&!warned&&(loops===0||v.pendingRewind===true),rescued:level===3&&v.rescued===true,
     remaining:warned||!kit?DURATION:Math.max(0,Math.min(DURATION,remaining))};
+  state.file=cleanFile(v.file,state,level);
+  return state;
 }
 export const codeIndex=m=>m.kit==='echo'?1:0;
 export function objective(m,level){
@@ -26,7 +30,7 @@ export function objective(m,level){
     if(!m.kit||m.heard&&!m.pendingRewind&&m.loops>0)return 'dimas';
     return m.heard?'rewind':'tower';
   }
-  return level===2?(m.choice?'goal':'cabin'):(m.rescued?'goal':'gate');
+  return level===2?(m.choice?'goal':'cabin'):(!m.rescued?'gate':m.file.end?'goal':'verdict');
 }
 export function clock(m){
   const time=18*3600-Math.ceil(m.remaining/375);
@@ -44,20 +48,21 @@ export function rewind(m){
 export function objectiveLabel(m,level){
   const target=objective(m,level);
   return {dimas:m.heard?'Peringatkan Dimas':'Bicara dengan Dimas',tower:'Cari radio gardu',
-    rewind:'Putar waktu di jurnal',cabin:'Selidiki rumah tua',gate:'Panggil Naya',goal:'Capai posko'}[target];
+    rewind:'Putar waktu di jurnal',cabin:'Selidiki rumah tua',gate:'Panggil Naya',verdict:'Pilih di gerbang',goal:'Capai posko'}[target];
 }
 export function describe(m,level){
   const key=objective(m,level);
-  if(key==='rewind')return 'Buka jurnal dan putar waktu agar Dimas bisa mencegah Naya berangkat sendirian.';
+  if(key==='rewind')return 'Buka jurnal dan putar waktu agar Dimas sempat menyusul Naya.';
   if(key==='goal')return ['','Dimas sudah mendengar pesanmu. Ikuti jalan ke posko di kanan.',
     'Sinyal Naya terlacak. Teruskan perjalanan ke posko di kanan.',
-    'Naya menjawab. Temui kelompokmu di posko paling kanan.'][level];
+    'Keputusanmu tersimpan. Capai posko di ujung kanan untuk melihat akibatnya.'][level];
   return PLACES[key].hint;
 }
 // All state transitions are checked here, including stale UI choices.
 export function choose(m,level,site,value){
   const key=objective(m,level);
   if(key==='rewind'&&site==='journal'&&value==='rewind')return 'rewind';
+  if(['friend','object','naya','verdict'].includes(site))return decision(m,level,site,value);
   if(key!==site)return 'invalid';
   if(site==='dimas'){
     if(!m.kit&&['light','echo'].includes(value)){m.kit=value;return 'start';}

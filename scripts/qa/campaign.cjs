@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict');
 module.exports=async({game,s,step,shot})=>{
  const path=+process.env.LVL===2?1:0,slot=2;
+ const alt=process.env.ALT||'';
+ const investigate=!!process.env.INVESTIGATE;
  const render=game.scene.render.bind(game.scene);
  const skip=()=>{game.scene.isProcessing=false};
  game.scene.render=skip;
@@ -45,6 +47,21 @@ module.exports=async({game,s,step,shot})=>{
    p.controls.touch={};step(36);
    assert.equal(s.deathCount,0,'death on route');
    assert.ok(s.isLevelCompleted||Math.abs(p.x-target)<37,'stuck at '+p.x+' en route to '+target);
+ }
+ function ask(){
+   if(!investigate&&!(alt==='empty'&&s.currentLevel===1))return;
+   if(s.player.x<135)walk(149);
+   step(22);open('friend');snap('friend'+s.currentLevel);
+   if(alt==='empty'){pick(1);assert.ok(s.quest.party[0].missing);return;}
+   pick(0);
+   assert.equal(s.quest.local,'search');
+ }
+ function inspect(){
+   if(!investigate)return;
+   walk(s.quest.job.x);
+   open('object');snap('object'+s.currentLevel);pick(0);
+   assert.ok(s.quest.party[s.currentLevel-1].ready);
+   assert.ok(s.quest.memory.file.proof.includes(s.currentLevel-1));
  }
  function contribute(){
    if(!process.env.DONATE)return;
@@ -95,17 +112,34 @@ module.exports=async({game,s,step,shot})=>{
  walk(149);open('dimas');pick(2);assert.ok(game.scene.isActive('RadioScene'));
  assert.equal(s.quest.memory.warned,false);snap('hint');pick(path);assert.equal(s.quest.memory.warned,true);
  open('journal');pick(0);assert.equal(radio().site,'guide');snap('guide');pick(1);
- assert.equal(s.quest.target,'goal');contribute();finish(1);
- assert.equal(s.quest.target,'cabin');contribute();walk(2265);open('cabin');snap('cabin');pick(path);
- assert.equal(s.quest.memory.choice,path?'proof':'guide');assert.equal(s.quest.target,'goal');finish(2);
- assert.equal(s.quest.target,'gate');contribute();walk(4000);open('gate');snap('gate');pick(1);
+ assert.equal(s.quest.target,'goal');ask();contribute();inspect();finish(1);
+ assert.equal(s.quest.target,'cabin');ask();contribute();walk(2265);open('cabin');snap('cabin');pick(path);
+ assert.equal(s.quest.memory.choice,path?'proof':'guide');assert.equal(radio().site,'naya');snap('naya');pick(path);
+ assert.equal(s.quest.target,'goal');inspect();finish(2);
+ assert.equal(s.quest.target,'gate');ask();contribute();inspect();walk(4000);open('gate');snap('gate');pick(1);
  assert.ok(game.scene.isActive('RadioScene'));assert.equal(s.quest.memory.rescued,false);
  radio().key({code:path?'Digit1':'Digit3'});step(5);
- assert.equal(s.quest.memory.rescued,true);assert.equal(s.quest.target,'goal');finish(3);
+ assert.equal(s.quest.memory.rescued,true);assert.equal(s.quest.target,'verdict');
+ assert.equal(radio().site,'verdict');snap('verdict');
+ if(investigate){
+   pick(2);const board=game.scene.getScene('CaseScene');
+   assert.ok(game.scene.isActive('CaseScene'));snap('board');
+   const tap=id=>{board.controls[id].emit('pointerdown');step(4);};
+   tap('card0');tap('card1');assert.deepEqual(s.quest.memory.file.links,[]);
+   for(const pair of [[0,4],[1,2],[3,5]]){for(const k of pair)tap('card'+k);}
+   assert.deepEqual(s.quest.memory.file.links,[0,1,2]);snap('linked');
+   tap('tab1');snap('party');tap('tab2');snap('history');
+   tap('close');assert.ok(game.scene.isActive('RadioScene'));
+   assert.ok(game.scene.isPaused('GameScene'));assert.equal(radio().site,'verdict');
+   snap('complete');pick(2);assert.equal(s.quest.memory.file.end,'names');
+ }else pick(['rope','alone'].includes(alt)?1:0);
+ assert.equal(s.quest.target,'goal');finish(3);
  s.goToEndingStory();step(45);assert.ok(game.scene.isActive('EndingScene'));
  assert.match(game.scene.getScene('EndingScene').slides[1].text,path?/kaset/:/tanda tangan/);
  const ending=game.scene.getScene('EndingScene');
  assert.equal(ending.slides[1].text.includes('Tiga bendera'),Boolean(process.env.DONATE));
+ assert.equal(ending.outcome,investigate?'together':alt||'home');console.log('PASS ending',ending.outcome);
+ if(investigate)console.log('PASS branch, field investigation, support, board links, team, history and true ending');
  if(process.env.DONATE){
    ending.displaySlide(1);ending.handleAdvance();snap('surat');
    assert.ok(ending.narrativeText.y+ending.narrativeText.height<ending.promptHint.y-5);

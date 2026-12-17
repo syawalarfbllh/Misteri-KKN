@@ -41,18 +41,23 @@ export default class AudioSettingsScene extends Phaser.Scene {
       .setDepth(101);
 
     // Header Modal
-    this.add.text(panelX, panelY - panelH / 2 + 28, '⚙️  PENGATURAN MUSIK & SOUND', {
+    this.add.text(panelX, panelY - panelH / 2 + 28, 'PENGATURAN SUARA', {
       fontSize: '18px',
       color: '#fbbf24',
       fontStyle: 'bold',
       fontFamily: 'serif'
     }).setOrigin(0.5).setDepth(102);
 
-    this.add.text(panelX, panelY - panelH / 2 + 52, 'Sesuaikan volume suara sesuai kenyamanan bermainmu', {
-      fontSize: '11px',
-      color: '#94a3b8',
-      fontFamily: 'sans-serif'
-    }).setOrigin(0.5).setDepth(102);
+    this.musicStatus=this.add.text(panelX, panelY-136, AudioManager.music.status,{
+      fontSize:'15px',color:'#9fe1c3',fontFamily:'Arial,sans-serif'
+    }).setOrigin(.5).setDepth(102);
+    this.events.once('shutdown',()=>AudioManager.audition(false));
+    this.testMusic=this.add.rectangle(panelX-118,panelY+157,212,42,0x204340)
+      .setDepth(105).setStrokeStyle(1,0xb89a68).setInteractive({useHandCursor:true});
+    this.add.text(panelX-118,panelY+157,'UJI MUSIK   •   U',{fontSize:'15px',color:'#ffe3ac',fontFamily:'Arial,sans-serif'})
+      .setOrigin(.5).setDepth(106);
+    this.testMusic.on('pointerdown',()=>this.audition());
+    this.keyTest=this.input.keyboard.addKey('U');
 
     // 3. SEKSI 1: PENGATURAN MUSIK LATAR (BGM)
     const musicSectionY = panelY - 55;
@@ -60,7 +65,7 @@ export default class AudioSettingsScene extends Phaser.Scene {
       panelX,
       musicSectionY,
       panelW - 60,
-      '🎵 MUSIK LATAR (BGM)',
+      'MUSIK LATAR',
       AudioManager.musicEnabled,
       AudioManager.musicVolume,
       (enabled) => {
@@ -78,7 +83,7 @@ export default class AudioSettingsScene extends Phaser.Scene {
       panelX,
       sfxSectionY,
       panelW - 60,
-      '🔊 EFEK SUARA (SFX)',
+      'EFEK SUARA',
       AudioManager.sfxEnabled,
       AudioManager.sfxVolume,
       (enabled) => {
@@ -94,12 +99,12 @@ export default class AudioSettingsScene extends Phaser.Scene {
 
     // 5. Tombol Tutup & Simpan
     const closeBtnY = panelY + panelH / 2 - 38;
-    const closeBtn = this.add.container(panelX, closeBtnY).setDepth(105);
+    const closeBtn = this.add.container(panelX+118, closeBtnY).setDepth(105);
 
     const closeBg = this.add.rectangle(0, 0, 220, 38, 0x1e293b, 1)
       .setStrokeStyle(1.5, 0x22c55e);
 
-    const closeText = this.add.text(0, 0, '✔  SIMPAN & TUTUP', {
+    const closeText = this.add.text(0, 0, 'SIMPAN & TUTUP', {
       fontSize: '13px',
       color: '#4ade80',
       fontStyle: 'bold',
@@ -130,7 +135,15 @@ export default class AudioSettingsScene extends Phaser.Scene {
     this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
   }
 
+  audition(){
+    this.checkMix();
+    AudioManager.audition(true);
+  }
   update() {
+    if(Phaser.Input.Keyboard.JustDown(this.keyTest))this.audition();
+    const message=AudioManager.music.status;
+    if(message!==this.musicStatus.text)this.musicStatus.setText(message);
+
     if (Phaser.Input.Keyboard.JustDown(this.keyEsc) || Phaser.Input.Keyboard.JustDown(this.keyEnter)) {
       this.closeModal();
     }
@@ -200,6 +213,11 @@ export default class AudioSettingsScene extends Phaser.Scene {
       percentText.setColor(enabled ? '#38bdf8' : '#64748b');
     };
 
+    if(!isSfx)this.checkMix=()=>{
+      if(!volume){volume=.65;onVolumeChange(volume);}
+      if(!enabled){enabled=true;onToggle(true);}
+      updateVisuals();
+    };
     toggleBtn.on('pointerdown', () => {
       enabled = !enabled;
       onToggle(enabled);

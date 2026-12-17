@@ -1,3 +1,4 @@
+import {readArchive} from '../story/Archive.js';
 import {isTouch} from '../ui/MobileShell.js';
 // ============================================================
 // FILE: src/scenes/TitleScene.js
@@ -153,6 +154,20 @@ export default class TitleScene extends Phaser.Scene {
       this.menuEntries.push({ item, marker, label, summary });
     });
 
+    this.musicBadge=this.add.text(916,458,AudioManager.music.status,{
+      fontSize:'14px',fontFamily:'Arial,sans-serif',color:'#ffdfa0',backgroundColor:'#0c181e',padding:{x:14,y:11}
+    }).setOrigin(1,.5).setDepth(5).setInteractive({useHandCursor:true})
+      .on('pointerdown',()=>{
+        if(this.transitioning||this.modalOpen)return;
+        if(this.musicBadge.text.includes('Ketuk untuk')){
+          AudioManager.unlockAudio();return;
+        }
+        this.scene.launch('AudioSettingsScene',{returnTo:'TitleScene'});this.scene.pause();
+      });
+    this.keyArchive=this.input.keyboard.addKey('A');
+    this.archiveBtn=this.add.text(916,405,(isTouch()?'':'A   •   ')+'Arsip akhir cerita   '+readArchive().length+'/5',{
+      fontSize:'15px',fontFamily:'Georgia,serif',fontStyle:'bold',color:'#a7e9d2',backgroundColor:'#10272d',padding:{x:14,y:12}
+    }).setOrigin(1,.5).setDepth(5).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.openArchive());
     // Footer
     this.footerLeft = this.add.text(0, 0, '', {
       fontFamily: 'Georgia, serif',
@@ -185,7 +200,10 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   update() {
+    const status='♫  '+AudioManager.music.status;
+    if(this.musicBadge.text!==status)this.musicBadge.setText(status);
     if (this.transitioning || this.modalOpen) return;
+    if(Phaser.Input.Keyboard.JustDown(this.keyArchive)){this.openArchive();return;}
     const up = Phaser.Input.Keyboard.JustDown(this.keyUp) || Phaser.Input.Keyboard.JustDown(this.keyW);
     const down = Phaser.Input.Keyboard.JustDown(this.keyDown) || Phaser.Input.Keyboard.JustDown(this.keyS);
     const confirm = Phaser.Input.Keyboard.JustDown(this.keyEnter) || Phaser.Input.Keyboard.JustDown(this.keySpace);
@@ -226,6 +244,11 @@ export default class TitleScene extends Phaser.Scene {
     });
   }
 
+  openArchive(){
+    if(this.transitioning||this.modalOpen)return;
+    this.scene.launch('ArchiveScene');this.scene.pause();
+  }
+
   activate() {
     if (this.transitioning || this.modalOpen) return;
     const action = MENU_ITEMS[this.selectedIndex].action;
@@ -254,6 +277,7 @@ export default class TitleScene extends Phaser.Scene {
         break;
       case 'audio':
         this.scene.launch('AudioSettingsScene', { returnTo: 'TitleScene' });
+        this.scene.pause();
         break;
       case 'difficulty':
         this.cycleDifficulty();
@@ -360,7 +384,7 @@ export default class TitleScene extends Phaser.Scene {
     const left = 58;
     this.titleTop.setText('DESA  ALAS  KERAMAT').setFontSize('13px').setPosition(left+3,37);
     this.titleMain.setText('MISTERI KKN').setFontSize(59).setPosition(left-3,58);
-    this.titleSub.setText('BEKAL TERAKHIR   •   v0.5').setFontSize('13px').setPosition(left+3,139);
+    this.titleSub.setText('SUARA KEENAM   •   v0.6').setFontSize('13px').setPosition(left+3,139);
     this.ruleLine.clear();
     this.ruleLine.fillStyle(0xc29c5d,.9).fillRect(left+3,173,162,2);
 

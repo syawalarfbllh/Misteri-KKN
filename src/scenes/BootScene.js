@@ -14,10 +14,6 @@ const sinkholeUrl = new URL('../../assets/environment/Moonlit Pixel-Art Sinkhole
 const poskoUrl = new URL('../../assets/environment/posko kkn.png', import.meta.url).href;
 const pijakanUrl = new URL('../../assets/environment/pijakan.png', import.meta.url).href;
 const coverUrl = new URL('../../assets/environment/Cover.jpeg', import.meta.url).href;
-const audioOpeningUrl = new URL('../../assets/audio/Opening.mp3', import.meta.url).href;
-const audioLevel1Url = new URL('../../assets/audio/Level 1.mp3', import.meta.url).href;
-const audioLevel2Url = new URL('../../assets/audio/Level 2.mp3', import.meta.url).href;
-const audioLevel3Url = new URL('../../assets/audio/Level 3.m4a', import.meta.url).href;
 
 /**
  * BootScene:
@@ -26,7 +22,6 @@ const audioLevel3Url = new URL('../../assets/audio/Level 3.m4a', import.meta.url
  * - Level 2: Latar Hutan Angker (hutan.png)
  * - Level 3: Latar Dunia Mistis (candi.png)
  * - Entitas & Objek: Karakter, Hantu, Koin, Jamu, Posko, dan Pijakan Resmi (pijakan.png)
- * - Audio: Opening, Level 1, Level 2, Level 3
  */
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -152,11 +147,6 @@ export default class BootScene extends Phaser.Scene {
     // 8. Pijakan Resmi Lingkungan
     this.load.image('pijakan_raw', pijakanUrl);
 
-    // 9. Musik Latar Asli (BGM dari assets/audio)
-    this.load.audio('bgm_opening', audioOpeningUrl);
-    this.load.audio('bgm_level_1', audioLevel1Url);
-    this.load.audio('bgm_level_2', audioLevel2Url);
-    this.load.audio('bgm_level_3', audioLevel3Url);
   }
 
   create() {

@@ -1,5 +1,5 @@
 import { storage } from '../core/Storage.js';
-import Phaser from 'phaser';
+import {Soundtrack} from './Soundtrack.js';
 
 /**
  * AudioManager:
@@ -8,9 +8,6 @@ import Phaser from 'phaser';
  */
 class AudioManager {
   constructor() {
-    this.currentMusic = null;
-    this.currentKey = null;
-
     // Baca pengaturan dari localStorage (atau default)
     this.musicEnabled = storage.getItem('kkn_music_enabled') !== 'false';
     const savedMusicVol = storage.getItem('kkn_music_volume');
@@ -21,160 +18,29 @@ class AudioManager {
     this.sfxVolume = Number.isFinite(parseFloat(savedSfxVol)) ? Math.max(0, Math.min(1, parseFloat(savedSfxVol))) : 0.8;
 
     this.audioContext = null;
-    this.unlocked = false;
-    // Permintaan musik yang menunggu audio context terbuka (autoplay policy)
-    this.pendingMusic = null;
-
-    // Pasang listener global untuk membuka audio context saat pemain berinteraksi pertama kali
-    if (typeof window !== 'undefined') {
-      const unlockHandler = () => {
-        this.unlockAudio();
-        window.removeEventListener('pointerdown', unlockHandler);
-        window.removeEventListener('keydown', unlockHandler);
-        window.removeEventListener('touchstart', unlockHandler);
-      };
-      window.addEventListener('pointerdown', unlockHandler);
-      window.addEventListener('keydown', unlockHandler);
-      window.addEventListener('touchstart', unlockHandler);
+    this.music=new Soundtrack({context:()=>this.getAudioContext()});
+    this.updateMusicVolume();
+    if(typeof window!=='undefined'&&typeof document!=='undefined'){
+      this.music.bind(window,document);
     }
   }
-
-  /**
-   * Buka kunci audio context browser pada interaksi pertama pemain.
-   * PENTING: selalu pastikan context AKTIF dalam keadaan 'running' —
-   * jangan early-return hanya karena flag unlocked, karena bisa saja
-   * context yang running bukan context yang dipakai game (Phaser).
-   */
-  unlockAudio(scene = null) {
-    try {
-      // Prioritaskan context milik Phaser bila tersedia — musik & seluruh
-      // audio game mengalir lewat context ini. Bila dipanggil dari listener
-      // global (tanpa scene), gunakan scene yang menunggu musik agar context
-      // yang dibuka tepat context game.
-      const targetScene = scene || (this.pendingMusic && this.pendingMusic.scene);
-      if (targetScene && targetScene.sound && targetScene.sound.context) {
-        this.audioContext = targetScene.sound.context;
-      } else if (!this.audioContext && (window.AudioContext || window.webkitAudioContext)) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        this.audioContext = new AudioCtx();
-      }
-
-      if (this.audioContext && this.audioContext.state === 'suspended') {
-        this.audioContext.resume();
-      }
-
-      this.unlocked = Boolean(
-        this.audioContext && this.audioContext.state === 'running'
-      );
-
-      // Context baru saja terbuka — mainkan ulang musik yang sempat gagal
-      // dicoba sebelum interaksi pertama (permintaan tidak boleh hilang)
-      if (this.unlocked && this.pendingMusic) {
-        const p = this.pendingMusic;
-        this.pendingMusic = null;
-        this.playMusic(p.scene, p.key, p.loop);
-      }
-    } catch (e) {
-      console.warn('AudioContext resume notice:', e);
-    }
+  unlockAudio(){
+    this.music.activate();
+    if(this.sfxEnabled)this.getAudioContext();
   }
-
-  /**
-   * Mainkan Musik Latar (BGM) secara looping dan mulus
-   * @param {Phaser.Scene} scene
-   * @param {string} key
-   * @param {boolean} loop
-   */
-  playMusic(scene, key, loop = true) {
-    if (!scene || !scene.sound) return;
-
-    // Catat permintaan — bila browser masih memblokir audio (belum ada
-    // interaksi), permintaan ini diputar ulang otomatis saat terbuka
-    this.pendingMusic = { scene, key, loop };
-
-    this.unlockAudio(scene);
-
-    // Jika lagu yang sama sedang berjalan/dijeda, cukup lanjutkan & sesuaikan volume
-    if (this.currentMusic && this.currentKey === key) {
-      if (this.currentMusic.isPaused) {
-        this.currentMusic.resume();
-        this.updateMusicVolume();
-        this.pendingMusic = null;
-        return;
-      }
-      if (this.currentMusic.isPlaying) {
-        this.updateMusicVolume();
-        this.pendingMusic = null;
-        return;
-      }
-    }
-
-    // Hentikan musik sebelumnya jika ada
-    this.stopMusic(scene);
-
-    try {
-      if (scene.cache.audio.exists(key)) {
-        const vol = this.musicEnabled ? this.musicVolume : 0;
-        this.currentMusic = scene.sound.add(key, {
-          volume: vol,
-          loop: loop
-        });
-        this.currentMusic.play();
-        this.currentKey = key;
-        this.pendingMusic = null;
-      }
-    } catch (e) {
-      console.warn(`Gagal memutar musik ${key}:`, e);
-    }
+  playMusic(scene,key,loop=true){
+    this.music.select(key,loop);
   }
-
-  /**
-   * Hentikan BGM aktif
-   */
-  stopMusic(scene = null) {
-    if (this.currentMusic) {
-      try {
-        if (this.currentMusic.isPlaying) {
-          this.currentMusic.stop();
-        }
-        this.currentMusic.destroy();
-      } catch (e) {
-        // ignore
-      }
-      this.currentMusic = null;
-      this.currentKey = null;
-    }
+  stopMusic(){this.music.cancel();this.music.key=null;}
+  updateMusicVolume(){this.music.setMix(this.musicEnabled,this.musicVolume);}
+  pauseMusic(){this.music.paused=true;this.music.sync();}
+  resumeMusic(){this.music.paused=false;this.music.sync();}
+  audition(active){
+    this.music.preview=active;
+    if(active)this.music.retry();else this.music.sync();
   }
-
-  updateMusicVolume() {
-    if (this.currentMusic) {
-      const vol = this.musicEnabled ? this.musicVolume : 0;
-      this.currentMusic.setVolume(vol);
-    }
-  }
-
-  /**
-   * Jeda musik BGM aktif tanpa memusnahkannya —
-   * posisi lagu tetap tersimpan saat menu jeda dibuka.
-   */
-  pauseMusic() {
-    if (this.currentMusic && this.currentMusic.isPlaying) {
-      this.currentMusic.pause();
-    }
-  }
-
-  /**
-   * Lanjutkan musik BGM yang dijeda, tepat dari posisi terakhir.
-   */
-  resumeMusic() {
-    if (this.currentMusic && this.currentMusic.isPaused) {
-      this.currentMusic.resume();
-      this.updateMusicVolume();
-    }
-  }
-
   setMusicVolume(vol) {
-    this.musicVolume = Phaser.Math.Clamp(vol, 0, 1);
+    this.musicVolume = Math.min(1,Math.max(0,Number(vol)||0));
     storage.setItem('kkn_music_volume', this.musicVolume.toString());
     this.updateMusicVolume();
   }
@@ -186,7 +52,7 @@ class AudioManager {
   }
 
   setSfxVolume(vol) {
-    this.sfxVolume = Phaser.Math.Clamp(vol, 0, 1);
+    this.sfxVolume = Math.min(1,Math.max(0,Number(vol)||0));
     storage.setItem('kkn_sfx_volume', this.sfxVolume.toString());
   }
 
@@ -202,14 +68,13 @@ class AudioManager {
   // ==========================================
 
   getAudioContext() {
-    if (!this.audioContext && (window.AudioContext || window.webkitAudioContext)) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.audioContext = new AudioCtx();
-    }
-    if (this.audioContext && this.audioContext.state === 'suspended') {
-      this.audioContext.resume();
-    }
-    return this.audioContext;
+    const Type=globalThis.AudioContext||globalThis.webkitAudioContext;
+    if(!Type)return null;
+    try{
+      if(!this.audioContext||this.audioContext.state==='closed')this.audioContext=new Type();
+      if(['suspended','interrupted'].includes(this.audioContext.state))this.audioContext.resume()?.catch(()=>{});
+      return this.audioContext;
+    }catch{return null;}
   }
 
   playTone(freq, type, duration, startVol = 0.3, endVol = 0.001, freqSlideTo = null) {

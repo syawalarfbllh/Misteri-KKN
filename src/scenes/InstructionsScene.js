@@ -43,14 +43,14 @@ export default class InstructionsScene extends Phaser.Scene {
 
     // 2. Header Judul Petunjuk
     const isBriefing = this.mode === 'briefing';
-    this.add.text(width/2,33,isBriefing?'Bekal perjalanan':'Panduan permainan',{
+    this.add.text(width/2,33,isBriefing?'Suara keenam':'Panduan permainan',{
       fontSize:'25px',fontStyle:'bold',fontFamily:'Georgia,serif',color:'#ffdea0'
     }).setOrigin(.5);
     this.add.text(width/2,64,'Petualangan dimulai di dekat peti. Bicara dengan Dimas, cari sinyal Naya, lalu capai posko.',{
       fontSize:'14px',fontFamily:'Georgia,serif',color:'#ecdabb'
     }).setOrigin(.5);
     const touch=isTouch(this);
-    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',I:'TAS',X:'ITEM',J:'MISI',L:'SENTER',C:'UMPAN'};
+    const labels={A:'◀',D:'▶',SHIFT:'LARI',SPASI:'LOMPAT',S:'▼',Q:'HINDAR',W:'▲',E:'AKSI',TAB:'PETA',ESC:'MENU',R:'ULANGI',I:'TAS',X:'ITEM',J:'MISI',L:'SENTER',C:'UMPAN',K:'BUKTI'};
     const card=(x,y,title,items)=>this.createInstructionCard(x,y,430,175,title,'#f4d188',touch?
       items.map(item=>item.keycaps?{...item,keycaps:item.keycaps.map(k=>labels[k]||k),
         desc:item.desc.replace('lepas dengan E','lepas lagi')}:item):items);
@@ -62,7 +62,7 @@ export default class InstructionsScene extends Phaser.Scene {
     ]);
     card(705,175,'MENJELAJAHI MEDAN',[
       {keycaps:['W','S'],desc:'Naik dan turun tangga. Arah samping untuk lepas.'},
-      {keycaps:['E'],desc:'Pegang peti, dorong atau tarik, lalu lepas dengan E.'},
+      {keycaps:['E'],desc:'Bicara, periksa benda atau dorong peti.'},
       {keycaps:['E'],desc:'Masuk atau keluar dari pondok bermata hijau.'},
       {note:'Tahan arah ke tepi saat jatuh untuk bergantung. Gunakan ▲ untuk naik, ▼ untuk turun.'}
     ]);
@@ -70,10 +70,10 @@ export default class InstructionsScene extends Phaser.Scene {
       {keycaps:['TAB'],desc:'Buka peta atau baca ulang catatan yang ditemukan.'},
       {keycaps:['E'],desc:'Aktifkan tuas jembatan setelah mendapat satu catatan.'},
       {keycaps:['I','X'],desc:'Buka tas atau pakai racikan di kanan atas.'},
-      {note:'Barter dan titipkan bekal di bendera. Dua catatan membuka ruang rahasia. Pecahkan segel untuk mengurangi kutukan.'}
+      {note:'Titipkan bekal di bendera untuk memulihkan kontak. Dua catatan membuka ruang rahasia dan membantu menyusun bukti.'}
     ]);
-    card(705,368,'SINYAL MAGRIB',[
-      {keycaps:['E','J'],desc:'Bicara atau buka jurnal misi dalam petualangan.'},
+    card(705,368,'MISI DAN ANCAMAN',[
+      {keycaps:['J','K'],desc:'Cek misi, hubungkan bukti dan pantau regu.'},
       {keycaps:['L'],desc:'Sorot Kuntilanak. Tatap Bayangan agar ia diam.'},
       {keycaps:['C'],desc:'Alihkan Pocong dengan suara di belakangmu.'},
       {note:'Hindari panah sergapan. Lompati kabut merah atau racik pelita. Berlindung di pondok memulihkan kewarasan.'}

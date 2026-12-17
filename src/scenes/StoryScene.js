@@ -1,3 +1,4 @@
+import {preparePixels} from '../horror/PixelArt.js';
 import Phaser from 'phaser';
 import AudioManager from '../utils/AudioManager.js';
 
@@ -19,34 +20,14 @@ export default class StoryScene extends Phaser.Scene {
     AudioManager.playMusic(this, 'bgm_opening', true);
 
     // 2. Daftar Adegan Cerita (3 Bab Berkelanjutan)
+    preparePixels(this);
     this.slides = [
-      {
-        chapter: 'BAB I • KEDATANGAN DI DESA ALAS KERAMAT',
-        bgKey: 'bg_level_1',
-        actorKey: 'player',
-        actorX: 230,
-        actorY: 280,
-        actorScale: 0.16,
-        text: 'Tahun 2024. Lima mahasiswa tiba di Desa Alas Keramat untuk menjalankan program KKN. Menjelang magrib, Rangga menemukan daftar hadir di teras posko.\n\nNama Naya ada di sana. Orangnya tak terlihat.'
-      },
-      {
-        chapter: 'BAB II • JURANG RUNTUH & TEROR GAIB',
-        bgKey: 'bg_level_2',
-        actorKey: 'ghost',
-        actorX: 230,
-        actorY: 260,
-        actorScale: 0.13,
-        text: 'Jembatan di ujung kampung sudah putus. Dari arah hutan, terdengar suara Naya meminta tolong. Di atas gardu, selembar kertas melambai tertiup angin.'
-      },
-      {
-        chapter: 'BAB III • MISI BERTAHAN MENUJU POSKO KKN',
-        bgKey: 'bg_level_3',
-        actorKey: 'posko',
-        actorX: 230,
-        actorY: 275,
-        actorScale: 0.17,
-        text: 'Kamu bermain sebagai Rangga. Ikuti jejak Naya melewati desa, hutan, dan candi sampai ke posko utama.\n\nTemui Dimas di dekat peti. Hanya radio gardu yang masih menangkap suara Naya.'
-      }
+      {chapter:'DUSUN WENING   /   17.55',bgKey:'bg_level_1',actorKey:'player',actorX:192,actorY:274,actorScale:.18,
+       text:'Namaku Rangga. Kami berlima datang untuk KKN. Sebelum berpencar, Naya selalu mengabsen kami lewat radio.\n\n“Rangga, Dimas, Sinta, Bayu…”\n\nBiasanya aku yang menjawab, “Naya! Lengkap.” Sore ini, ada yang mendahuluiku.'},
+      {chapter:'PANGGILAN KEENAM   /   17.56',bgKey:'bg_level_2',actorKey:'radio',actorX:191,actorY:272,actorScale:9,
+       text:'“Naya, ke rumah tua. Sendirian.”\n\nItu suaraku. Padahal radioku masih di dalam tas.\n\n“Aku berangkat sekarang, Ga.”\n\nLalu suara Naya terputus.'},
+      {chapter:'LONCENG   /   18.00',bgKey:'bg_level_1',actorKey:'naya',actorX:192,actorY:272,actorScale:7,
+       text:'Saat lonceng magrib berbunyi, jam tanganku mundur ke 17.56. Aku kembali ke jalan yang sama. Naya belum pulang.\n\nKamu bermain sebagai Rangga. Temui Dimas di samping peti. Cari Naya dan bawa regu pulang bersama.'}
     ];
 
     this.currentSlideIndex = 0;
@@ -124,9 +105,9 @@ export default class StoryScene extends Phaser.Scene {
 
     // Teks Narasi Typewriter
     this.narrativeText = this.add.text(boxX - boxW / 2 + 30, boxY - boxH / 2 + 45, '', {
-      fontSize: '14px',
+      fontSize: '17px',
       color: '#e2e8f0',
-      lineSpacing: 8,
+      lineSpacing: 4,
       fontFamily: 'sans-serif',
       wordWrap: { width: boxW - 60 }
     }).setDepth(17);

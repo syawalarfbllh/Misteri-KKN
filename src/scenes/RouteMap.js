@@ -56,6 +56,10 @@ export default class RouteMap extends Phaser.Scene{
       const X=px(cp.x),Y=py(cp.y);
       g.fillStyle(cp.active?0x92d8ab:0x8b9698).fillRect(X,Y-14,2,14).fillTriangle(X,Y-14,X+9,Y-10,X,Y-6);
     }
+    if(s.quest?.needsObject){
+      const u=px(s.quest.job.x),y=py(s.quest.objectY)-13;
+      g.fillStyle(0x8ff7d4).fillCircle(u,y,6).fillStyle(0x182e34).fillCircle(u,y,3);
+    }
     if(s.quest?.targetX!=null){
       const x=px(s.quest.targetX);
       g.fillStyle(0xffb86a).fillTriangle(x-6,115,x+6,115,x,124);
@@ -65,7 +69,8 @@ export default class RouteMap extends Phaser.Scene{
     text(68,211,'●  Kamu',13,'#76efff');text(159,211,'■  Catatan',13,'#ffda88');
     text(267,211,world.bridgeOpen?'●  Jembatan terbuka':'●  Tuas jembatan',13,world.bridgeOpen?'#9ddfb2':'#ff9b78');
     text(430,211,world.secret?'□  Segel terbuka':world.pages.length>=2?'□  Ruang rahasia terbuka':'□  Pintu   ·   2 catatan',13,'#d8b1ff');
-    text(658,211,'◆  Besek      ▬  Kabut merah',13,'#ff9981');
+    text(649,211,'◆ Besek    ▬ Kabut merah',12,'#ff9981');
+    if(s.quest)text(829,211,'○ Bukti',13,'#8ff7d4');
     text(67,244,'Catatan lapangan',19,'#ffe0a2');
     const rows=[];
     for(let i=0;i<3;i++){

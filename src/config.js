@@ -1,3 +1,5 @@
+import ArchiveScene from './scenes/ArchiveScene.js';
+import CaseScene from './scenes/CaseScene.js';
 import PackScene from './scenes/PackScene.js';
 import RadioScene from './scenes/RadioScene.js';
 import Phaser from 'phaser';
@@ -36,13 +38,8 @@ export const GameConfig = {
       debug: false
     }
   },
-  // Audio eksplisit: tanpa ini Phaser memakai default pauseOnBlur=true,
-  // yang membungkam seluruh suara saat jendela game kehilangan fokus —
-  // fatal saat demo (klik editor/DevTools sekali, game jadi bisu)
-  audio: {
-    pauseOnBlur: false,
-    disableWebAudio: false
-  },
+  // Stream BGM with one HTMLAudioElement. The effects use a shared Web Audio context.
+  audio: { noAudio:true },
   scene: [
     BootScene,        // pemuatan aset
     TitleScene,       // menu utama
@@ -53,6 +50,8 @@ export const GameConfig = {
     LevelEditorScene, // editor level (dev)
     SecretRoom,
     RadioScene,
+    CaseScene,
+    ArchiveScene,
     PackScene,
     RouteMap,
     GameScene,        // gameplay inti

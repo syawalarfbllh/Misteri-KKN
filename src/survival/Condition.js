@@ -24,7 +24,7 @@ export function advance(s,delta,env){
   const exposed=miasma&&!safe&&!aura&&!hidden;
   const fumes=exposed?Math.max(0,ms-s.lamp)/1000:0;
   s.lamp=cap(s.lamp-ms,18000);s.silent=cap(s.silent-ms,15000);
-  const rate=hidden?10:safe?7:aura?3:hunted?-7:near?(light?-0.6:-1.6):0;
+  const rate=hidden?10:safe?7:aura?3:hunted?(env.guidance?-4:-7):near?(light?-0.6:-1.6):0;
   s.sanity=cap(s.sanity+rate*ms/1000-fumes*18);
   s.curse=cap(s.curse+fumes*13);
 }
