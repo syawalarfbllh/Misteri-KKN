@@ -1,6 +1,6 @@
-import { mountShell } from './ui/MobileShell.js';
-import Phaser from 'phaser';
-import { GameConfig } from './config.js';
+import { mountShell } from "./ui/MobileShell.js";
+import Phaser from "../vendor/phaser-adapter.js";
+import { GameConfig } from "./config.js";
 
 // Inisialisasi game Phaser secara aman (langsung berjalan meski DOM sudah siap)
 function initGame() {

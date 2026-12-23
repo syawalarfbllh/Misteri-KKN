@@ -1,4 +1,4 @@
-import {cap} from './Supplies.js';
+import {cap} from "./Supplies.js";
 
 export const frightened=s=>s.sanity<30;
 export const perception=s=>s.curse>=75?1.26:s.curse>=40?1.13:1;

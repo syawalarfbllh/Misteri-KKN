@@ -1,4 +1,4 @@
-import { WORLD_BOUNDS } from '../core/GameRules.js';
+import { WORLD_BOUNDS } from "../core/GameRules.js";
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const record = v => v && typeof v === 'object' && !Array.isArray(v);
 const inRange = (v, min, max) => finite(v) && v >= min && v <= max;

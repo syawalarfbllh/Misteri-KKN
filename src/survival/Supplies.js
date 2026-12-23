@@ -18,9 +18,9 @@ export const limit=id=>RAW.includes(id)?9:GOODS.includes(id)?3:0;
 export const cap=(v,max=100)=>Math.max(0,Math.min(max,v));
 const num=(v,fallback,max=100)=>Number.isFinite(v)?cap(v,max):fallback;
 const all=[...RAW,...GOODS];
-const starter={sirih:2,kain:2,damar:1,garam:1,wedang:1};
+const starter={sirih:2,kain:2,damar:1,garam:1,wedang:0};
 const cleanBag=bag=>Object.fromEntries(all.map(id=>[id,Math.floor(num(bag?.[id],starter[id]??0,limit(id)))]));
-const quickKey=id=>GOODS.includes(id)?id:'wedang';
+const quickKey=id=>GOODS.includes(id)?id:'perban';
 function base(v){
   const helped=[1,2,3].filter(level=>Array.isArray(v?.helped)&&v.helped.includes(level));
   return {helped,bag:cleanBag(v?.bag),sanity:num(v?.sanity,100),curse:num(v?.curse,0),
@@ -60,7 +60,8 @@ function transaction(s,cost,reward){
   for(const [id,n] of Object.entries(reward))s.bag[id]+=n;
   return success(named(reward));
 }
-export function craft(s,id){
+export function craft(s,id,atWarung=false){
+  if(!atWarung)return fail('Bekal hanya bisa diracik di warung Bu Ratih.');
   if(!GOODS.includes(id))return fail('Resep tidak tersedia.');
   const result=transaction(s,RECIPES[id].cost,{[id]:1});
   return result.ok?success(NAMES[id]+' siap dipakai.'):result;
@@ -71,11 +72,12 @@ export function barter(s,give,receive,atPost){
   return transaction(s,{[give]:2},{[receive]:1});
 }
 export function equip(s,id){
+  if(!s.bag[id])return fail('Pilih bekal yang ada di tas.');
   if(!GOODS.includes(id))return fail('Pilih hasil racikan.');
   s.quick=id;return success(NAMES[id]+' dipasang di pintasan.');
 }
 export function consume(s,id,health){
-  if(!GOODS.includes(id)||!s.bag[id])return fail('Persediaan habis. Racik dulu di tas.');
+  if(!GOODS.includes(id)||!s.bag[id])return fail('Bekal habis. Racik di warung Bu Ratih.');
   switch(id){
     case 'perban':
       if(!(health?.lives>0&&health.lives<health.max))return fail('Tidak ada luka yang bisa diobati.');
@@ -131,7 +133,8 @@ export const REQUESTS={
 export function contribution(s,level){
   if(![1,2,3].includes(level)||s.helped.includes(level))return fail('Titipan sudah diterima.');
   const {item,name}=REQUESTS[level];
-  const cost=s.bag[item]>0?{[item]:1}:RECIPES[item].cost;
+  if(!s.bag[item])return fail('Racik '+NAMES[item].toLowerCase()+' di warung Bu Ratih dulu.');
+  const cost={[item]:1};
   const paid=transaction(s,cost,{});
   if(!paid.ok)return paid;
   s.helped.push(level);s.sanity=cap(s.sanity+20);s.curse=cap(s.curse-15);

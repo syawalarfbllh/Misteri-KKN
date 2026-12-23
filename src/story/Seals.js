@@ -5,30 +5,30 @@ const echoes=[[1,0,2],[2,0,3,1],[0,3,1,2,1,3]];
 const presses=[[0,2],[0,1,3],[0,1,3,5]];
 export const SEALS=[null,{
   title:'Frekuensi yang hilang',action:'Setel radio',verb:'Atur frekuensi',
-  intro:'HT posko mendadak bisu. Sambungkan tiga pemancar agar pesan Dimas sampai ke hutan.',
-  rule:'Tekan tiap kanal sampai garis cahaya sejajar dengan tanda emas. Setelah 3, kanal kembali ke 0.',
+  intro:'Sambungkan radio untuk memandu Dimas menyelamatkan Naya.',
+  rule:'Samakan angka kiri dengan angka kanan di tiap kanal. Setelah 3, angkanya kembali ke 0.',
   messages:[
-    'Dimas • “Aku dengar suara kita sedang absen. Tapi rekaman ini dibuat besok pagi.”',
-    'Rangga • “Ada yang menyahut sesudah nama Naya. Suaranya persis suaraku.”',
-    'Dimas • “Sinyalnya datang dari rumah tua. Kalau tiba di hutan, cari radio di sana.”'
+    'Dimas • “Ga, dengar suaraku? Aku sudah di rumah tua. Ada yang jaga pintunya.”',
+    'Rangga • “Jangan lewat pintu, Dim. Ketuk jendela pakai sandi tadi!”',
+    'Dimas • “Naya sudah aman. Ga, kok di belakang kami juga ada kamu?”'
   ]
 },{
   title:'Gema di balik daun',action:'Dengarkan gema',verb:'Tirukan gema',
-  intro:'Naya menandai jalan keluar dengan ketukan. Ulangi polanya di tiga penanda hutan.',
+  intro:'Ikuti ketukan Naya dan periksa rekaman di telaga agar kamu bisa keluar dari hutan.',
   rule:'Perhatikan urutan lentera yang menyala. Saat giliranmu, tekan lentera dalam urutan yang sama.',
   messages:[
-    'Naya • “Aku mengetuk batang bambu dari seberang. Akhirnya kamu mendengarku.”',
-    'Rangga • “Ada dua jejak kaki di tanah. Salah satunya berjalan mundur, meniru langkahku.”',
-    'Naya • “Jangan ikuti jejak itu. Lewat posko, lalu cari tiga pelita di jalan menuju candi.”'
+    'Naya • “Kedengaran, Ga? Itu aku yang mengetuk bambu. Ikuti bunyinya, ya.”',
+    'Rangga • “Nay, ada jejak kaki baru di sebelahku. Tiap aku melangkah, jejaknya ikut muncul.”',
+    'Naya • “Ga, aku sudah lihat jalan ke candi. Lewat posko dulu. Nanti ketemu di gerbang, ya.”'
   ]
 },{
   title:'Pelita penjaga',action:'Nyalakan pelita',verb:'Pulihkan pelita',
-  intro:'Tiga baris pelita menjaga gerbang. Nyalakan semuanya agar Naya bisa menemukan jalan pulang.',
+  intro:'Nyalakan pelita dan atur jam di Lorong Abu agar gerbang candi terbuka.',
   rule:'Nyalakan semua pelita. Setiap tombol membalik keadaan pelita itu dan tetangga di kiri dan kanan.',
   messages:[
-    'Rangga • “Di bawah satu pelita ada dua bayanganku. Yang satu terus bergerak saat aku berhenti.”',
-    'Rangga • “Bayangan itu berlari ke gerbang. Aku harus sampai di sana sebelum ia menemukan Naya.”',
-    'Naya • “Pelita terakhir menyala, tapi gerbang belum terbuka. Ga, ada yang menjaga ketiga rantainya!”'
+    'Rangga • “Nay, aku sudah berhenti jalan. Bayanganku masih jalan sendiri.”',
+    'Rangga • “Bayanganku lari ke gerbang! Nay, jangan keluar sebelum aku kasih tanda.”',
+    'Naya • “Pelita terakhir sudah nyala, Ga. Tapi gerbangnya masih dirantai. Ada yang jaga!”'
   ]
 }];
 function flip(cells,index){

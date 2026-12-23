@@ -27,7 +27,7 @@ export const BOOK={
     story:'Dari radio terdengar suara Naya. “Penjaga mengikat gerbang dengan tiga rantai. Putuskan ikatannya. Aku akan menunggu di radio.”',
     rules:'Hindari serangan sesuai tanda. Saat rantai melemah, sentuh lambang berurutan dengan AKSI. Sesudah rantai ketiga, lari ke gerbang.',
     boon:'Naya menahan gerbang lebih lama saat kamu merangkai lambang.',
-    ending:'Gerbang terbuka. Di seberang jurang, radio kembali menyala. Sekarang kamu bisa memanggil Naya dengan tanda yang kalian sepakati.'
+    ending:'Gerbang terbuka. Di depan gerbang, radio kembali menyala. Sekarang kamu bisa memanggil Naya dengan tanda yang kalian sepakati.'
   }
 };
 export const IDS=Object.keys(BOOK);

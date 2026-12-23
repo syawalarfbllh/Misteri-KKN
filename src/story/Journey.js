@@ -1,9 +1,9 @@
 // Persistent collection and separate checkpoints for each kind of replay.
-import {storage} from '../core/Storage.js';
-import {sanitizeSnapshot} from '../core/WorldState.js';
-import {fresh} from '../survival/Supplies.js';
-import {readArchive,recordEnding} from './Archive.js';
-import {finale,team} from './CaseFile.js';
+import {storage} from "../core/Storage.js";
+import {sanitizeSnapshot} from "../core/WorldState.js";
+import {fresh} from "../survival/Supplies.js";
+import {readArchive,recordEnding} from "./Archive.js";
+import {finale,team} from "./CaseFile.js";
 
 const key='kkn_jejak_v1_',levels=[1,2,3];
 export const variants=['replay','gate','plus'];
@@ -22,11 +22,11 @@ export const medals=[
  ['lima','Semua kemungkinan','Temukan kelima akhir cerita.','call']
 ];
 export const reasons={
- home:'Semua menjawab saat radio dimatikan. Kelima orang pulang, tetapi suara keenam masih ada.',
+ home:'Kamu menunggu semua teman menjawab sebelum mematikan radio. Kalian pulang berlima. Namun, gema itu masih bisa meniru suaramu.',
  empty:'Sambungan terputus ketika ada teman yang belum menjawab. Lonceng mengulang sore itu.',
- alone:'Rangga memancing gema tanpa tali. Temannya selamat, tetapi namanya tertinggal di radio.',
- rope:'Kejujuran Rangga di rumah tua memberi Naya waktu mengikat tali. Ia menarik Rangga pulang.',
- together:'Tiga hubungan bukti menjelaskan kelemahan gema. Lima nama dalam satu napas memutus kutukan.'
+ alone:'Kamu memancing gema tanpa tali pengaman. Keempat temanmu selamat. Sekarang hanya radio yang bisa membawa suaramu pulang.',
+ rope:'Kamu mengaku takut terseret dan meminta Naya membawa tali. Berkat tali itu, dia bisa menarikmu keluar.',
+ together:'Dari tiga pasang bukti, kamu tahu gema hanya bisa menyebut satu nama. Saat kamu menyebut kelimanya sekaligus, kutukan itu pun putus.'
 };
 export function badges(store=storage){
  const list=store.readJSON(key+'medals',[]);

@@ -6,11 +6,11 @@
 // - Menampilkan rekor persentase koin & jumlah kematian terbaik
 // - Mendukung navigasi mouse & keyboard (Kiri/Kanan, Enter/Spasi, ESC)
 // ============================================================
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
-import SaveManager from '../utils/SaveManager.js';
-import { LEVEL_CONFIGS } from '../config/levels.js';
-import { STAR_RATING_RULES } from '../config/gameBalance.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import AudioManager from "../utils/AudioManager.js";
+import SaveManager from "../utils/SaveManager.js";
+import { LEVEL_CONFIGS } from "../config/levels.js";
+import { STAR_RATING_RULES } from "../config/gameBalance.js";
 
 const C = {
   text: '#d8d0ba',

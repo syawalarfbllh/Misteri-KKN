@@ -1,9 +1,9 @@
-import Phaser from 'phaser';
-import {isTouch} from '../ui/MobileShell.js';
-import {hintKeys} from '../ui/Preferences.js';
-import {fit,letter,serif} from '../ui/Ink.js';
-import {preparePixels} from '../horror/PixelArt.js';
-import AudioManager from '../utils/AudioManager.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {isTouch} from "../ui/MobileShell.js";
+import {hintKeys} from "../ui/Preferences.js";
+import {fit,letter,serif} from "../ui/Ink.js";
+import {preparePixels} from "../horror/PixelArt.js";
+import AudioManager from "../utils/AudioManager.js";
 
 export default class InstructionsScene extends Phaser.Scene {
   constructor(){super('InstructionsScene');}
@@ -37,7 +37,7 @@ export default class InstructionsScene extends Phaser.Scene {
   brief(){
     letter(this,110,85,'BAB  01     /     DUSUN WENING',15,'#dbb374','bold');
     letter(this,108,135,'Temui Dimas di dekat peti',35,'#ffedc6','bold',0,serif);
-    letter(this,110,181,'Dia tahu ke mana Naya pergi. Tanyakan siapa yang memanggilnya.',18);
+    letter(this,110,181,'Tanyakan ke mana Naya pergi setelah mendengar panggilan di radio.',18);
     this.add.rectangle(480,216,740,1,0x48504c);
     this.add.circle(215,310,82,0x1c393d).setStrokeStyle(1,0x629489);
     this.add.image(214,306,'dimas').setScale(4.6);
@@ -45,11 +45,11 @@ export default class InstructionsScene extends Phaser.Scene {
     const steps=this.touch?[
       ['Tahan  ▶','Berjalan ke kanan.'],
       ['AKSI','Bicara saat dekat dengan Dimas.'],
-      ['Ketuk','Pilih satu bekal dari Dimas.']
+      ['Ketuk','Pilih bekal, lalu ke warung Bu Ratih.']
     ]:[
       [hintKeys('D')+'  /  →','Berjalan ke kanan.'],
       [hintKeys('E'),'Bicara saat dekat dengan Dimas.'],
-      ['1  /  2','Pilih satu bekal dari Dimas.']
+      ['1  /  2','Pilih bekal, lalu ke warung Bu Ratih.']
     ];
     steps.forEach(([key,words],i)=>{
       const y=255+60*i;
@@ -75,20 +75,20 @@ export default class InstructionsScene extends Phaser.Scene {
     const k=(pc,hp)=>this.touch?hp:hintKeys(pc);
     const rows=[
       [
-        [k('D  /  →','▶'),'Berjalan ke kanan. Temui Dimas di dekat peti.'],
+        [k('D  /  →','▶'),'Ikuti panah di kertas Misi. Jarak mengecil saat kamu mendekat.'],
         [k('E','AKSI'),'Bicara atau periksa benda saat perintah muncul.'],
-        [k('J','Misi'),'Ikuti panah di atas. Buka misi untuk membaca petunjuk.'],
-        [k('Tab','Peta'),'Lihat tujuan dan kembali ke bendera yang sudah aktif.'],
-        [k('K','Bukti'),'Hubungkan bukti untuk menemukan akhir cerita lainnya.']
+        [k('J','Misi'),'Lihat tugas sekarang, langkah berikutnya dan ringkasan cerita.'],
+        [k('Tab','Peta'),'Buka Rute untuk tujuan utama dan Temuan untuk benda tambahan.'],
+        [k('K','Bukti'),'Kumpulkan 6 bukti. Hubungkan 3 pasang untuk memutus kutukan.']
       ],[
         [k('A  /  D','◀   ▶'),'Berjalan ke kiri dan kanan.'],
-        [k('Spasi','LOMPAT'),'Tahan arah dan lompat sebelum patok jingga di tepi jurang.'],
+        [k('Spasi','LOMPAT'),'Tahan arah. Tekan lompat dekat patok jingga di setiap tepian.'],
         [k('Shift','LARI'),'Tahan sambil bergerak. Berhenti untuk memulihkan stamina.'],
         [k('W  /  S','NAIK  /  TUNDUK'),'Naik atau turun tangga. Tekan bawah untuk merunduk.'],
-        [k('E','AKSI'),'Pegang peti, lalu dorong atau tarik. Tekan lagi untuk melepas.']
+        [k('E','AKSI'),'Tarik tuas merah di tepi jurang lebar untuk menurunkan jembatan.']
       ],[
-        [k('I','Tas'),'Kumpulkan bahan, lalu pilih racikan di dalam tas.'],
-        [k('R di tas','Racik'),'Lihat stok bahan. Racik satu jika jumlahnya cukup.'],
+        [k('I','Tas'),'Periksa stok, pakai bekal atau pasang pintasan.'],
+        [k('Tab → W','Peta → Warung'),'Racik hanya di warung. Kembali lewat bendera aktif di Peta.'],
         [k('Enter di tas','Pakai'),'Perban memulihkan satu hati. Wedang memulihkan kewarasan.'],
         [k('X di medan','Nama bekal'),'Pakai racikan pintasan yang tampil di bawah layar.'],
         [k('B','Status'),'Periksa koleksi, suara langkah, kewarasan, dan kutukan.']

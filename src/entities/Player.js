@@ -1,9 +1,10 @@
-import {prefs} from '../ui/Preferences.js';
-import Phaser from 'phaser';
-import { MovementController } from '../gameplay/MovementController.js';
-import { PlayerInput } from '../gameplay/PlayerInput.js';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
+import {traversalPose} from "./TraversalArt.js";
+import {prefs} from "../ui/Preferences.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import { MovementController } from "../gameplay/MovementController.js";
+import { PlayerInput } from "../gameplay/PlayerInput.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
 
 /**
  * Entitas Karakter Mahasiswa KKN
@@ -16,7 +17,7 @@ import DifficultyManager from '../utils/DifficultyManager.js';
  * Di atas frame tetap diberi polish prosedural: squash & stretch mendarat,
  * regangan lompat, condongan arah lari, dan benturan kepala pijakan.
  */
-import SkinManager from '../utils/SkinManager.js';
+import SkinManager,{sparks} from "../utils/SkinManager.js";
 
 export default class Player extends Phaser.Physics.Arcade.Sprite {
   /**
@@ -56,7 +57,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     // Skin aktif menentukan prefiks kunci frame ('' = karakter asli)
     this.skinPrefix = SkinManager.framePrefix();
     this.animScale = 0.177; // 333px × 0.177 ≈ 59px ≈ 810px × 0.073
-    this.skinScale = 0.155; // figur skin ~383px × 0.155 ≈ 59px (satu sel grid 6x2)
+    this.outfit=SkinManager.getEquipped();
+    this.special=['shadow','blood'].includes(this.outfit);
+    this.skinScale=.154;
+    this.visual.setTexture(this.skinPrefix+'stand').setScale(this.skinScale);
+    this.fireflies=SkinManager.demo;if(this.special||this.fireflies)this.glints=scene.add.graphics().setDepth(9);
     // Ubah ke true bila ternyata pose sheet menghadap kiri (membalik logika flip)
     this.animFacesLeft = false;
     this.runTimer = 0;       // pemilih frame lari
@@ -93,6 +98,34 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setOffset(95, value ? 355 : 30);
   }
 
+  assistJump(input,grounded){
+    const s=this.scene,dir=Number(input.right)-Number(input.left);
+    if(!s.quest||!prefs.guided||s.session.variant==='plus'||DifficultyManager.current==='hard'||
+       this.controller.hurt||s.interaction.active||input.down||input.dodgePressed||!dir){
+      this.approach=null;this.arc=null;return;
+    }
+    // Queue one early press only while the same direction is held.
+    // A brief phone tap can produce a full jump without moving the player automatically.
+    if(this.arc){
+      if(this.arc!==dir||this.body.velocity.y>=0)this.arc=null;
+      else input.jumpHeld=true;
+    }
+    if(!grounded||this.approach?.dir!==dir)this.approach=null;
+    const distance=g=>dir>0?g.left-this.x:this.x-g.right;
+    if(grounded&&input.jumpPressed){
+      const gap=s.geometry.pits.find((g,i)=>distance(g)>=-7&&distance(g)<=166&&
+        this.body.bottom>=(dir>0?g.leftY:g.rightY)-25&&
+        s.levelConfig.exploration.crossing!==i);
+      if(gap)this.approach={dir,gap};
+      else if(s.interaction.crate&&Math.abs(this.x-s.interaction.crate.x)<120)this.arc=dir;
+    }
+    if(!this.approach)return;
+    const d=distance(this.approach.gap);
+    if(d>166||d< -8){this.approach=null;return}
+    input.jumpPressed=d<=41;
+    input.jumpHeld=input.jumpPressed;
+    if(input.jumpPressed){this.arc=dir;this.approach=null}
+  }
   update(time, delta) {
     const dt = Math.min(50, delta || 16.6);
     this.headBumpCooldown = Math.max(0, this.headBumpCooldown - dt);
@@ -102,7 +135,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     }
     const input = this.controls.read();
     const grounded = this.body.blocked.down || this.body.touching.down;
-    this.setCrouched(!this.scene.interaction?.active && !!input.down && grounded && this.controller.dodge<=0);
+    this.assistJump(input,grounded);
+    const tunnel=this.scene.interaction?.crawlAssist(input);
+    const toLadder=input.down&&this.scene.interaction?.ladders.some(l=>Math.abs(this.x-l.landingX)<20&&Math.abs(this.body.bottom-l.top)<6);
+    this.setCrouched(!this.scene.interaction?.active && (tunnel||!!input.down&&grounded&&!toLadder) && this.controller.dodge<=0);
     const locked = this.scene.interaction?.update(input, dt);
     const result = this.controller.step(input, {
       grounded, vx:this.body.velocity.x, vy:this.body.velocity.y, crouched:this.crouched, locked
@@ -124,6 +160,15 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   updateProceduralAnimation(dt, onGround) {
     if (!this.visual) return;
 
+    if(traversalPose(this,dt)){
+      this.landFrameTimer=this.landingSquash=0;this.wasInAir=false;
+      if(this.glints){
+        this.glints.setVisible(!this.hidden&&!this.isDead).setAlpha(this.visual.alpha);
+        sparks(this.glints,this.outfit,prefs.steady?1120:this.scene.time.now,this.visual.x,this.visual.y-25,1,this.fireflies);
+      }
+      return;
+    }
+    this.visual.setOrigin(.5,.5);
     const vx = this.body.velocity.x;
     const vy = this.body.velocity.y;
     const moving = Math.abs(vx) > 10;
@@ -131,7 +176,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     // Deteksi momen mendarat (transisi dari udara ke tanah/pijakan)
     if (onGround && this.wasInAir) {
       this.landingSquash = 1.0;
-      this.landFrameTimer = 200; // pose mendarat tampil sejenak saat menyentuh
+      this.landFrameTimer = moving ? 65 : 105; // pose mendarat tampil sejenak saat menyentuh
     }
     this.wasInAir = !onGround;
 
@@ -152,21 +197,15 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       const p = this.skinPrefix;
       let newKey = null;
 
-      if (['climb','ledge','dodge'].includes(this.motionState)) {
-        newKey = p ? p+'jump' : 'player_jump';
-      } else if (!onGround) {
-        newKey = p ? p + 'jump' : 'player_jump';
+      if (!onGround) {
+        newKey = p + 'jump';
       } else if (this.landFrameTimer > 0) {
-        newKey = p ? p + 'land' : 'player_land';
+        newKey = p + 'land';
       } else if (moving) {
         // Kecepatan ganti frame mengikuti kecepatan lari (±10-14 fps)
-        // Kaki menapak sesuai jarak tempuh, termasuk skin dengan lima pose.
-        const frames=p?5:6;
+        const frames=5;
         this.runTimer += dt*Math.min(.0038,Math.abs(vx)/85000)*frames;
-        const seq = p
-          ? [p + 'run_1', p + 'run_2', p + 'run_3', p + 'run_4', p + 'run_5']
-          : ['player_run_1', 'player_run_2', 'player_run_3',
-             'player_run_4', 'player_run_5', 'player_run_6'];
+        const seq=[p+'run_1',p+'run_2',p+'run_3',p+'run_4',p+'run_5'];
         newKey = seq[Math.floor(this.runTimer) % seq.length];
       } else {
         this.runTimer = 0;
@@ -235,17 +274,14 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    if (this.crouched) {scaleModY *= .60;scaleModX *= 1.12;visualOffsetY += 12;}
-    if (this.motionState==='sprint') {targetRotation=this.controller.facing*.11;}
-    if (this.motionState==='dodge') {scaleModY*=.70;scaleModX*=1.18;visualOffsetY+=8;targetRotation=this.controller.facing*.35;}
-    if (this.motionState==='climb'||this.motionState==='ledge') {targetRotation=0;scaleModY=1;}
+    if (this.motionState==='sprint') targetRotation=this.controller.facing*.095;
     if(this.motionState==='crate') targetRotation=this.controller.facing*.08;
     // Interpolasi rotasi visual secara halus
     this.visual.rotation = Phaser.Math.Linear(this.visual.rotation, targetRotation, 0.2);
 
     // Terapkan skala & posisi — skala dinormalkan per jenis tekstur agar
     // tinggi figur konsisten: pose asli (810px), frame default (368px),
-    // dan frame skin satu-baris (~800px) semuanya ≈ 59px
+    // dan setiap skin (378px) semuanya ≈ 59px
     const texKey = this.visual.texture.key;
     const isIdleTex = texKey === 'player';
     const isSkinFrame = texKey.indexOf('skin_') === 0;
@@ -256,6 +292,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     // Ground poses share one baseline even while easing out of a landing.
     const baseline=onGround&&!this.crouched&&this.motionState!=='dodge'?(1-scaleModY)*26:0;
     this.visual.setPosition(this.x, this.y + visualOffsetY+baseline);
+    if(this.glints){
+      this.glints.setVisible(this.visual.visible&&!this.hidden&&!this.isDead).setAlpha(this.visual.alpha);
+      sparks(this.glints,this.outfit,prefs.steady?1120:this.scene.time.now,this.x,this.visual.y,1,this.fireflies);
+    }
   }
 
   /**
@@ -346,10 +386,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
    * Reset status & visual pemain saat respawn
    */
   respawn(x, y) {
+    this.approach=null;this.arc=null;
     this.scene.interaction?.clear();
     this.controller.reset();
     this.controls.clear();
-    this.crouched=false;this.hidden=false;this.motionState='idle';
+    this.crouched=false;this.hidden=false;this.motionState='idle';this.rise=0;this.steps=0;this.visual.setOrigin(.5);
     this.setSize(240,765,false);this.setOffset(95,30);this.body.setAllowGravity(true);
     this.isDead = false;
     this.invulnerable = false;
@@ -373,7 +414,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.visual.clearTint();
       this.visual.setAlpha(1.0);
       this.visual.rotation = 0;
-      this.visual.setScale(this.baseScaleX, this.baseScaleY);
+      this.visual.setTexture(this.skinPrefix+'stand').setScale(this.skinScale);
       this.visual.setPosition(x, y);
     }
   }

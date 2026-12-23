@@ -1,18 +1,18 @@
-import Phaser from 'phaser';
-import {isTouch} from '../ui/MobileShell.js';
-import {prefs} from '../ui/Preferences.js';
-import {letter,icon,fit,gold,serif} from '../ui/Ink.js';
-import {cover} from '../ui/TitleArt.js';
-import {titleAir} from '../world/Atmosphere.js';
-import AudioManager from '../utils/AudioManager.js';
-import Difficulty from '../utils/DifficultyManager.js';
-import Save from '../utils/SaveManager.js';
-import {storage} from '../core/Storage.js';
-import {BUILD_VERSION} from '../core/GameRules.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {isTouch} from "../ui/MobileShell.js";
+import {prefs} from "../ui/Preferences.js";
+import {letter,icon,fit,gold,serif} from "../ui/Ink.js";
+import {cover} from "../ui/TitleArt.js";
+import {titleAir} from "../world/Atmosphere.js";
+import AudioManager from "../utils/AudioManager.js";
+import Difficulty from "../utils/DifficultyManager.js";
+import Save from "../utils/SaveManager.js";
+import {storage} from "../core/Storage.js";
+import {BUILD_VERSION} from "../core/GameRules.js";
 
 const levels=['','Desa','Hutan','Candi'];
 const targets={levelselect:'LevelSelectScene',trials:'TrialSelect',skinstore:'SkinStoreScene',editor:'LevelEditorScene'};
-const subheads={more:'Pilihan bermain',settings:'Pengaturan',slots:'Pilih simpanan',confirm:'Mulai dari awal?'};
+const subheads={more:'Simpanan & latihan',settings:'Pengaturan',slots:'Pilih simpanan',confirm:'Mulai dari awal?'};
 const sentence=v=>v[0]+v.slice(1).toLowerCase();
 export default class TitleScene extends Phaser.Scene {
   constructor(){super('TitleScene');}
@@ -21,16 +21,17 @@ export default class TitleScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
     AudioManager.playMusic(this,'bgm_opening',true);
     this.input.once('pointerdown',()=>AudioManager.unlockAudio());
-    this.bg=this.add.image(0,0,'bg_level_1').setOrigin(0);
+    this.bg=this.add.image(0,0,'boot_cover').setOrigin(0);
     this.cover=cover(this);this.air=titleAir(this);
     const ornament=this.add.graphics().setDepth(4);
-    ornament.lineStyle(1,0xebc27b,.85).lineBetween(88,61,130,61).lineBetween(329,61,370,61);
-    for(const x of [81,377]){
-      ornament.fillStyle(0xf2c782).fillTriangle(x-5,61,x,57,x,65).fillTriangle(x+5,61,x,57,x,65);
+    ornament.lineStyle(1,0xebc27b,.85).lineBetween(81,38,123,38).lineBetween(323,38,364,38);
+    for(const x of [74,371]){
+      ornament.fillStyle(0xf2c782).fillTriangle(x-5,38,x,34,x,42).fillTriangle(x+5,38,x,34,x,42);
     }
-    const title=letter(this,230,61,'M I S T E R I',23,'#ffe2ae','bold',.5,serif).setDepth(4);
-    const place=letter(this,229,204,'D E S A    A L A S    K E R A M A T',13,'#e4bc89','bold',.5,serif).setDepth(4);
+    const title=letter(this,223,38,'M I S T E R I',23,'#ffe2ae','bold',.5,serif).setDepth(4);
+    const place=letter(this,223,179,'P A N G G I L A N    K E E N A M',14,'#e4bc89','bold',.5,serif).setDepth(4);
     this.mark=[title,ornament,place,this.cover.mark];
+    this.dimmer=this.add.rectangle(480,270,960,540,0x020c19,.69).setDepth(4);
     this.group=this.add.container(0,0).setDepth(5);
     this.foot=letter(this,56,509,'',13,'#bec3be').setDepth(5);
     letter(this,923,509,'v'+BUILD_VERSION,13,'#c1b9a9','normal',1).setDepth(5);
@@ -49,8 +50,8 @@ export default class TitleScene extends Phaser.Scene {
     const active='Slot '+Save.activeSlot;
     const location=s=>'Bab '+s.level+'  ·  '+levels[s.level];
     if(page==='home')return [
-      save?['continue','Lanjutkan cerita','play',active+'   •   '+location(save)]:['start','Mulai cerita','play'],
-      ['more','Pilihan bermain','route'],['instructions','Cara bermain','guide'],['settings','Pengaturan','settings']
+      save?['continue','Lanjutkan cerita','play',active+'   •   '+location(save)]:['start','Mulai cerita','play','Bab 1   •   Dusun Wening'],
+      ['instructions','Cara bermain','guide'],['skinstore','Skin & toko','shirt'],['more','Simpanan & latihan','route'],['settings','Pengaturan','settings']
     ];
     if(page==='settings')return [
       ['difficulty','Kesulitan','steps',sentence(Difficulty.label)],
@@ -61,13 +62,13 @@ export default class TitleScene extends Phaser.Scene {
     if(page==='confirm')return [['cancel','Batal','back'],['replace','Hapus dan mulai','play']];
     const entries=[['slots','Pilih simpanan','save',active]];
     if(save)entries.push(['start','Mulai cerita baru','play']);
-    entries.push(['levelselect','Latihan level','flag'],['trials','Latihan boss','boss'],
-      ['archive','Jejak Pulang','star'],['skinstore','Toko pakaian','shirt']);
+    entries.push(['levelselect','Latihan level','flag'],['trials','Latihan melawan penjaga','boss'],
+      ['archive','Jejak Pulang','star'],['replayintro','Tonton ulang prolog','play']);
     if(!this.touch)entries.push(['editor','Editor level','settings']);
     return entries;
   }
   render(page,focus){
-    this.page=page;
+    this.page=page;this.dimmer.setVisible(page!=='home');
     const root=page==='home',confirm=page==='confirm';
     this.group.removeAll(true);
     const add=o=>{this.group.add(o);return o;};
@@ -92,13 +93,13 @@ export default class TitleScene extends Phaser.Scene {
         add(letter(this,56,210,'Slot '+Save.activeSlot+'   •   Bab '+save.level+'   •   Skor '+save.score,19,'#ffb299','bold'));
       }
     }
-    const rows=this.entries(page),width=root?340:428,x=56;
+    const rows=this.entries(page),width=root?336:428,x=56;
     this.menuEntries=rows.map(([action,label,picture,sub],i)=>{
-      const main=root&&i===0,h=main?64:root?51:page==='more'?43:60;
-      const y=root?(main?271:345+(i-1)*56):confirm?305+i*74:page==='more'?202+i*45:219+i*76;
+      const main=root&&i===0,h=main?61:root?46:page==='more'?43:60;
+      const y=root?(main?237:303+(i-1)*52):confirm?305+i*74:page==='more'?202+i*45:219+i*76;
       const panel=add(this.add.graphics());
       const glyph=add(icon(this,picture,x+32,y,main?26:23,main?0x231b15:gold));
-      const text=add(fit(letter(this,x+61,y-(main&&sub?10:0),label,main?23:19,
+      const text=add(fit(letter(this,x+61,y-(main&&sub?10:0),label,main?23:18,
         main?'#261b18':action==='replace'?'#ffb49e':'#f5ecd9',main?'bold':'normal'),width-(sub&&!main?243:110)));
       if(sub)add(fit(letter(this,main?x+61:x+width-42,y+(main?16:0),sub,main?14:15,main?'#5a3b26':'#ffdc9a','normal',main?0:1),main?250:145));
       add(icon(this,main?'arrow':'right',x+width-26,y,main?23:18,main?0x382319:0xc6b08b));
@@ -167,6 +168,7 @@ export default class TitleScene extends Phaser.Scene {
         if(!save)return this.render('home');
         return this.go('GameScene',{level:save.level,score:save.levelStartScore,mode:'campaign',slot:Save.activeSlot,resume:save});
       }
+      case 'replayintro':return this.go('StoryScene',{replay:true});
       case 'archive':return this.openArchive();
       case 'instructions':return this.go('InstructionsScene',{returnTo:'TitleScene',mode:'menu'});
       case 'audio':return this.overlay('AudioSettingsScene');

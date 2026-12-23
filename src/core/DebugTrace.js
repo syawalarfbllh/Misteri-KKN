@@ -1,4 +1,4 @@
-import { EVENTS } from './EventBus.js';
+import { EVENTS } from "./EventBus.js";
 /** Small bounded trace for QA; only active when explicitly enabled. */
 export class DebugTrace {
   constructor(bus, enabled = false, limit = 80) {

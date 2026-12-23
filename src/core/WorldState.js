@@ -1,8 +1,8 @@
-import {readTrial} from '../encounters/Trials.js';
-import { cleanSurvival, restartChapter } from '../survival/Supplies.js';
-import { cleanStory } from '../story/Signal.js';
-import { asInt, validLevel } from './GameRules.js';
-import { EventBus, EVENTS } from './EventBus.js';
+import {readTrial} from "../encounters/Trials.js";
+import { cleanSurvival, restartChapter } from "../survival/Supplies.js";
+import { cleanStory } from "../story/Signal.js";
+import { asInt, validLevel } from "./GameRules.js";
+import { EventBus, EVENTS } from "./EventBus.js";
 const kinds = ['coins', 'jamus', 'ghosts', 'checkpoints'];
 const ids = values => Array.isArray(values) ? [...new Set(values.filter(v => Number.isInteger(v) && v >= 0))] : [];
 /** Plain serializable world state; Phaser objects never enter this module. */
@@ -34,6 +34,10 @@ export function fitSnapshot(input, config) {
     result[paid]=ids([...result[paid],...result[kind]]).filter(id=>id<(config[kind]?.length??0));
   }
   if (result.checkpoint !== null && !result.checkpoints.includes(result.checkpoint)) result.checkpoint = null;
+  // Earlier builds allowed jumping over the bridge. Preserve earned flags,
+  // including saves made after taking the shortcut back to the shop.
+  const crossing=config.exploration?.crossing,far=config.chasms?.[crossing]?.right;
+  if(far!=null && (result.relays>0 || result.checkpoints.some(id=>config.checkpoints[id].x>=far))) result.bridgeOpen=true;
   if(!config.exploration){ result.trial=null;result.relays=0; result.pages=[]; result.zones=[]; result.bridgeOpen=false;result.secret=false; }
   return result;
 }

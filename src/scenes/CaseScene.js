@@ -1,8 +1,8 @@
-import Phaser from 'phaser';
-import {CARDS,LINKS,discovered,connect} from '../story/CaseFile.js';
-import {icon} from '../story/Icons.js';
-import {describe,CODES,codeIndex} from '../story/Signal.js';
-import AudioManager from '../utils/AudioManager.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {CARDS,LINKS,discovered,connect} from "../story/CaseFile.js";
+import {icon} from "../story/Icons.js";
+import {describe,CODES,codeIndex} from "../story/Signal.js";
+import AudioManager from "../utils/AudioManager.js";
 
 const gold='#ffda91',jade='#9ee4ce',gray='#b9c8c9',cream='#f5ead1',ink='#362631';
 const serif='Georgia,serif';
@@ -45,13 +45,13 @@ export default class CaseScene extends Phaser.Scene{
       this.hit(b,'tab'+i,()=>{this.tab=i;this.draw();});this.text(x,62,label,16,on?jade:cream,true);
     });
     const close=this.box(840,62,137,43,0x24333c,0x52636b);
-    this.hit(close,'close',()=>this.close());this.text(840,62,this.radio?'Ke gerbang':this.touch?'Tutup':'Tutup   Esc',15,cream,true);
+    this.hit(close,'close',()=>this.close());this.text(840,62,this.radio?(this.f.links.length===3?'Pilih akhir  ›':'Ke gerbang'):this.touch?'Tutup':'Tutup   Esc',15,cream,true);
     this.box(480,94,858,1,0x4c5954);
     if(this.tab===0)this.evidence();
     if(this.tab===1)this.teamView();
     if(this.tab===2)this.history();
     this.box(480,461,855,1,0x4c5954);
-    this.hint=this.text(480,485,message||(this.touch?'Ketuk dua bukti untuk menghubungkannya. Ketuk lagi untuk melepas pilihan.':'1–6   Pilih bukti      •      Panah + Enter   Pilih      •      Tab   Ganti halaman      •      K   Tutup'),14,gray,true);
+    this.hint=this.text(480,485,message||(this.touch?'Ketuk dua bukti untuk menghubungkannya. Ketuk lagi untuk melepas pilihan.':'1–6   Pilih bukti      •      Panah + Enter   Pilih      •      Tab   Ganti halaman      •      Esc   Tutup'),14,gray,true);
     if(this.hint.width>844)this.hint.setFontSize(12);
     if(this.tab===1)this.hint.setText('Serahkan titipan di bendera untuk menambah kepercayaan Dimas, Sinta atau Bayu.');
     if(this.tab===2)this.hint.setText('Saat kembali ke permainan, buka MISI untuk membaca sandi atau memutar waktu.');
@@ -100,6 +100,16 @@ export default class CaseScene extends Phaser.Scene{
     this.text(611,137,'BUKTI  '+have.filter(Boolean).length+'/6      •      TERHUBUNG  '+count+'/3',14,jade);
     this.box(750,159,279,1,0x41545d);
     let title='Siapa suara keenam?',body='Pilih dua kartu yang menjelaskan kejadian yang sama. Baca isinya untuk menemukan kaitan. Pilih kartu gelap untuk melihat lokasi.';
+    const available=LINKS.findIndex((item,k)=>!this.f.links.includes(k)&&item.pair.every(i=>have[i]));
+    if(available>=0&&count<3){
+      title=LINKS[available].title;
+      body=['Cari dua rekaman ucapan Rangga. Pilih kartu panggilan, lalu kartu kaset untuk membandingkan keduanya.',
+        'Cari dua bukti yang sama-sama menyebut jam 17.56. Pilih kartu jam dan buku tamu.',
+        'Pilih dua kartu kuning yang menjelaskan kelemahan suara palsu. Apa yang tertulis di prasasti dan apa yang kamu dengar di gerbang?'][available];
+    }else if(count<3){
+      title='Bukti tersimpan';
+      body='Belum ada pasangan baru. Teruskan misi utama untuk menemukan bukti lainnya. Kartu hijau sudah terhubung.';
+    }
     if(this.result>=0){title=LINKS[this.result].title;body=LINKS[this.result].result;}
     else if(this.focus>=0){
       const i=this.focus,c=CARDS[i];
@@ -110,8 +120,11 @@ export default class CaseScene extends Phaser.Scene{
     const line=347;
     if(this.detail.y+this.detail.height>line-2)this.detail.setFontSize(14);
     this.box(750,line,279,1,0x41545d);
-    this.text(611,366,'Pertanyaan berikutnya',13,jade);
-    this.text(611,384,LINKS.find((_,k)=>!this.f.links.includes(k))?.title||'Semua terjawab. Kembali ke gerbang.',16,gold,false,278,serif);
+    const next=LINKS.find((_,k)=>!this.f.links.includes(k))?.title;
+    this.text(611,366,next&&next!==title?'Pertanyaan berikutnya':'Langkah berikutnya',13,jade);
+    const todo=!next?(this.f.end?'Lanjut ke posko terakhir.':'Kembali ke gerbang dan pilih “Sebut lima nama”.'):
+      next!==title?next:this.choice!==null?'Pilih kartu pasangannya.':available>=0?'Pilih dua kartu kuning yang berkaitan.':'Ikuti penanda misi untuk melanjutkan cerita.';
+    this.text(611,384,todo,16,gold,false,278,serif);
   }
   pick(i){
     if(this.tab!==0||!CARDS[i])return;
@@ -121,13 +134,18 @@ export default class CaseScene extends Phaser.Scene{
     if(solved!==undefined){this.choice=null;this.result=solved;this.draw('Kaitan sudah ditemukan. Pilih kartu lain untuk melanjutkan.');return;}
     if(this.f.end){this.draw('Keputusan di gerbang sudah diambil. Bukti masih bisa dibaca.');return;}
     if(this.choice===i){this.choice=null;this.draw();return;}
-    if(this.choice===null){this.choice=i;this.draw('Dipilih • '+CARDS[i].title+'. Sekarang cari pasangannya.');return;}
+    if(this.choice===null){
+      this.choice=i;
+      const pair=LINKS.find(row=>row.pair.includes(i)).pair.find(j=>j!==i);
+      this.draw(discovered(this.m)[pair]?'Dipilih • '+CARDS[i].title+'. '+(this.radio?'Pilih '+CARDS[pair].title+' untuk melengkapinya.':'Sekarang pilih kartu pasangannya.'):'Pasangannya belum ada. Lanjutkan misi utama dulu.');
+      return;
+    }
     const k=connect(this.m,this.choice,i);
     this.choice=null;
     if(typeof k==='number'){
       this.result=k;this.host.saveProgress();this.q.refresh();
       this.host.session.bus.emit('case:link',{pair:k});AudioManager.playCoin();
-      this.draw(this.f.links.length===3?'Tiga kaitan lengkap. Pilihan baru terbuka di gerbang.':'Bukti terhubung. Pilih kartu hijau untuk membaca kembali kesimpulan.');
+      this.draw(this.f.links.length===3?'Bukti lengkap! Kembali ke gerbang dan pilih “Sebut lima nama”.':'Bukti terhubung. Pilih kartu hijau untuk membaca kembali kesimpulan.');
     }else{AudioManager.playTone(155,'sine',.17,.12);this.draw('Kedua kartu ini menjawab pertanyaan berbeda. Coba lagi tanpa kehilangan bukti.');}
   }
   teamView(){
@@ -153,11 +171,11 @@ export default class CaseScene extends Phaser.Scene{
   history(){
     const m=this.m;
     const lines=[
-      ['01    Panggilan','Suara Rangga menyuruh Naya pergi sendiri. Rangga bahkan belum mengeluarkan radio.'],
+      ['01    Panggilan','Naya mendengar suaraku menyuruhnya pergi ke rumah tua. Aku belum menyentuh radio.'],
       ['02    Desa',!m.heard?'Temukan radio gardu di kanan.':(m.warned?'Dimas percaya pada pesan Naya.':'Sampaikan sandi kepada Dimas setelah memutar waktu.')+' Sandi '+CODES[codeIndex(m)]+'.'],
       ['03    Hutan',m.choice?'Tanda Naya adalah '+(m.choice==='guide'?'lampu teras.':'suara kaset.')+(m.file.naya==='truth'?' Tali merah sudah disiapkan.':''):'Hubungi Naya melalui radio rumah tua.'],
       ['04    Candi',m.rescued?'Naya mengenali tanda kita. '+(this.f.end?'Keputusan terakhir sudah diambil.':'Putuskan nasib radio di gerbang.'):'Ulangi tanda dari rumah tua di gerbang candi.'],
-      ['Misi sekarang',describe(m,this.q.level)]
+      ['Misi sekarang',this.q.seals.active?this.q.label+' di '+this.host.exploration.data.zones[this.q.seals.done+3].name+'. Ikuti penanda emas.':describe(m,this.q.level)]
     ];
     lines.forEach(([name,str],i)=>{
       const y=137+i*67;

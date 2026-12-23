@@ -1,4 +1,4 @@
-import {clamp} from './Perception.js';
+import {clamp} from "./Perception.js";
 // One environmental cue at a time. All durations are simulation milliseconds.
 export class HorrorDirector {
   constructor(bus){

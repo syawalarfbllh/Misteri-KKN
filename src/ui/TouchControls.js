@@ -1,4 +1,4 @@
-import {isTouch,isolateControls} from './MobileShell.js';
+import {isTouch,isolateControls} from "./MobileShell.js";
 
 // Distinct fingers can own the same key. One release must not cancel the other.
 export class Presses {

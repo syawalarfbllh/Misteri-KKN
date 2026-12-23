@@ -1,7 +1,7 @@
-import {writeLocation,readLocation} from '../world/AreaManager.js';
-import { storage } from '../core/Storage.js';
-import { SAVE_SCHEMA, SLOT_IDS, LEVEL_IDS, validSlot } from '../core/GameRules.js';
-import { sanitizeSnapshot } from '../core/WorldState.js';
+import {writeLocation,readLocation} from "../world/AreaManager.js";
+import { storage } from "../core/Storage.js";
+import { SAVE_SCHEMA, SLOT_IDS, LEVEL_IDS, validSlot } from "../core/GameRules.js";
+import { sanitizeSnapshot } from "../core/WorldState.js";
 export const SLOT_KEY = 'kkn_active_slot_v2';
 export const LEGACY_KEY = 'kkn_save_progress_v1';
 export const MIGRATION_KEY = 'kkn_save_migrated_v2';

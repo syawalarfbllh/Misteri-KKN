@@ -1,4 +1,4 @@
-import {prefs} from '../ui/Preferences.js';
+import {prefs} from "../ui/Preferences.js";
 export class PlayerInput {
   constructor(scene){
     this.scene=scene;

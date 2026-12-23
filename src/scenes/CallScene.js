@@ -1,8 +1,8 @@
-import Phaser from 'phaser';
-import {Call,speakers} from '../story/Call.js';
-import {icon} from '../story/Icons.js';
-import {backdrop,label,button,mint,gold} from '../encounters/Arena.js';
-import AudioManager from '../utils/AudioManager.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {Call,speakers} from "../story/Call.js";
+import {icon} from "../story/Icons.js";
+import {backdrop,label,button,mint,gold} from "../encounters/Arena.js";
+import AudioManager from "../utils/AudioManager.js";
 
 export default class CallScene extends Phaser.Scene{
  constructor(){super('CallScene');}
@@ -29,7 +29,7 @@ export default class CallScene extends Phaser.Scene{
      const x=166+157*i;
      const tile=box(x,371,143,113,0x1a2939,0x476471).setInteractive({useHandCursor:true})
        .on('pointerover',()=>this.select(i)).on('pointerdown',()=>this.send(i));
-     icon(this.add.graphics().setDepth(10),symbol,x,357,1.95);
+     this.add.image(x,355,'prolog',name.toLowerCase()).setDisplaySize(68,68).setDepth(10);
      const tag=label(this,x,401,(touch?'':(i+1)+'   ')+name,16);
      return {tile,tag};
    });

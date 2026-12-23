@@ -1,7 +1,7 @@
-import {hintKeys,prefs} from '../ui/Preferences.js';
-import {Effigy} from './Effigy.js';
-import {POSTS,FLOOR,RUN,EXIT,ATTACK} from './Trials.js';
-import {drawRune} from '../world/Secrets.js';
+import {hintKeys,prefs} from "../ui/Preferences.js";
+import {Effigy} from "./Effigy.js";
+import {POSTS,FLOOR,RUN,EXIT,ATTACK} from "./Trials.js";
+import {drawRune} from "../world/Secrets.js";
 export const gold='#ffda8d',mint='#9debcf';
 const honey=0xffce72,green=0x7ef2ca,red=0xff7353;
 export function label(s,x,y,value,size,color='#f6ebcf',depth=30,serif=false){
@@ -55,7 +55,8 @@ export class Arena {
     this.pic=backdrop(s,t.spec.bg,mirror? .69:.50);
     this.hero=new Effigy(s,t.key,480,mirror?185:208,mirror?1.03:1.70);
     this.ambient=fixed(s,2);this.marks=fixed(s,5);this.fx=fixed(s,12);
-    this.shadows=POSTS.map(x=>s.add.sprite(x,277,'player').setScale(.083).setOrigin(.5,1).setAlpha(.84).setScrollFactor(0).setDepth(6).setVisible(false));
+    this.outfit=s.player.skinPrefix;
+    this.shadows=POSTS.map(x=>s.add.sprite(x,277,this.outfit+'stand').setScale(.17).setOrigin(.5,.96).setAlpha(.84).setScrollFactor(0).setDepth(6).setVisible(false));
     const base=fixed(s,2);
     const rim=forest?0x8bcb9c:mirror?0x94baf4:0xc47b58;
     for(const d of [-1,1]){
@@ -163,10 +164,10 @@ export class Arena {
         const x=POSTS[i],k=a.copies[i][t.beat],beat=(t.progress*a.ref.length)%1;
         g.fillStyle(0x111825,.89).fillEllipse(x,278,91,11);
         const step=Math.sin(beat*Math.PI);
-        sprite.setVisible(true).setTexture(k===1?'player_jump':k===0||k===2?'player_run_'+(1+Math.floor(beat*5)):'player')
+        sprite.setVisible(true).setTexture(this.outfit+(k===1?'jump':k===0||k===2?'run_'+(1+Math.floor(beat*5)):k===3?'land':'stand'))
           .setFlipX(k===0).setPosition(x+(k===2?1:k===0?-1:0)*step*19,278-(k===1?step*40:0));
-        const scale=k===0||k===1||k===2? .179:.079;
-        sprite.setScale(scale,k===3?scale*.64:scale);
+        const scale=.17;
+        sprite.setScale(scale);
         glyphRow(fx,a.copies[i],x,300,t.beat,t.ally?a.column:-1);
       });
       info=t.mode==='watch'?'Baca tanda dari kiri ke kanan.':'Dekati peniru yang salah, lalu tekan '+act+'.';
@@ -221,7 +222,9 @@ export class Arena {
       help=s.touch?'Gunakan HINDAR untuk mengelak':'Spasi   Lompat     •     S   Tunduk     •     Q   Hindar';
     }
     this.task.setText(hintKeys(task));
-    this.info.setColor(t.notice?'#ffb5a3':'#f8ead1').setText(hintKeys(t.notice||info));
+    const color=t.notice?"#ffb5a3":"#f8ead1";
+    if(this.info.style.color!==color)this.info.setColor(color);
+    this.info.setText(hintKeys(t.notice||info));
     this.help.setText(hintKeys(help));
   }
 }

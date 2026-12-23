@@ -1,5 +1,5 @@
-import {FINALS} from './CaseFile.js';
-import {storage} from '../core/Storage.js';
+import {FINALS} from "./CaseFile.js";
+import {storage} from "../core/Storage.js";
 
 const key='kkn_suara_keenam_endings_v1';
 export const paths=Object.keys(FINALS);

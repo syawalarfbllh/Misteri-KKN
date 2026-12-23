@@ -1,6 +1,6 @@
-import {extendRoute,FINISH_X} from './LongRoute.js';
-import {AREA_IDS} from '../world/AreaManager.js';
-import { gaps,groundAt } from '../world/Geometry.js';
+import {extendRoute,FINISH_X} from "./LongRoute.js";
+import {AREA_IDS} from "../world/AreaManager.js";
+import { gaps,groundAt } from "../world/Geometry.js";
 export const CHASM_DEFAULT_TYPES={1:'bridge_collapse',2:'cliff_fracture',3:'temple_ruin'};
 // Each row is authored in logical pixels. Platform rows use [centre X, surface Y, width].
 // Items refer to ground X or to a platform index and horizontal offset.
@@ -36,7 +36,7 @@ function route(id,plan){
 }
 export const LEVEL_CONFIGS={
   1:route(1,{
-    title:'DESA KKN',description:'Telusuri jalan kampung sampai ke pematang. Cari lembar catatan Naya.',
+    title:'DESA KKN',description:'Telusuri jalan kampung sampai ke pematang. Cari Naya bersama Dimas.',
     zones:[[0,'Dusun Wening'],[1310,'Kampung Hilir'],[3280,'Sawah & Sungai']],
     land:[[0,994,392],[1110,2130,402],[2256,3160,402],[3280,4030,386],[4146,4860,396]],
     boards:[[426,300,144],[616,226,128],[806,300,112],
@@ -69,9 +69,9 @@ export const LEVEL_CONFIGS={
     pages:[
       [[1],'Sobekan peta','Sinta menandai tempat latihan siaran. Pita kaset tersangkut di cabang pohon.','Cari cabang tertinggi sebelum jurang pertama.'],
       [[6,26],'Buku tamu','“Jika ada yang hilang, empat menit akan terulang.” Di bawahnya terselip potongan pita.','Intip bagian atas rumah panggung.'],
-      [[11],'Batu tanpa nama','Di balik batu ada secarik kertas naskah siaran. “Naya, jangan ke rumah tua sendirian.”','Naik ke pelataran di atas pemakaman.']
+      [[11],'Batu tanpa nama','Di balik batu ada secarik kertas naskah siaran. “Nay, kamu jangan ke rumah tua sendiri, ya.”','Naik ke pelataran di atas pemakaman.']
     ],
-    lever:[7,22],crossing:2,hiding:[542,1195,2080,3030,3990,4550],
+    lever:[7,22],crossing:2,hiding:[745,1515,2080,3030,3990,4550],
     landmarks:[[110,'tree'],[710,'tree'],[1020,'lamp'],[1630,'tree'],[2220,'house'],[2520,'lamp'],[2860,'tree'],[3290,'tree'],[3715,'grave'],[3830,'grave'],[4100,'grave'],[4440,'lamp']]
   }),
   3:route(3,{
@@ -86,11 +86,11 @@ export const LEVEL_CONFIGS={
     coins:[292,[0,-30],734,986,[2,22],[3,-38], [4],1862,[5,-26],[6,34],[7,-24],2800,[9,-20],3138,[10,24],[12],4310,[13,-28]],
     tonics:[[0,28],[2,-26],[5,24],[9,28],[10,-30],[13,28]],
     pages:[
-      [[1],'Foto berdua','Kami berlima berdiri di depan lima cap tangan. Di kaca ada orang keenam.','Periksa puncak reruntuhan di dekat pintu masuk.'],
+      [[1],'Foto berlima','Kami berlima berdiri di depan lima cap tangan. Di kaca ada orang keenam.','Periksa puncak reruntuhan di dekat pintu masuk.'],
       [[6,-28],'Tulisan di batu','Panggil semua nama dalam satu tarikan napas. Gema tidak mampu melakukannya.','Naik ke atas ambang gerbang merah.'],
       [[11],'Pita kaset','Gema gagal mengucapkan dua nama berturut-turut. Bayu melingkari lima cap tangan di peta.','Cari undakan tertinggi di Jalan Pulang.']
     ],
-    lever:[7,28],crossing:2,hiding:[548,1222,2020,2900,3722,4386],
-    landmarks:[[140,'gate'],[720,'lamp'],[1092,'grave'],[1580,'lamp'],[1910,'gate'],[2412,'lamp'],[2740,'grave'],[3070,'gate'],[3598,'lamp'],[4026,'grave'],[4338,'gate'],[4560,'lamp']]
+    lever:[7,28],crossing:2,hiding:[714,1222,2020,2900,3722,4386],
+    landmarks:[[140,'gate'],[720,'lamp'],[1092,'grave'],[1580,'lamp'],[1910,'gate'],[2290,'lamp'],[2740,'grave'],[3070,'gate'],[3598,'lamp'],[4026,'grave'],[4338,'gate'],[4560,'lamp']]
   })
 };

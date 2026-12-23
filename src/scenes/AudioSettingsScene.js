@@ -1,5 +1,5 @@
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import AudioManager from "../utils/AudioManager.js";
 
 /**
  * AudioSettingsScene:

@@ -1,11 +1,11 @@
-import {prefs,hintKeys} from '../ui/Preferences.js';
-import Phaser from 'phaser';
-import {createPlatforms} from '../world/WorldGeometry.js';
-import {ROOMS,roomConfig,readSymbol,drawRune} from '../world/Secrets.js';
-import Player from '../entities/Player.js';
-import {EnvironmentInteraction} from '../gameplay/EnvironmentInteraction.js';
-import {TouchControls} from '../ui/TouchControls.js';
-import AudioManager from '../utils/AudioManager.js';
+import {prefs,hintKeys} from "../ui/Preferences.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import {createPlatforms} from "../world/WorldGeometry.js";
+import {ROOMS,roomConfig,readSymbol,drawRune} from "../world/Secrets.js";
+import Player from "../entities/Player.js";
+import {EnvironmentInteraction} from "../gameplay/EnvironmentInteraction.js";
+import {TouchControls} from "../ui/TouchControls.js";
+import AudioManager from "../utils/AudioManager.js";
 
 // Side rooms have an isolated Arcade world. The campaign is paused at the door.
 export default class SecretRoom extends Phaser.Scene{

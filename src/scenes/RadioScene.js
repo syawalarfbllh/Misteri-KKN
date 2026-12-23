@@ -1,89 +1,165 @@
-import {prefs} from '../ui/Preferences.js';
-import Phaser from 'phaser';
-import {dialogue} from '../story/Dialogues.js';
-import {clock,CODES,codeIndex} from '../story/Signal.js';
-import AudioManager from '../utils/AudioManager.js';
+import {page as journal,line as write,tab,prose,ink,rust,muted,face,type} from "../ui/Notebook.js";
+import {bearing,directions} from "../ui/Guide.js";
+import {letter,fit,serif,sans} from "../ui/Ink.js";
+import {hintKeys} from "../ui/Preferences.js";
+import {prefs} from "../ui/Preferences.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import {dialogue} from "../story/Dialogues.js";
+import {clock,CODES,codeIndex} from "../story/Signal.js";
+import AudioManager from "../utils/AudioManager.js";
 
 export default class RadioScene extends Phaser.Scene {
   constructor(){super('RadioScene');}
   create({site}){
     this.scene.bringToTop();this.site=site;this.closing=false;this.covered=false;
     this.host=this.scene.get('GameScene');this.mission=this.host.quest;
-    this.touch=this.host.touchControls.enabled;
+    this.touch=this.host.touchControls.enabled;this.knocking=false;
     const memory=this.mission.memory;
-    this.add.rectangle(480,270,960,540,0x04070d,.8).setInteractive();
-    const box=(x,y,w,h,color,edge)=>{
-      const r=this.add.rectangle(x,y,w,h,color);
-      return edge?r.setStrokeStyle(1,edge):r;
-    };
-    const text=(x,y,v,size,color='#f1e4c6',font='Arial,sans-serif')=>this.add.text(x,y,v,{
-      fontFamily:font,fontSize:size+'px',color
-    }).setOrigin(0,.5);
-    box(480,270,862,430,0x101820,0xb09059);
-    box(186,270,246,402,0x19292f,0x3b5156);
-    const picture=this.add.image(186,193,this.host.levelConfig.bgKey);
-    picture.setCrop(Math.round(picture.width/2)-120,Math.round(picture.height/2)-120,240,240);
-    box(186,193,240,240,0x091320).setAlpha(.32);
-    for(let y=74;y<313;y+=4)box(186,y,240,1,0x09131d).setAlpha(.22);
-    this.tuner=this.add.graphics();
-    this.actor=this.add.image(186,205,'radio').setScale(7);
-    box(186,333,214,1,0x987747);
-    this.speaker=text(186,357,'',20,'#ffe3a0','Georgia,serif').setOrigin(.5);
+    journal(this,345);
+    this.add.rectangle(190,219,253,304,0x442e16,.19).setAngle(-2.4);
+    this.add.rectangle(186,214,256,304,0xfffcf3).setAngle(-2.4);
+    this.add.rectangle(185,188,235,235,0x27362f).setAngle(-2.4);
+    this.actor=this.add.image(185,188,'radio').setAngle(-2.4);
+    this.add.rectangle(175,66,101,25,0xb49d65,.78).setAngle(-10);
+    this.speaker=write(this,186,335,'',23,ink,'bold',.5,228,face);
     this.meter=this.add.graphics();
-    this.replay=box(186,399,205,44,0x284c49,0x82c5b4).setInteractive({useHandCursor:true})
+    this.replay=this.add.rectangle(186,411,225,51,0x244837).setInteractive({useHandCursor:true})
       .on('pointerdown',()=>this.knock());
-    this.replayText=text(186,399,this.touch?'Dengar sandi':'Dengar sandi  [U]',15,'#b2f4d3').setOrigin(.5);
-    text(186,443,'KANAL  04     •     KKN',12,'#99d3c7').setOrigin(.5);
-    text(340,94,'SINYAL  /  PUTARAN '+String(memory.loops+1).padStart(2,'0')+'      '+(this.mission.timer?clock(memory):'HT 04'),13,'#95d9c2');
-    const btn=box(836,95,104,38,0x202f34,0x54696a).setInteractive({useHandCursor:true});
-    text(836,95,this.touch?'Tutup':'Esc   Tutup',14).setOrigin(.5);
-    btn.on('pointerdown',()=>this.close());
-    this.title=text(339,135,'',27,'#ffdb94','Georgia,serif');
-    this.bodyText=text(340,166,'',17,'#e0e2d9').setOrigin(0).setWordWrapWidth(536).setLineSpacing(4);
+    this.replayText=write(this,186,411,this.touch?'Dengar sandi':'Dengar sandi  [U]',17,'#fff7d9','bold',.5);
+    this.note=write(this,186,458,'',16,rust,'bold',.5);
+    this.place=write(this,379,63,'',15,rust,'bold');
+    tab(this,832,63,123,this.touch?'Tutup':'Tutup   Esc',()=>this.close(),false,39);
+    this.title=write(this,378,115,'',27,ink,'bold',0,0,face);
+    this.bodyText=this.add.text(379,149,'',{fontFamily:type,fontSize:'20px',lineSpacing:4,wordWrap:{width:514},color:ink});
     this.rows=[];
     for(let i=0;i<3;i++){
-      const y=329+i*53;
-      const bg=box(612,y,548,44,0x1c3035,0x435458).setInteractive({useHandCursor:true});
-      const index=text(357,y,String(i+1),16,'#ffe1a2');
-      const label=text(390,y,'',16);
+      const y=311+i*59;
+      const bg=this.add.rectangle(636,y,516,51,0xe1d3ae).setInteractive({useHandCursor:true});
+      const index=write(this,402,y,String(i+1),17,rust,'bold',.5);
+      const label=write(this,431,y,'',18,ink,'bold');
       bg.on('pointerover',()=>this.select(i)).on('pointerdown',()=>this.pick(i));
       this.rows.push({bg,index,label});
     }
-    this.feedback=text(340,467,'',13,'#b5c8c7');
+    this.feedback=write(this,379,481,'',16,muted);
+    this.base=this.children.list.slice();
+    this.road=[];
     this.renderPage(site);
     this.input.keyboard.on('keydown',this.key,this);
     this.events.once('shutdown',()=>this.input.keyboard.off('keydown',this.key,this));
   }
+  createRoad(){
+    const q=this.mission,s=this.host,touch=this.touch,action=touch?'AKSI':hintKeys('E'),m=q.memory;
+    const r=bearing(q,s.player,touch,action);
+    const code=CODES[codeIndex(m)];
+    journal(this,351);
+    write(this,64,67,'Bab '+q.level+'   /   '+r.chapter,22,ink,'bold',0,253,face);
+    write(this,64,108,'Langkah '+r.number+' dari '+r.total,16,rust,'bold');
+    for(let i=0;i<r.total;i++)this.add.rectangle(65+248/r.total*i,130,248/r.total-4,5,i<r.index?0x3b694c:i===r.index?0xa43720:0xc7b88f).setOrigin(0);
+    const slot=(y,label,title,live)=>{
+      write(this,67,y,label,15,live?rust:muted,'bold');
+      const t=prose(this,67,y+16,title,238,60,live?21:18,live?ink:muted);
+      if(live)t.setFontStyle('bold');
+    };
+    slot(168,r.index?'Sebelumnya':'Awal bab',r.rows[r.index-1]||['','Naya pergi ke rumah tua','Dimas menjemput Naya','Bertemu di gerbang'][q.level],false);
+    this.add.rectangle(188,293,274,88,0xe7c87e,.55).setAngle(-.5);
+    this.add.rectangle(50,293,5,87,0x9b3b27);
+    slot(268,'Sekarang',r.title,true);
+    slot(365,'Setelah ini',r.rows[r.index+1]||(q.level<3?'Lanjut ke bab berikutnya':'Pulang ke posko'),false);
+    tab(this,187,463,254,touch?'Ringkasan cerita':'Ringkasan cerita    R',()=>this.renderPage('recap'));
+    write(this,382,63,'Catatan Rangga',16,rust,'bold');
+    write(this,893,63,'Waktu dijeda',15,muted,'normal',1);
+    write(this,381,109,r.title,27,ink,'bold',0,513,face);
+    prose(this,382,145,r.reason,508,89,19);
+    write(this,382,245,r.where?'Cara ke sana     /     '+r.where:'Yang perlu dilakukan',16,rust,'bold');
+    const route=directions(q,action,code);
+    this.stepInfo=r.reason+'\n\n'+route;
+    prose(this,382,266,route,509,121,19);
+    const primary=q.target==='rewind'?'Putar waktu ke 17.56':q.canReturn()?'Kembali ke Dimas':'Lanjut bermain';
+    const go=()=>{
+      if(this.closing)return;
+      if(q.target==='rewind')q.act('journal','rewind');
+      else if(q.canReturn())q.act('journal','home');
+      this.close();
+    };
+    tab(this,638,407,511,primary+(touch?'':'   [Enter]'),go,true,51,19);
+    tab(this,502,468,238,touch?'Panduan bahaya':'Panduan bahaya   H',()=>this.renderPage('guide'));
+    tab(this,766,468,254,touch?'Tutup':'Tutup    Esc',()=>this.close());
+    this.roadGo=go;this.roadName=primary;this.stepTitle=r.title;
+  }
   renderPage(site){
+    for(const o of this.road)o.destroy();
+    this.road=[];
+    this.base.forEach(o=>o.setVisible(true));
+    if(site==='journal'){
+      this.site='journal';
+      this.base.forEach(o=>o.setVisible(false));
+      this.createRoad();
+      this.road=this.children.list.filter(o=>!this.base.includes(o));
+      return;
+    }
     this.site=site;
     const playCode=site==='tower'||site==='journal'&&this.mission.memory.heard&&!this.mission.memory.choice;
     this.replay.setVisible(playCode);this.replayText.setVisible(playCode);this.meter.setVisible(!playCode);
     if(playCode&&site==='tower')this.knock();
     else if(site==='gate')AudioManager.playTone(235,'triangle',.65,.14,.001,73);
     const page=this.page=dialogue(this.mission.memory,this.mission.level,site,this.host.session.world.state.survival.helped);
-    if(site==='journal'&&this.mission.seals.active)page.text=this.mission.seals.hint;
-    if(site==='journal'&&this.mission.canReturn()){
-      page.options.unshift(['home','Kembali ke Dimas di awal desa']);
-    }
+    
+
     const actor=page.actor||(site==='dimas'?'dimas':'radio');
-    this.actor.setTexture(actor);
-    const fit=Math.min(205/this.actor.width,193/this.actor.height);
-    this.actor.setScale(fit);
+    const portrait=['rangga','naya','dimas','sinta','bayu'].includes(actor);
+    if(site==='cabin'){
+      this.base.forEach(o=>o.setVisible(false));
+      const line=(x,y,str,size,col,weight='normal')=>letter(this,x,y,str,size,col,weight,0);
+      this.add.rectangle(480,270,960,540,0x15211c).setInteractive();
+      this.add.image(480,145,'siaran','selamat').setDisplaySize(885,290);
+      this.add.rectangle(480,290,884,2,0xc7995b);
+      line(41,317,'Naya di radio rumah tua',14,'#95e3c4','bold');
+      line(40,352,page.title,27,'#ffdb94','bold');
+      const prose=this.add.text(42,380,page.text,{fontFamily:sans,fontSize:'17px',color:'#ffefdc',wordWrap:{width:484},lineSpacing:4});
+      while(prose.height>145&&parseInt(prose.style.fontSize)>14)prose.setFontSize(parseInt(prose.style.fontSize)-1);
+      line(550,349,'Bagaimana Naya mengenalimu?',14,'#ffda91','bold');
+      this.choices=[];
+      page.options.forEach((option,i)=>{
+        const y=402+68*i;
+        const bg=this.add.rectangle(737,y,375,57,0x242d24).setStrokeStyle(1,0x547071).setInteractive({useHandCursor:true})
+          .on('pointerover',()=>this.select(i)).on('pointerdown',()=>this.pick(i));
+        this.choices.push(bg);
+        const [title,benefit]=option[1].split('  •  ');
+        line(564,y-1,String(i+1),16,'#93e2c7','bold');
+        line(593,y-10,title,17,'#fff0da','bold');line(593,y+11,benefit,15,'#b7dbdc');
+      });
+      this.feedback.setText('Pilih satu tanda untuk dikenali di gerbang.');
+      this.road=this.children.list.filter(o=>!this.base.includes(o));
+      this.select(0);return;
+    }
+    if(portrait)this.actor.setTexture('prolog',actor);
+    else this.actor.setTexture(actor);
+    if(site==='dimas'&&this.mission.memory.heard)page.text+='\nSandi Naya   '+CODES[codeIndex(this.mission.memory)]+'.';
+    if(site==='gate')page.text+='  '+(this.mission.memory.choice==='proof'?'Kalian memilih kaset.':'Kalian memilih lampu teras.');
+    const zoom=portrait?235/this.actor.width:Math.min(164/this.actor.width,167/this.actor.height);
+    this.place.setText(['guide','recap'].includes(site)?'Buku lapangan':site==='dimas'?'Di samping peti':site==='tower'?'Radio gardu':site==='gate'||site==='verdict'?'Gerbang candi':site==='object'?'Temuan regu':'Radio regu');
+    this.note.setText(playCode?'Sandi   '+CODES[codeIndex(this.mission.memory)]:['recap','guide'].includes(site)?'Catatan KKN':'Dusun Wening');
+    this.actor.setY(188);
+    this.actor.setScale(zoom);
     this.intro=this.time.now;
     this.channel=actor==='radio';
     this.tweens.killTweensOf(this.actor);
-    if(!prefs.steady)this.tweens.add({targets:this.actor,scale:{from:fit*.88,to:fit},duration:340,ease:'Cubic.easeOut'});
-    this.feedback.setColor('#b5c8c7');
-    this.title.setText(page.title);this.speaker.setText(page.name);
-    this.bodyText.setText(page.text).setFontSize(17);
-    while(this.bodyText.height>129&&parseInt(this.bodyText.style.fontSize)>14)this.bodyText.setFontSize(parseInt(this.bodyText.style.fontSize)-1);
+    if(!prefs.steady)this.tweens.add({targets:this.actor,alpha:{from:.56,to:1},duration:340,ease:'Cubic.easeOut'});
+    this.feedback.setColor(muted).setScale(1);
+    this.title.setText(page.title).setScale(1);fit(this.title,514);this.speaker.setText(page.name);fit(this.speaker,228);
+    this.bodyText.setText(page.text).setScale(1);
+    const free=page.options.length===2?179:122;
+    this.bodyText.setFontSize(20);
+    while(this.bodyText.height>free&&parseInt(this.bodyText.style.fontSize)>15)this.bodyText.setFontSize(parseInt(this.bodyText.style.fontSize)-1);
+    this.bodyText.setScale(Math.min(1,free/this.bodyText.height));
     this.rows.forEach(({bg,index,label},i)=>{
+      for(const t of [bg,index,label])t.y=429-59*(page.options.length-1-i);
       const choice=page.options[i];
       for(const o of [bg,index,label])o.setVisible(Boolean(choice));
-      if(choice){label.setFontSize(16).setText(choice[1]);if(label.width>490)label.setFontSize(14);}
+      if(choice){label.setFontSize(18).setText(choice[1]);fit(label,450);}
     });
-    this.feedback.setText(this.touch?'Ketuk jawaban untuk memilih.':'Pilih 1–3 atau gunakan panah dan Enter.');
-    this.select(0);
+    this.feedback.setText(site==='dimas'&&!this.mission.memory.kit?'Pilih satu. Keduanya bisa dipakai untuk mencari Naya.':this.touch?'Ketuk jawaban untuk memilih.':'Pilih 1–'+page.options.length+' atau gunakan panah dan Enter.');
+    fit(this.feedback,516);this.select(0);
   }
   knock(){
     if(this.knocking||!this.replay.visible)return;
@@ -108,13 +184,17 @@ export default class RadioScene extends Phaser.Scene {
   select(i){
     if(!this.page.options[i])return;
     this.index=i;
-    this.rows.forEach(({bg},n)=>bg.setFillStyle(n===i?0x2e4948:0x1c292f).setStrokeStyle(1,n===i?0xe9bb6d:0x405255));
+    if(this.site==='cabin'){this.choices.forEach((bg,n)=>bg.setFillStyle(i===n?0x385c43:0x292d26).setStrokeStyle(1,i===n?0xffce85:0x547071));return}
+    this.rows.forEach(({bg,label,index},n)=>{
+      bg.setFillStyle(n===i?0x234637:0xe6d9b8).setStrokeStyle(1,n===i?0x1e402e:0xb39e76);
+      label.setColor(n===i?'#fff7e3':ink);index.setColor(n===i?'#ffdc8d':rust);
+    });
   }
   pick(i){
     if(this.closing||this.covered||!this.page.options[i])return;
     const [value]=this.page.options[i];
     if(value==='close'){this.close();return;}
-    if((this.site==='guide'&&value==='journal')||(this.site==='journal'&&value==='guide')){this.renderPage(value);return;}
+    if((['guide','recap'].includes(this.site)&&value==='journal')||(this.site==='journal'&&value==='guide')){this.renderPage(value);return;}
     if(this.site==='verdict'&&(value!=='names'||this.mission.memory.file.links.length===3)){
       this.covered=true;this.scene.launch('CallScene',{choice:value});this.scene.pause();return;
     }
@@ -127,14 +207,23 @@ export default class RadioScene extends Phaser.Scene {
     if(result==='wrong'){
       const m=this.mission.memory;
       this.feedback.setText(this.site==='dimas'?'Dimas menggeleng. Catatanmu berbunyi   '+CODES[codeIndex(m)]:
-        m.choice==='proof'?'Suara itu palsu. Ingat rekaman dari rumah tua.':'Suara itu palsu. Ingat cahaya di teras.').setColor('#ffb28f');
+        m.choice==='proof'?'Suara itu palsu. Ingat rekaman dari rumah tua.':'Suara itu palsu. Ingat cahaya di teras.').setColor(rust);
       AudioManager.playTone(170,'sine',.22,.12,.001,80);return;
     }
+    if(result==='remember'){this.renderPage('journal');return}
     if(result!=='invalid')this.close();
   }
   key(event){
     if(event.repeat||this.closing||this.covered)return;
-    const k=event.code,n=this.page.options.length;
+    const k=event.code;
+    if(this.site==='journal'){
+      if(k==='KeyR'){this.renderPage('recap');return;}
+      if(k==='KeyH'){this.renderPage('guide');return;}
+      if(k==='Escape'||k==='KeyJ')this.close();
+      else if(k==='Enter'||k==='Space')this.roadGo();
+      return;
+    }
+    const n=this.page.options.length;
     if(k==='Escape'||k==='KeyJ')this.close();
     else if(k==='KeyU')this.knock();
     else if(k==='ArrowDown'||k==='KeyS')this.select((this.index+1)%n);
@@ -143,20 +232,13 @@ export default class RadioScene extends Phaser.Scene {
     else if(/^Digit[123]$/.test(k))this.pick(+k.slice(-1)-1);
   }
   update(t){
-    const motion=prefs.steady?0:t-this.intro;
-    this.actor.y=198+Math.sin(motion/540)*(this.channel?3:1.7);
-    const frame=this.tuner.clear();
-    frame.lineStyle(2,0xffd186,.85);
-    for(const dx of [-1,1])for(const dy of [-1,1]){
-      const x=186+dx*108,y=193+dy*108;
-      frame.lineBetween(x,y,x-dx*18,y).lineBetween(x,y,x,y-dy*18);
-    }
-    for(let i=0;i<4;i++)frame.fillStyle(0xbaf4cd,.92).fillRect(98+5*i,108-i*3,3,3+i*3);
-    if(prefs.steady)t=0;
-    this.meter.clear();
-    for(let i=0;i<38;i++){
-      const h=3+Math.abs(Math.sin(i*.73+t/312)*Math.cos(i*.46-t/231))*31;
-      this.meter.fillStyle(i%9===0?0xe9b765:0x85d9bd).fillRect(92+i*5,400-h/2,3,h);
+    if(this.site==='journal'||this.site==='cabin')return;
+    if(!this.meter.visible)return;
+    const meter=this.meter.clear();
+    const moving=this.channel&&!prefs.steady;
+    for(let i=0;i<32;i++){
+      const h=moving?3+Math.abs(Math.sin(i*.67+t/320)*Math.cos(i*.37-t/220))*25:2;
+      meter.fillStyle(moving?0x42644d:0xa59979,.85).fillRect(92+i*6,409-h/2,4,h);
     }
   }
   close(){

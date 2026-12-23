@@ -1,10 +1,10 @@
-import Phaser from 'phaser';
-import {makeArt,keyOf} from './FieldArt.js';
-import {trail,inFog} from './Trails.js';
-import {collect,consume,loop,NAMES,craft,barter,equip,basket,REQUESTS,contribution} from './Supplies.js';
-import {advance,injury,noiseOf,perception,relieve,frightened} from './Condition.js';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {makeArt,keyOf} from "./FieldArt.js";
+import {trail,inFog} from "./Trails.js";
+import {collect,consume,loop,NAMES,barter,equip,basket,REQUESTS,contribution} from "./Supplies.js";
+import {advance,injury,noiseOf,perception,relieve,frightened} from "./Condition.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
 
 const tone=(hz,end)=>AudioManager.playTone(hz,'sine',.16,.08,.001,end);
 
@@ -25,7 +25,7 @@ export class FieldPack {
       const diamond=s.add.graphics().setDepth(6);
       diamond.fillStyle(0x26171e).fillCircle(0,0,9);
       diamond.fillStyle(0xff946e).fillTriangle(-5,0,0,-7,5,0).fillTriangle(-5,0,0,7,5,0);
-      diamond.setPosition(n.x,n.y-57);
+      diamond.setPosition(n.x,n.y-57);diamond.drawRange=[n.x-15,n.x+15];
       s.tweens.add({targets:diamond,y:n.y-52,duration:810,repeat:-1,yoyo:true});
       return {box,diamond};
     });
@@ -112,14 +112,14 @@ export class FieldPack {
     if(!grounded)return false;
     if(this.canDeliver()){
       const s=this.scene,r=REQUESTS[s.currentLevel];
-      s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'   Titipan '+r.name+'  •  '+NAMES[r.item]);
+      s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'   Opsional · Titipan '+r.name+'  •  '+NAMES[r.item]);
       if(input.actionPressed)this.open('help');
       return true;
     }
     const n=this.layout.baskets.find(b=>this.isAtBasket(b.index));
     if(!n)return false;
     const s=this.scene;
-    s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'   Besek terikat');
+    s.interaction.offer((s.touchControls.enabled?'AKSI':'E')+'   Opsional · Besek');
     if(input.actionPressed)this.open(n.index);
     return true;
   }
@@ -133,7 +133,6 @@ export class FieldPack {
     if(s.isLevelCompleted||s.player.isDead||s.transitioning)return {ok:false,message:'Perjalanan terhenti.'};
     let result;
     switch(kind){
-      case 'craft':result=craft(v,id);break;
       case 'equip':result=equip(v,id);break;
       case 'barter':result=barter(v,id,other,this.atPost());break;
       case 'help':
@@ -204,11 +203,11 @@ export class FieldPack {
     const before=v.curse,wasLow=frightened(v);
     advance(v,delta,{safe:s.hunt.safe(),hidden:p.hidden,aura:s.isAuraActive(),
       guidance:s.quest?.party[1].ready,hunted,near:near.length>0,miasma:danger,light:s.hunt.light});
-    if((v.curse>=40&&before<40)||(v.curse>=75&&before<75))this.notice('curse'+perception(v),'Kutukan menguat. Hantu lebih peka. Racik air ruwat.');
+    if((v.curse>=40&&before<40)||(v.curse>=75&&before<75))this.notice('curse'+perception(v),'Kutukan menguat. Hantu lebih peka. Pakai air ruwat.');
     if(frightened(v)&&!wasLow)this.notice('panic','Napasmu terdengar. Minum wedang atau berlindung di pondok.');
     if(this.layout.fog.some(f=>p.x>=f.left-170&&p.x<f.left-20)&&
       (!s.exploration.toast.visible||s.exploration.remaining<2700)){
-      this.notice('fog','Lompati kabut merah atau racik pelita di TAS. Kabut mengikis kewarasan dan menambah kutukan.');
+      this.notice('fog','Lompati kabut merah atau pakai pelita dari tas. Kabut mengikis kewarasan dan menambah kutukan.');
     }
     const node=this.layout.nodes.find(n=>!v.taken.includes(n.index)&&!p.hidden&&Math.abs(p.x-n.x)<20&&
       p.body.top<n.y-4&&p.body.bottom>=n.y-30);

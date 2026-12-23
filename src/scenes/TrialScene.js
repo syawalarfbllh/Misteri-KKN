@@ -1,13 +1,13 @@
-import {prefs,hintKeys} from '../ui/Preferences.js';
-import {bossMedal,medals} from '../story/Journey.js';
-import Phaser from 'phaser';
-import {Trial,BOOK,FLOOR} from '../encounters/Trials.js';
-import {Effigy} from '../encounters/Effigy.js';
-import {Arena,label,button,mint,gold} from '../encounters/Arena.js';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
-import Player from '../entities/Player.js';
-import {TouchControls} from '../ui/TouchControls.js';
+import {prefs,hintKeys} from "../ui/Preferences.js";
+import {bossMedal,medals} from "../story/Journey.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import {Trial,BOOK,FLOOR} from "../encounters/Trials.js";
+import {Effigy} from "../encounters/Effigy.js";
+import {Arena,label,button,mint,gold} from "../encounters/Arena.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
+import Player from "../entities/Player.js";
+import {TouchControls} from "../ui/TouchControls.js";
 
 const friends={forest:1,mirror:2,guardian:3};
 const cue=(f,end,d=.24)=>AudioManager.playTone(f,'sine',d,.12,.001,end);
@@ -23,7 +23,8 @@ export default class TrialScene extends Phaser.Scene{
       seed:q?(q.memory.kit==='echo'?5:2)+(q.memory.choice==='proof'?3:0)+q.memory.loops:Math.floor(Math.random()*120)};
     opt.plus=this.host?.session.variant==='plus';
     this.startStage=opt.stage;this.badge=null;
-    this.model=new Trial(key,opt);this.screen='';this.closing=false;
+    this.model=new Trial(key,opt);
+    if(key==='guardian'&&q?.memory.trip.cleared.includes(5)){this.model.limit++;this.model.life++}this.screen='';this.closing=false;
     this.faded=false;this.watched=-1;this.lastMode='';
     this.player=new Player(this,405,FLOOR-29);
     this.touchControls=new TouchControls(this,this.player.controls);this.touch=this.touchControls.enabled;

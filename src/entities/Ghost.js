@@ -1,6 +1,6 @@
-import Phaser from 'phaser';
-import {groundAt} from '../world/Geometry.js';
-import {SpiritBrain,ROSTER} from '../horror/SpiritBrain.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {groundAt} from "../world/Geometry.js";
+import {SpiritBrain,ROSTER} from "../horror/SpiritBrain.js";
 
 // Arcade sprite is the contact body. Decisions live in the pure simulation.
 export default class Ghost extends Phaser.Physics.Arcade.Sprite {

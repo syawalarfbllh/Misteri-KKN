@@ -1,19 +1,18 @@
-import Phaser from 'phaser';
-const bgDesaUrl = new URL('../../assets/world/desa.png', import.meta.url).href;
-const bgHutanUrl = new URL('../../assets/world/hutan.png', import.meta.url).href;
-const bgMistisUrl = new URL('../../assets/world/candi.png', import.meta.url).href;
-const bgOutpostUrl = new URL('../../assets/background/Moonlit KKN Village Outpost.png', import.meta.url).href;
-const characterUrl = new URL('../../assets/karakter/CHARACTER.jpg', import.meta.url).href;
-const playerAnimUrl = new URL('../../assets/karakter/animasi_loncat.jpeg', import.meta.url).href;
-const skin1Url = new URL('../../assets/karakter/skin-1.jpeg', import.meta.url).href;
-const skin2Url = new URL('../../assets/karakter/skin-2.jpeg', import.meta.url).href;
-const ghostUrl = new URL('../../assets/karakter/GHOST.png', import.meta.url).href;
-const coinUrl = new URL('../../assets/object/COIN.png', import.meta.url).href;
-const jamuUrl = new URL('../../assets/object/JAMU.png', import.meta.url).href;
-const sinkholeUrl = new URL('../../assets/environment/Moonlit Pixel-Art Sinkhole.png', import.meta.url).href;
-const poskoUrl = new URL('../../assets/environment/posko kkn.png', import.meta.url).href;
-const pijakanUrl = new URL('../../assets/environment/pijakan.png', import.meta.url).href;
-const coverUrl = new URL('../../assets/environment/Cover.jpeg', import.meta.url).href;
+import {SKINS} from "../utils/SkinManager.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+const bgDesaUrl = "./assets/world/desa.png";
+const bgHutanUrl = "./assets/world/hutan.png";
+const bgMistisUrl = "./assets/world/candi.png";
+const bgOutpostUrl = "./assets/background/Moonlit KKN Village Outpost.png";
+const characterUrl = "./assets/karakter/CHARACTER.jpg";
+const playerAnimUrl = "./assets/karakter/animasi_loncat.jpeg";
+const ghostUrl = "./assets/karakter/GHOST.png";
+const coinUrl = "./assets/object/COIN.png";
+const jamuUrl = "./assets/object/JAMU.png";
+const sinkholeUrl = "./assets/environment/Moonlit Pixel-Art Sinkhole.png";
+const poskoUrl = "./assets/environment/posko kkn.png";
+const pijakanUrl = "./assets/environment/pijakan.png";
+const coverUrl = "./assets/art/sampul.webp";
 
 /**
  * BootScene:
@@ -23,6 +22,87 @@ const coverUrl = new URL('../../assets/environment/Cover.jpeg', import.meta.url)
  * - Level 3: Latar Dunia Mistis (candi.png)
  * - Entitas & Objek: Karakter, Hantu, Koin, Jamu, Posko, dan Pijakan Resmi (pijakan.png)
  */
+// Eight whole-body poses on each 4 × 2 sheet. World physics uses the separate,
+// invisible player body. All visible feet use the same point in texture space.
+const sheets={
+ student:[[102,13,287,501],[43,28,336,490],[93,33,313,494],[69,31,316,495],[41,33,380,494],[100,35,311,489],[34,23,315,373],[32,114,339,468]],
+ shadow:[[68,16,309,493],[29,40,350,478],[44,46,320,489],[41,38,336,489],[26,43,370,474],[54,43,322,480],[21,31,352,387],[26,110,341,479]],
+ blood:[[62,8,312,486],[35,17,331,471],[85,13,309,478],[67,13,320,477],[34,19,365,465],[57,15,307,471],[31,9,348,377],[27,83,344,465]]
+};
+const jacket={
+ default:[[8,16,37],[30,54,92],[76,107,154]],
+ ui:[[115,65,9],[255,202,16],[255,238,113]],
+ itb:[[7,41,56],[8,122,147],[70,189,201]],
+ ugm:[[79,49,32],[200,170,127],[254,229,195]],
+ unpad:[[8,11,34],[35,45,94],[79,101,171]]
+};
+// The cobalt fabric is authored as the palette mask. Preserve ink outlines,
+// sleeve highlights, white cuffs, tie, and brass buttons across every pose.
+function tailor(ctx,id){
+ const {width,height}=ctx.canvas,im=ctx.getImageData(0,0,width,height),p=im.data;
+ const [dark,mid,bright]=jacket[id];
+ for(let i=0;i<p.length;i+=4){
+   const r=p[i],g=p[i+1],b=p[i+2];
+   if(!p[i+3]||b<12||b<=r*1.45||b<=g*1.27)continue;
+   const v=(b-45)/120,amount=Math.min(1,Math.max(0,(b-12)/36));
+   const f=Math.min(1,Math.max(0,v)),h=Math.max(0,Math.min(1,(v-1)*2.1));
+   for(let j=0;j<3;j++){
+     const tone=dark[j]*(1-f)+mid[j]*(f-h)+bright[j]*h;
+     p[i+j]=Math.max(0,tone*amount);
+   }
+ }
+ ctx.putImageData(im,0,0);
+}
+// Pocket coordinates in each original cell. Covered pockets stay covered.
+const pocket=[[235,222,25,32,0],[246,224,20,26,.34],[245,226,17,23,.49],
+ [249,224,17,22,.38],null,[237,225,16,21,.52],[231,193,16,20,.44],[249,296,17,19,.67]];
+function badge(ctx,logo,id,pose){
+ if(!pocket[pose])return;
+ const [x,y,w,h,a]=pocket[pose];
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);
+ if(id==='default'){
+  ctx.fillStyle='#eeeef0';ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
+  ctx.drawImage(logo,-w*.49,-h*.41,w*.98,h*.82);
+ }else{
+  if(id==='ui'){
+   ctx.fillStyle='#152958';ctx.beginPath();ctx.ellipse(0,0,w*.57,h*.55,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.drawImage(logo,-w/2,-h/2,w,h);
+ }
+ ctx.restore();
+}
+function makeSkins(scene){
+ const textures=scene.textures,poseKeys=['stand','run_1','run_2','run_3','run_4','run_5','jump','land'];
+ const logo=id=>textures.get('logo_'+id).getSourceImage();
+ for(const skin of SKINS){
+  const id=skin.id,sheet=skin.special?id:'student',src=textures.get('atlas_'+sheet).getSourceImage();
+  sheets[sheet].forEach(([x,y,r,b],i)=>{
+   const w=r-x,h=b-y;
+   const el=document.createElement('canvas');el.width=320;el.height=400;
+   const ctx=el.getContext('2d',{willReadFrequently:true});
+   const height=[378,356,362,360,354,362,281,292][i];
+   const scale=Math.min(height/h,306/w);
+   const mx=160-scale*(r+x)/2,my=(i===6?338:384)-b*scale;
+   ctx.imageSmoothingQuality='high';
+   ctx.save();ctx.translate(mx,my);ctx.scale(scale,scale);
+   ctx.drawImage(src,(i%4)*384+x-2,(i>>2)*512+y-2,w+4,h+4,x-2,y-2,w+4,h+4);
+   if(!skin.special){
+    tailor(ctx,id);badge(ctx,logo(id),id,i);
+   }
+   ctx.restore();textures.addCanvas('skin_'+id+'_'+poseKeys[i],el);
+   if(skin.special&&i===0){
+    const icon=document.createElement('canvas');icon.width=icon.height=160;
+    const c=icon.getContext('2d');
+    c.beginPath();c.arc(80,80,80,0,Math.PI*2);c.clip();
+    c.fillStyle=id==='shadow'?'#164353':'#612832';c.fillRect(0,0,160,160);
+    c.drawImage(el,id==='shadow'?90:78,0,177,177,0,0,160,160);
+    textures.addCanvas('crest_'+id,icon);
+   }
+  });
+ }
+ for(const name in sheets)textures.remove('atlas_'+name);
+}
+
 export default class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
@@ -50,7 +130,7 @@ export default class BootScene extends Phaser.Scene {
     this.add.rectangle(W / 2, H / 2, W, H, 0x05070a, 0.62);
 
     // ---- Palet konsisten dengan TitleScene (parchment & emas pudar) ----
-    const C = { text: '#d8d0ba', dim: '#8a8574', accent: '#e3c87f' };
+    const C = { text: '#d8d0ba', dim: '#dbcdaa', accent: '#e3c87f' };
     const serif = 'Georgia, "Times New Roman", serif';
 
     // ---- Judul game ----
@@ -65,7 +145,7 @@ export default class BootScene extends Phaser.Scene {
       shadow: { offsetX: 3, offsetY: 4, color: '#000000', fill: true }
     }).setOrigin(0.5);
 
-    this.add.text(W / 2, H * 0.52, 'TEROR MAHASISWA DI BATAS DESA KERAMAT', {
+    this.add.text(W / 2, H * 0.52, 'PANGGILAN KEENAM', {
       fontFamily: serif, fontSize: '13px', color: C.dim, letterSpacing: 3
     }).setOrigin(0.5);
 
@@ -87,14 +167,14 @@ export default class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     const TIPS = [
-      'Waspada jangan-jangan itu kuntilanak...',
+      'Ikuti penanda emas untuk melanjutkan cerita.',
       'Jamu Tolak Bala melindungi sementara.',
       'Klik/tekan layar untuk mengaktifkan suara.',
-      'Posko KKN adalah tujuan akhir - jangan tersesat.'
+      'Ketuk misi untuk melihat urutan langkah.'
     ];
     const tip = Phaser.Utils.Array.GetRandom(TIPS);
     this.add.text(W / 2, H * 0.86, tip, {
-      fontFamily: serif, fontSize: '12px', color: C.dim, fontStyle: 'italic'
+      fontFamily: serif, fontSize: '16px', color: C.text, fontStyle: 'italic'
     }).setOrigin(0.5);
 
     // ---- Update progress bar setiap file selesai ----
@@ -116,6 +196,11 @@ export default class BootScene extends Phaser.Scene {
 
     // ---- 1. Muat cover dulu (agar langsung tampil di frame ini) ----
     this.load.image('boot_cover', coverUrl);
+    this.load.image('warga',"./assets/art/warga.webp");
+    this.load.image('kampung',"./assets/art/kampung.webp");
+    this.load.image('siaran',"./assets/art/siaran.webp");
+    this.load.image('epilog',"./assets/art/epilog.webp");
+    this.load.image('prolog',"./assets/art/prolog.webp");
 
     // 2. Background untuk 3 Level & Outpost
     this.load.image('bg_level_1', bgDesaUrl);   // Level 1: Suasana Desa KKN
@@ -127,9 +212,14 @@ export default class BootScene extends Phaser.Scene {
     this.load.image('character_raw', characterUrl);
     // Sprite sheet animasi: 6 pose (jalan A/B/C/D + mendarat + lompat)
     this.load.image('player_anim_raw', playerAnimUrl);
-    // Sprite sheet skin beli-able (satu baris, 6 figur per sheet)
-    this.load.image('skin_shadow_raw', skin1Url);
-    this.load.image('skin_blood_raw', skin2Url);
+    this.load.image('atlas_student',"./assets/art/almamater.webp");
+    this.load.image('atlas_shadow',"./assets/art/penunggu-malam.webp");
+    this.load.image('atlas_blood',"./assets/art/penari-ritual.webp");
+    this.load.image('logo_default',"./assets/kampus/nf.png");
+    this.load.image('logo_ui',"./assets/kampus/ui.png");
+    this.load.image('logo_itb',"./assets/kampus/itb.png");
+    this.load.image('logo_ugm',"./assets/kampus/ugm.png");
+    this.load.image('logo_unpad',"./assets/kampus/unpad.png");
 
     // 4. Karakter Hantu / Musuh
     this.load.image('ghost_raw', ghostUrl);
@@ -152,6 +242,28 @@ export default class BootScene extends Phaser.Scene {
   create() {
     // Ekstraksi transparansi untuk seluruh entitas dan objek
     this.processAllTextures();
+    const broadcast=this.textures.get('siaran');
+    ['rekam','pintu','selamat'].forEach((id,i)=>broadcast.add(id,0,0,[2,419,838][i],1254,412));
+    broadcast.add('jendela',0,148,838,905,412);
+    const people=this.textures.get('kampung');
+    const crops=[[7,10,620,614],[760,40,351,574],[143,637,369,611],[756,652,337,596]];
+    ['warung','wiryo','laras','sari'].forEach((id,i)=>{
+      this.textures.get('warga').add(id,0,2+(i%2)*627,2+Math.floor(i/2)*627,622,622);
+      people.add(id,0,...crops[i]);
+    });
+    const endArt=this.textures.get('epilog');
+    ['gate','home','empty','alone','rope','together'].forEach((name,i)=>{
+      endArt.add(name,0,(i%3)*512+3,Math.floor(i/3)*512+3,506,506);
+    });
+    const art=this.textures.get('prolog');
+    const im=art.getSourceImage(),kx=im.width/1254,ky=im.height/1254;
+    const frame=(name,x,y,w,h)=>art.add(name,0,Math.round(x*kx),Math.round(y*ky),Math.round(w*kx),Math.round(h*ky));
+    [1,418,838].forEach((y,i)=>frame('scene'+i,0,y,1254,412));
+    frame('naya',62,425,370,370);
+    frame('dimas',332,95,240,240);
+    frame('sinta',535,111,180,180);
+    frame('bayu',705,115,173,173);
+    frame('rangga',94,7,310,310);
 
     // Masuk ke Tampilan Pembuka (Opening Screen)
     this.scene.start('TitleScene');
@@ -195,52 +307,7 @@ export default class BootScene extends Phaser.Scene {
       });
     });
 
-    // 1c. Frame animasi SKIN — sheet grid 6x2, crop WAJIB satu sel baris-atas
-    // (gap antar baris: skin-1 y≈430-462, skin-2 y≈436-464), jika tidak dua
-    // karakter bertumpuk ikut terbawa. Figur baris-atas ~380px, semua kaki
-    // sejajar di garis dasar ~430. Pose: F3 jongkok = mendarat,
-    // F5 telapak melayang = lompat (urutan sama dengan sheet utama).
-    const SKIN_SHEETS = [
-      {
-        raw: 'skin_shadow_raw', prefix: 'skin_shadow_',
-        // skin-1: baris-atas y 48-430, gap kolom di 236/500/768/1028/1292
-        frames: [
-          { key: 'stand', cropX: 36, cropY: 40, cropW: 200, cropH: 400 },
-          { key: 'run_1', cropX: 312, cropY: 40, cropW: 188, cropH: 400 },
-          { key: 'run_2', cropX: 572, cropY: 40, cropW: 196, cropH: 400 },
-          { key: 'run_3', cropX: 836, cropY: 40, cropW: 192, cropH: 400 },
-          { key: 'run_4', cropX: 1096, cropY: 40, cropW: 196, cropH: 400 },
-          { key: 'run_5', cropX: 1360, cropY: 40, cropW: 192, cropH: 400 },
-          { key: 'land', cropX: 572, cropY: 40, cropW: 196, cropH: 400 },  // F3 jongkok
-          { key: 'jump', cropX: 1096, cropY: 40, cropW: 196, cropH: 400 }  // F5 melayang
-        ]
-      },
-      {
-        raw: 'skin_blood_raw', prefix: 'skin_blood_',
-        // skin-2: baris-atas y 50-436, gap kolom di 232/504/776/1032/1300
-        frames: [
-          { key: 'stand', cropX: 40, cropY: 44, cropW: 192, cropH: 404 },
-          { key: 'run_1', cropX: 312, cropY: 44, cropW: 192, cropH: 404 },
-          { key: 'run_2', cropX: 576, cropY: 44, cropW: 200, cropH: 404 },
-          { key: 'run_3', cropX: 840, cropY: 44, cropW: 192, cropH: 404 },
-          { key: 'run_4', cropX: 1096, cropY: 44, cropW: 204, cropH: 404 },
-          { key: 'run_5', cropX: 1368, cropY: 44, cropW: 188, cropH: 404 },
-          { key: 'land', cropX: 576, cropY: 44, cropW: 200, cropH: 404 },  // F3 jongkok
-          { key: 'jump', cropX: 1096, cropY: 44, cropW: 204, cropH: 404 }  // F5 melayang
-        ]
-      }
-    ];
-    SKIN_SHEETS.forEach(sh => {
-      sh.frames.forEach(f => {
-        this.extractTransparentTexture(sh.raw, sh.prefix + f.key, {
-          cropX: f.cropX,
-          cropY: f.cropY,
-          cropW: f.cropW,
-          cropH: f.cropH,
-          isBg: (r, g, b) => r >= 235 && g >= 235 && b >= 235
-        });
-      });
-    });
+    makeSkins(this);
 
     // 2. Hantu Kuntilanak
     this.extractTransparentTexture('ghost_raw', 'ghost', {
@@ -268,6 +335,15 @@ export default class BootScene extends Phaser.Scene {
       cropH: 930,
       isBg: (r, g, b) => r >= 235 && g >= 235 && b >= 235
     });
+
+    // Small world icons share high-quality reductions. The originals still
+    // serve the shop and epilogue. Gameplay uses the same display dimensions.
+    for(const [key,w,h] of [['coin',54,48],['jamu',60,78]]){
+      const tile=document.createElement('canvas');tile.width=w;tile.height=h;
+      const c=tile.getContext('2d');c.imageSmoothingQuality='high';
+      c.drawImage(this.textures.get(key).getSourceImage(),0,0,w,h);
+      this.textures.addCanvas('field-'+key,tile);
+    }
 
     // 5. Posko KKN
     const poskoRaw = this.textures.get('posko_raw').getSourceImage();
@@ -298,6 +374,9 @@ export default class BootScene extends Phaser.Scene {
 
     // 7. Hati Nyawa (digambar prosedural — gaya RPG klasik)
     this.createHeartTexture();
+    // All cropped sprites have their own backing canvas. Release the source sheets.
+    for(const key of ["character_raw","player_anim_raw","ghost_raw","coin_raw","jamu_raw","posko_raw","pijakan_raw"])
+      if(this.textures.exists(key))this.textures.remove(key);
   }
 
   /**

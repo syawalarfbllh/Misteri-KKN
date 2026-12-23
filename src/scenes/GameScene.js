@@ -1,33 +1,33 @@
-import {Atmosphere} from '../world/Atmosphere.js';
-import {Soundscape} from '../utils/Soundscape.js';
-import {FieldHUD} from '../ui/FieldHUD.js';
-import {prefs,hintKeys} from '../ui/Preferences.js';
-import {rememberStart,finishChapter,medals} from '../story/Journey.js';
-import {FieldPack} from '../survival/FieldPack.js';
-import {preparePixels} from '../horror/PixelArt.js';
-import {HuntSystem} from '../horror/HuntSystem.js';
-import {FieldMission} from '../story/FieldMission.js';
-import { Exploration } from '../world/Exploration.js';
-import Phaser from 'phaser';
-import { EnvironmentInteraction } from '../gameplay/EnvironmentInteraction.js';
-import { TouchControls } from '../ui/TouchControls.js';
-import { createBackground, createPlatforms, createGoal } from '../world/WorldGeometry.js';
-import Player from '../entities/Player.js';
-import Ghost from '../entities/Ghost.js';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
-import { LEVEL_CONFIGS } from '../config/levels.js';
-import { EditorStore } from '../editor/editorStore.js';
-import SaveManager from '../utils/SaveManager.js';
-import SkinManager, { GOAL_COIN_BONUS } from '../utils/SkinManager.js';
-import { GameSession } from '../core/GameSession.js';
-import { GAME_MODES, WORLD_BOUNDS, validLevel, validMode } from '../core/GameRules.js';
+import {Atmosphere} from "../world/Atmosphere.js";
+import {Soundscape} from "../utils/Soundscape.js";
+import {FieldHUD} from "../ui/FieldHUD.js";
+import {prefs,hintKeys} from "../ui/Preferences.js";
+import {rememberStart,finishChapter,medals} from "../story/Journey.js";
+import {FieldPack} from "../survival/FieldPack.js";
+import {preparePixels} from "../horror/PixelArt.js";
+import {HuntSystem} from "../horror/HuntSystem.js";
+import {FieldMission} from "../story/FieldMission.js";
+import { Exploration } from "../world/Exploration.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import { EnvironmentInteraction } from "../gameplay/EnvironmentInteraction.js";
+import { TouchControls } from "../ui/TouchControls.js";
+import { createBackground, createPlatforms, createGoal, trimDrawList } from "../world/WorldGeometry.js";
+import Player from "../entities/Player.js";
+import Ghost from "../entities/Ghost.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
+import { LEVEL_CONFIGS } from "../config/levels.js";
+import { EditorStore } from "../editor/editorStore.js";
+import SaveManager from "../utils/SaveManager.js";
+import SkinManager, { GOAL_COIN_BONUS } from "../utils/SkinManager.js";
+import { GameSession } from "../core/GameSession.js";
+import { GAME_MODES, WORLD_BOUNDS, validLevel, validMode } from "../core/GameRules.js";
 import {
   JAMU_AURA_MS,
   COMBO_CHAIN_MS,
   COMBO_MAX,
   calculateLevelRating
-} from '../config/gameBalance.js';
+} from "../config/gameBalance.js";
 
 
 export default class GameScene extends Phaser.Scene {
@@ -56,6 +56,7 @@ export default class GameScene extends Phaser.Scene {
 
     // 2. Status Game & Koleksi per Level
     this.totalCoins = 0;
+    this.chapterCoins=0;
     this.collectedCoins = 0;
     this.totalJamus = 0;
     this.collectedJamus = 0;
@@ -81,8 +82,8 @@ export default class GameScene extends Phaser.Scene {
     // tanpa ini tombol MENU bisa mati setelah keluar-masuk permainan
     this.isPaused = false;
 
-    // 3. Dunia 12960 px dengan kamera berasio tetap.
-    this.levelWidth = WORLD_BOUNDS.width;
+    // The editor retains its full canvas for legacy custom maps.
+    this.levelWidth = this.session.mode===GAME_MODES.EDITOR?WORLD_BOUNDS.width:Math.max(...this.levelConfig.grounds.map(g=>g.end));
     this.levelHeight = WORLD_BOUNDS.height;
     this.spawnPoint = this.levelConfig.spawnPoint || { x: 100, y: 320 };
 
@@ -116,6 +117,7 @@ export default class GameScene extends Phaser.Scene {
 
     // 12. Kamera Mengikuti Karakter Sepanjang Level
     this.setupCamera();
+    trimDrawList(this);
 
     this.fieldHUD=null;
     this.touchControls = new TouchControls(this,this.player.controls);
@@ -211,7 +213,8 @@ export default class GameScene extends Phaser.Scene {
     if(this.isPaused)return;
     this.exploration?.update(delta);
     const cam=this.cameras.main;
-    const offset=prefs.steady||this.player.hidden?0:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
+    const exp=this.exploration,focus=exp&&!exp.world.state.bridgeOpen&&Math.abs(this.player.x-exp.data.switch.x)<260;
+    const offset=prefs.steady||this.player.hidden?0:focus?258:Math.max(-85, Math.min(85,this.player.body.velocity.x*.25));
     cam.followOffset.x=Phaser.Math.Linear(cam.followOffset.x,-offset,.08);
 
     // Perbarui pergerakan patroli hantu
@@ -271,7 +274,7 @@ export default class GameScene extends Phaser.Scene {
     this.markCheckpoint(cp);
     this.saveProgress();
     AudioManager.playJamu();
-    this.showFloatingText(cp.x, cp.y - 78, 'CHECKPOINT', '#e3c87f');
+    this.showFloatingText(cp.x, cp.y - 78, 'Titik aman', '#e3c87f');
   }
 
   markCheckpoint(cp) {
@@ -332,7 +335,7 @@ export default class GameScene extends Phaser.Scene {
     this.totalCoins = coinList.length;
 
     coinList.forEach((pos, id) => {
-      const coin = this.coins.create(pos.x, pos.y, 'coin');
+      const coin = this.coins.create(pos.x, pos.y, 'field-coin');
       coin.worldId = id;
       coin.initialY = pos.y;
       coin.isCollected = false;
@@ -367,7 +370,7 @@ export default class GameScene extends Phaser.Scene {
     this.totalJamus = jamuList.length;
 
     jamuList.forEach((pos, id) => {
-      const jamu = this.jamus.create(pos.x, pos.y, 'jamu');
+      const jamu = this.jamus.create(pos.x, pos.y, 'field-jamu');
       jamu.worldId = id;
       jamu.initialY = pos.y;
       jamu.isCollected = false;
@@ -604,7 +607,8 @@ export default class GameScene extends Phaser.Scene {
     this.achieved=finishChapter(this.session);
     this.session.complete(DifficultyManager.settings.lives);
     if (this.session.allowsRewards) {
-      const earned = (this.collectedCoins || 0) * 10 + GOAL_COIN_BONUS;
+      const earned = (this.collectedCoins || 0) * 2 + GOAL_COIN_BONUS + (this.quest?.memory.village.orders.includes(this.currentLevel)?20:0);
+      this.chapterCoins=earned;
       SkinManager.addCoins(earned);
       this.showFloatingText(this.player.x, this.player.y - 50, `+${earned} KOIN DOMPET`, '#ffd76a');
     }
@@ -619,7 +623,8 @@ export default class GameScene extends Phaser.Scene {
     const centerX = cam.width / 2;
     const centerY = cam.height / 2;
 
-    this.add.rectangle(centerX, centerY, 540, 304, 0x0b0d12, 0.96)
+    this.add.rectangle(centerX,centerY,960,540,0x040d17,.64).setScrollFactor(0).setDepth(149);
+    this.add.rectangle(centerX, centerY, 660, 334, 0x0b1924, 0.99)
       .setStrokeStyle(1, 0xb39b62)
       .setScrollFactor(0)
       .setDepth(150);
@@ -631,19 +636,19 @@ export default class GameScene extends Phaser.Scene {
         fontSize:'17px',fontFamily:'Georgia,serif',color:'#97f0cb',backgroundColor:'#09212a',padding:{x:14,y:7}
       }).setOrigin(.5).setScrollFactor(0).setDepth(160);
     }
-    const title = isFinalLevel ? 'PERJALANAN TUNTAS' : `${this.levelConfig.title} SELESAI`;
+    const title = isFinalLevel ? 'Perjalanan tuntas' : 'Bab '+this.currentLevel+' selesai';
     const message = this.quest ? [
-      '', 'Naya ada di hutan. Cari radio di rumah tua.',
-      'Di gerbang candi, ulangi tanda Naya. '+(this.quest.memory.choice==='proof'?'Putar kaset.':'Nyalakan lampu.'),
-      'Radio terdiam. Lihat siapa yang berhasil pulang.'
+      '', 'Naya selamat. Minta Laras memutar rekaman asli di hutan.',
+      'Temui Mbah Sari di candi. Di gerbang, '+(this.quest.memory.choice==='proof'?'putar kaset untuk Naya.':'nyalakan lampu teras untuk Naya.'),
+      'Lonceng desa berbunyi lagi. Siapa saja yang berhasil pulang?'
     ][this.currentLevel] : this.exploration
       ? ('Catatan '+this.session.world.state.pages.length+'/3   •   Area '+this.session.world.state.zones.length+'/6   •   Jembatan '+(this.session.world.state.bridgeOpen?'terbuka':'belum dibuka'))
       : isFinalLevel
       ? 'Kamu berhasil menembus seluruh misteri dan tiba di Posko Utama KKN.'
       : `Kamu berhasil melintasi area ${this.levelConfig.title}.`;
 
-    this.add.text(centerX, centerY - 114, title, {
-      fontSize: '18px',
+    this.add.text(centerX, centerY - 126, title, {
+      fontSize: '27px',
       color: '#e3c87f',
       fontStyle: 'bold',
       fontFamily: 'Georgia, serif'
@@ -697,16 +702,17 @@ export default class GameScene extends Phaser.Scene {
       fontFamily: 'Georgia, serif'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(151);
 
-    this.add.text(centerX, centerY - 2, message, {
-      fontSize: '13px',
-      color: '#d8d0ba',
-      fontFamily: 'Georgia, serif'
+    const chapterMessage=this.add.text(centerX, centerY - 2, message, {
+      fontSize: '17px',
+      color: '#f7eacc',
+      fontFamily: 'Arial,sans-serif'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(151);
 
+    chapterMessage.setScale(Math.min(1,625/chapterMessage.width));
     this.add.text(
       centerX,
       centerY + 28,
-      `SKOR ${this.score}   •   KOIN ${rating.collectedCoins}/${rating.totalCoins} (${rating.coinPercent}%)   •   MATI ${rating.deaths}`,
+      `SKOR ${this.score}   •   KOIN ${rating.collectedCoins}/${rating.totalCoins} (${rating.coinPercent}%)   •   KALAH ${rating.deaths}${this.chapterCoins?'   •   DOMPET +'+this.chapterCoins:''}`,
       {
         fontSize: '12px',
         color: '#b9c4d4',
@@ -716,41 +722,41 @@ export default class GameScene extends Phaser.Scene {
 
     if(this.pack){
       const v=this.pack.state;
-      const line='Waras '+Math.floor(v.sanity)+'    •    Kutukan '+Math.floor(v.curse)+(this.quest?'    •    Titipan regu '+v.helped.length+'/3':'');
+      const line='Waras '+Math.floor(v.sanity)+'    •    Kutukan '+Math.floor(v.curse)+(this.quest?'    •    Pesanan warga '+this.quest.memory.village.orders.length+'/3    •    Titipan regu '+v.helped.length+'/3':'');
       this.add.text(centerX,centerY+46,line,{fontFamily:'Georgia,serif',fontSize:'12px',color:'#a0dcc2'})
         .setOrigin(.5).setScrollFactor(0).setDepth(151);
     }
     const nextPromptText = this.touchControls.enabled?'Pilih tombol di bawah untuk melanjutkan.':this.session.mode === GAME_MODES.EDITOR
       ? '[SPASI / ENTER] Kembali ke editor • [R] Uji ulang'
       : isFinalLevel
-      ? '[SPASI / ENTER] Cerita Penutup   •   [R] Ulangi Level'
-      : `[SPASI / ENTER] Level ${this.currentLevel + 1}   •   [R] Ulangi Level`;
+      ? 'Enter   Lihat penutup     •     R   Ulangi bab'
+      : 'Enter   Lanjutkan     •     R   Ulangi bab';
 
-    const promptText = this.add.text(centerX, centerY + 67, nextPromptText, {
-      fontSize: '11px',
-      color: '#8a8574',
+    const promptText = this.add.text(centerX, centerY + 72, nextPromptText, {
+      fontSize: '14px',
+      color: '#bcd6d5',
       fontFamily: 'Georgia, serif'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(151);
 
     this.tweens.add({
       targets: promptText,
-      alpha: { from: 0.35, to: 1 },
+      alpha: { from: 0.85, to: 1 },
       duration: 600,
       yoyo: true,
       repeat: -1
     });
 
     // Tombol Ulangi Level (kiri)
-    const replayBtn = this.add.container(centerX - 145, centerY + 104).setScrollFactor(0).setDepth(152);
-    const replayBg = this.add.rectangle(0, 0, 150, 34, 0x14161c, 1).setStrokeStyle(1, 0x4a4436);
-    const replayText = this.add.text(0, 0, 'ULANGI LEVEL', {
+    const replayBtn = this.add.container(centerX - 145, centerY + 119).setScrollFactor(0).setDepth(152);
+    const replayBg = this.add.rectangle(0, 0, 150, 46, 0x14161c, 1).setStrokeStyle(1, 0x4a4436);
+    const replayText = this.add.text(0, 0, 'Ulangi bab', {
       fontSize: '12px',
       color: '#d8d0ba',
       fontStyle: 'bold',
       fontFamily: 'Georgia, serif'
     }).setOrigin(0.5);
     replayBtn.add([replayBg, replayText]);
-    replayBtn.setSize(150, 34);
+    replayBtn.setSize(150, 46);
     replayBtn.setInteractive({ useHandCursor: true });
     replayBtn.on('pointerover', () => {
       replayBg.setFillStyle(0x22252e, 1);
@@ -766,28 +772,28 @@ export default class GameScene extends Phaser.Scene {
     });
 
     // Tombol Lanjut Interaktif (kanan)
-    const btnLabel = this.session.mode === GAME_MODES.EDITOR ? 'KEMBALI KE EDITOR' : isFinalLevel ? 'LIHAT CERITA PENUTUP' : `LANJUT KE LEVEL ${this.currentLevel + 1}`;
-    const nextBtn = this.add.container(centerX + 65, centerY + 104).setScrollFactor(0).setDepth(152);
-    const nextBg = this.add.rectangle(0, 0, 240, 34, 0x14161c, 1).setStrokeStyle(1, 0xb39b62);
+    const btnLabel = this.session.mode === GAME_MODES.EDITOR ? 'KEMBALI KE EDITOR' : isFinalLevel ? 'Lihat penutup   →' : 'Bab '+(this.currentLevel+1)+'    ·    '+(this.currentLevel===1?'Hutan':'Candi')+'   →';
+    const nextBtn = this.add.container(centerX + 65, centerY + 119).setScrollFactor(0).setDepth(152);
+    const nextBg = this.add.rectangle(0, 0, 240, 46, 0xffce80, 1).setStrokeStyle(1, 0xb39b62);
     const nextText = this.add.text(0, 0, btnLabel, {
-      fontSize: '13px',
-      color: '#e3c87f',
+      fontSize: '17px',
+      color: '#17232b',
       fontStyle: 'bold',
       fontFamily: 'Georgia, serif'
     }).setOrigin(0.5);
 
     nextBtn.add([nextBg, nextText]);
-    nextBtn.setSize(240, 34);
+    nextBtn.setSize(240, 46);
     nextBtn.setInteractive({ useHandCursor: true });
 
     nextBtn.on('pointerover', () => {
-      nextBg.setFillStyle(0x22252e, 1);
-      nextText.setColor('#ffd76a');
+      nextBg.setFillStyle(0xffdf9e, 1);
+      nextText.setColor('#101922');
     });
 
     nextBtn.on('pointerout', () => {
-      nextBg.setFillStyle(0x14161c, 1);
-      nextText.setColor('#e3c87f');
+      nextBg.setFillStyle(0xffce80, 1);
+      nextText.setColor('#17232b');
     });
 
     nextBtn.on('pointerdown', () => {
@@ -902,7 +908,7 @@ export default class GameScene extends Phaser.Scene {
     const rp = this.getRespawnPoint();
     this.player.respawn(rp.x, rp.y);
     this.exploration?.reset();
-    this.hunt?.reset();this.pack?.restore();this.quest?.refresh();
+    this.hunt?.reset();this.pack?.restore();this.quest?.assisted.clear();this.quest?.transmissions.clear();this.quest?.refresh();
     this.updateHUD();
     this.saveProgress();
   }
@@ -950,22 +956,37 @@ export default class GameScene extends Phaser.Scene {
       this.showFloatingText(this.player.x, this.player.y - 30, `NYAWA -1  (SISA ${this.playerLives})`, '#ef4444');
       this.saveProgress();
     } else {
-      // Nyawa habis: catat kematian, hentikan kontrol, lalu ulang level dengan nyawa penuh
+      // Finish the hit animation before returning to safety.
       this.deathCount += 1;
       this.updateHUD();
       this.player.isDead = true;
       this.showFloatingText(this.player.x, this.player.y - 30, 'NYAWA HABIS', '#ef4444');
       this.cameras.main.fade(280, 0, 0, 0);
       this.time.delayedCall(300, () => {
-        this.resetLevelProgress(false);
+        this.recoverAtFlag();
         this.cameras.main.fadeIn(280, 0, 0, 0);
       });
     }
   }
 
+  recoverAtFlag(){
+    if(!this.quest||this.session.variant==='plus'||DifficultyManager.current==='hard'){
+      this.resetLevelProgress(false);return;
+    }
+    // Reuse the last flag. Do not reset solved puzzles, orders or unique pickups.
+    this.playerLives=DifficultyManager.settings.lives;
+    const rp=this.getRespawnPoint();
+    this.interaction.reset();this.touchControls.clear();
+    this.player.respawn(rp.x,rp.y);
+    this.cameras.main.centerOn(rp.x,this.levelHeight/2);
+    this.hunt.protect(2400);this.comboMultiplier=1;this.comboTimer=0;
+    this.updateHearts();this.updateHUD();this.quest.refresh();this.saveProgress();
+    this.exploration.notify(this.lastCheckpoint?'Kembali ke bendera. Bekal dan progresmu aman.':'Coba lagi dari awal jalan. Progresmu aman.');
+  }
+
   handlePlayerFall() {
     // Jatuh ke jurang: +1 kematian, -1 nyawa. Masih ada nyawa → respawn di checkpoint;
-    // nyawa habis → restart penuh dari awal level (jumlah kematian tetap tercatat).
+    // nyawa habis → pulihkan sesuai tingkat kesulitan.
     if (this.player.isDead || this.isLevelCompleted) return;
 
     this.pack?.onFall();
@@ -983,7 +1004,7 @@ export default class GameScene extends Phaser.Scene {
           this.showFloatingText(rp.x, rp.y - 40, `SISA NYAWA ${this.playerLives}`, '#e3c87f');
           this.saveProgress();
         } else {
-          this.resetLevelProgress(false);
+          this.recoverAtFlag();
         }
         this.cameras.main.fadeIn(280, 0, 0, 0);
       });

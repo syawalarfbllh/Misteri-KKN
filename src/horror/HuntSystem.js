@@ -1,10 +1,10 @@
-import {Apparitions} from './Apparitions.js';
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
-import {HorrorDirector} from './HorrorDirector.js';
-import {STATES,NAMES} from './SpiritBrain.js';
-import {clamp} from './Perception.js';
+import {Apparitions} from "./Apparitions.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
+import {HorrorDirector} from "./HorrorDirector.js";
+import {STATES,NAMES} from "./SpiritBrain.js";
+import {clamp} from "./Perception.js";
 
 const aggressive=g=>['chase','warn','strike'].includes(g.brain.state);
 const last=(t,value)=>{if(t.text!==value)t.setText(value);};
@@ -125,7 +125,7 @@ export class HuntSystem {
       const ai=g.brain,mode=ai.state;
       const danger=mode==='warn'||mode==='strike';
       const color=danger?'#ff997e':mode==='stun'||mode==='watched'?'#94efcf':'#f9d996';
-      const show=near.includes(g)&&!['patrol','return'].includes(mode);
+      const show=near.includes(g)&&!['patrol','return'].includes(mode)&&(!s.interaction.prompt.visible||danger||mode==='chase');
       tag.setVisible(show);
       if(show){
         last(tag,NAMES[g.kind]+' • '+STATES[mode]);tag.setPosition(g.x,g.y-41);

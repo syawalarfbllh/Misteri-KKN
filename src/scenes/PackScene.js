@@ -1,6 +1,6 @@
-import Phaser from 'phaser';
-import {keyOf} from '../survival/FieldArt.js';
-import {RAW,GOODS,NAMES,RECIPES,named,BUNDLES,REQUESTS,limit} from '../survival/Supplies.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {keyOf} from "../survival/FieldArt.js";
+import {RAW,GOODS,NAMES,RECIPES,named,BUNDLES,REQUESTS,limit} from "../survival/Supplies.js";
 
 const gold='#ffdd9b',pale='#edf0dd',teal='#97dac6',muted='#b4c4c7',pink='#ffa28a';
 const serif='Georgia,serif';
@@ -15,7 +15,7 @@ export default class PackScene extends Phaser.Scene{
     this.add.rectangle(480,270,960,540,0x02070b,.81).setInteractive();
     this.pane=this.add.container(0,0);
     this.controls={};
-    this.selected=this.pack.lastSelection||'pelita';
+    this.selected=this.pack.lastSelection||GOODS.find(id=>this.v.bag[id]>0)||'perban';
     this.trade=false;this.offer=0;this.receive=1;
     this.render();
     this.input.keyboard.on('keydown',this.key,this);
@@ -77,8 +77,8 @@ export default class PackScene extends Phaser.Scene{
     }
     const hint=help?'Titipan bersifat opsional. Lengkapi tiga titipan untuk membuka pesan tambahan di epilog.':basket?'Pilih dengan hati-hati. Keputusanmu bertahan saat waktu berulang.':
       this.trade?(this.touch?'Ketuk bahan di kiri dan pilih gantinya di kanan.':'B   pilih bahan     •     1–3   pilih ganti     •     Enter   tukar     •     R   kembali'):
-      this.touch?'Ketuk bahan untuk barter, atau pilih racikan untuk membuat dan memakainya.':
-        '1–6   pilih resep     •     R   racik     •     Enter   pakai     •     X   pintasan     •     B   barter';
+      this.touch?'Ketuk bahan untuk barter. Pilih bekal untuk dipakai.':
+        '1–6   pilih bekal     •     Enter   pakai     •     X   pintasan     •     B   barter';
     this.feedback=this.text(480,482,message||hint,14,message?(ok?teal:pink):muted,true);
   }
   slots(){
@@ -94,8 +94,8 @@ export default class PackScene extends Phaser.Scene{
       for(let n=0;n<9;n++)this.rect(x-40+n*10,213,8,3,n<v.bag[id]?0xf3c575:0x375158);
       this.text(x,198,NAMES[id],15,pale,true);
     });
-    this.text(60,241,'RACIKAN',14,teal);
-    this.text(233,241,'Pintasan   •   '+NAMES[v.quick],14,gold);
+    this.text(60,241,'BEKAL JADI',14,teal);
+    this.text(233,241,'Pintasan   •   '+NAMES[v.quick]+(v.bag[v.quick]?'':'  (habis)'),14,gold);
     GOODS.forEach((id,i)=>{
       const x=129+148*(i%3),y=303+97*Math.floor(i/3);
       const chosen=!this.trade&&id===this.selected;
@@ -105,8 +105,7 @@ export default class PackScene extends Phaser.Scene{
       if(!this.touch)this.text(x-56,y-27,String(i+1),12,muted);
       this.text(x+44,y-26,'×'+v.bag[id],14,v.bag[id]?gold:muted,true);
       if(id===v.quick)this.rect(x-64,y,4,64,0x83ccaf);
-      const canMake=this.available(id)>0;
-      if(canMake)this.rect(x+46,y-11,22,3,0x82daba);
+      if(v.bag[id]>0)this.rect(x+46,y-11,22,3,0x82daba);
       this.text(x,y+26,NAMES[id],15,chosen?gold:pale,true);
     });
   }
@@ -119,9 +118,9 @@ export default class PackScene extends Phaser.Scene{
     this.text(622,146,NAMES[id],24,gold,false,serif);
     this.text(622,179,'Tersimpan   '+v.bag[id]+' / '+limit(id),15,teal);
     this.description=this.text(539,210,info.detail,16,pale,false,'Arial,sans-serif',339);
-    this.text(539,293,'STOK / PERLU',12,muted);
+    this.text(539,293,'RESEP WARUNG',12,muted);
     const capacity=this.available(id);
-    const status=v.bag[id]>=limit(id)?'Tas penuh':capacity?'Bisa racik  ×'+capacity:'Bahan kurang';
+    const status=v.bag[id]>=limit(id)?'Tas penuh':capacity?'Bahan cukup':'Bahan kurang';
     this.capacity=this.text(810,293,status,14,capacity?teal:pink,true);
     for(let n=0;n<limit(id);n++)this.rect(808+n*31,179,25,6,n<v.bag[id]?0x82daba:0x405557);
     Object.entries(info.cost).forEach(([key,n],i)=>{
@@ -129,9 +128,11 @@ export default class PackScene extends Phaser.Scene{
       this.icon(x,324,key,1.1);
       this.text(x+19,324,NAMES[key]+'  '+v.bag[key]+'/'+n,15,v.bag[key]<n?pink:teal);
     });
-    this.button('craft',621,371,166,45,this.touch?'Racik satu':'Racik   R',()=>this.act('craft'),true);
-    this.button('use',799,371,164,45,this.touch?'Pakai':'Pakai   Enter',()=>this.act('use'));
-    this.button('equip',709,417,342,36,v.quick===id?'Pintasan aktif':this.touch?'Pasang di pintasan':'Pasang di pintasan   X',()=>this.act('equip'));
+    this.text(709,362,this.host.quest?'Racik hanya di warung Bu Ratih.':'Warung tersedia di mode cerita.',16,gold,true);
+    if(v.bag[id]){
+      this.button('use',616,412,156,45,this.touch?'Pakai':'Pakai   Enter',()=>this.act('use'),true);
+      this.button('equip',793,412,174,45,v.quick===id?'Pintasan aktif':this.touch?'Pasang pintasan':'Pintasan   X',()=>this.act('equip'));
+    }else this.text(709,409,'Belum ada '+NAMES[id].toLowerCase()+' di tas.',16,muted,true);
   }
   tradeView(){
     const id=RAW[this.offer];
@@ -146,7 +147,7 @@ export default class PackScene extends Phaser.Scene{
       this.text(623,y,NAMES[key],16,selected?gold:pale);
       this.text(770,y,this.v.bag[key]+'/9',15,muted);
     });
-    this.button('back',607,407,137,45,'Resep',()=>{this.trade=false;this.render();});
+    this.button('back',607,407,137,45,'Bekal',()=>{this.trade=false;this.render();});
     this.button('barter',787,407,184,45,this.touch?'Tukar':'Tukar   Enter',()=>this.act('barter'),true);
   }
   helpView(){
@@ -159,9 +160,10 @@ export default class PackScene extends Phaser.Scene{
     this.text(222,387,'TITIPAN REGU     '+this.v.helped.length+' / 3',14,teal,true);
     this.text(418,136,'Pesan dari '+name,24,gold,false,serif);
     this.description=this.text(419,167,text,17,pale,false,serif,471);
-    this.text(419,273,have?'Berikan satu dari tasmu.':'Racik langsung dengan '+named(cost)+'.',16,muted);
+    this.text(419,273,have?'Berikan satu dari tasmu.':'Bawa '+named(cost)+' ke warung Bu Ratih.',16,muted);
     this.text(419,305,'Waras +20    •    Kutukan −15',16,teal);
-    this.button('deliver',658,362,475,50,(have?'Titipkan '+NAMES[item]:'Racik dan titipkan')+(this.touch?'':'     Enter'),()=>this.deliver(),true);
+    if(have)this.button('deliver',658,362,475,50,'Titipkan '+NAMES[item]+(this.touch?'':'     Enter'),()=>this.deliver(),true);
+    else this.text(658,362,'Buka Peta → Warung. Bawa bekal jadi ke sini.',17,gold,true);
     this.button('later',658,416,475,40,'Simpan untuk nanti',()=>this.close());
   }
   deliver(){
@@ -221,7 +223,7 @@ export default class PackScene extends Phaser.Scene{
     if(n>=0)this.pickItem(n);
     const d={ArrowUp:-3,ArrowDown:3,ArrowLeft:-1,ArrowRight:1}[k];
     if(d)this.pickItem((GOODS.indexOf(this.selected)+d+6)%6);
-    if(k==='KeyR')this.act('craft');
+    if(k==='KeyR')this.render('Racik hanya di warung Bu Ratih. Buka Peta untuk ke sana.');
     if(k==='Enter')this.act('use');
     if(k==='KeyX')this.act('equip');
   }

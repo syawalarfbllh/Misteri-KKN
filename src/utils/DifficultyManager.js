@@ -1,4 +1,4 @@
-import { storage } from '../core/Storage.js';
+import { storage } from "../core/Storage.js";
 // ============================================================
 // FILE: src/utils/DifficultyManager.js
 // Pengaturan tingkat kesulitan game (MUDAH / SEDANG / SULIT).
@@ -24,7 +24,7 @@ export const DIFFICULTY_PRESETS = {
     lives: 3,
     ghostSpeed: 1.0,
     iframes: 2.0,
-    desc: '3 nyawa, hantu dengan kecepatan standar'
+    desc: '3 nyawa, lanjut dari bendera saat kalah'
   },
   hard: {
     key: 'hard',
@@ -32,7 +32,7 @@ export const DIFFICULTY_PRESETS = {
     lives: 2,
     ghostSpeed: 1.35,
     iframes: 1.4,
-    desc: '2 nyawa, hantu cepat & kebal sesaat'
+    desc: '2 nyawa, ulang bab saat nyawa habis'
   }
 };
 

@@ -1,4 +1,4 @@
-import {clamp,sense} from './Perception.js';
+import {clamp,sense} from "./Perception.js";
 export const STATES={
   patrol:'Patroli',investigate:'Mendengar',alert:'Waspada',chase:'Mengejar',
   search:'Mencari',return:'Kembali',warn:'Hindar!',strike:'Sergap',

@@ -1,4 +1,4 @@
-import {hintKeys,prefs} from './Preferences.js';
+import {hintKeys,prefs} from "./Preferences.js";
 
 // Use the same targets, clock and pit edges as the simulation.
 export function nextStep(q,playerX,goalX,practice=false){
@@ -20,23 +20,54 @@ export function remaining(n){
 }
 export function movementHint(s){
   const p=s.player,q=s.quest,touch=s.touchControls.enabled,x=p.x;
-  if(s.interaction.prompt.visible||p.isDead||p.hidden||s.exploration?.toast.visible)return '';
+  if(p.isDead||p.hidden)return '';
+  if(q?.target==='rewind')return touch?'Ketuk Misi lalu pilih Putar waktu.':'Tekan J, lalu Enter untuk memutar waktu.';
+  const bridge=s.exploration;
+  if(bridge&&!bridge.world.state.bridgeOpen&&!bridge.motion&&x>bridge.span.left-282&&x<=bridge.span.left){
+    if(bridge.nearLever())return '';
+    return p.body.bottom<bridge.span.top-12?'Turun ke tanah di dekat tuas merah.':'Dekati tuas merah untuk menurunkan jembatan.';
+  }
+  if(p.approach)return touch?'Lompatan siap. Tahan arah sampai mendarat.':'Lompatan siap. Terus tahan arah.';
+  if(s.interaction.prompt.visible)return '';
   const ground=p.body.blocked.down||p.body.touching.down;
   const dir=p.controller.facing;
   const i=s.geometry.pits.findIndex(g=>dir>0?g.left-x>0&&g.left-x<166:x-g.right>0&&x-g.right<166);
-  if(ground&&i>=0&&!(i===s.levelConfig.exploration?.crossing&&s.session.world.state.bridgeOpen)){
-    if(p.body.bottom>=s.geometry.pits[i].leftY-24)
-      return touch?'Tahan arah dan LOMPAT sebelum patok jingga.':hintKeys('Tahan '+(dir<0?'A':'D')+' + Spasi sebelum patok jingga.');
+  if(ground&&i>=0&&i!==s.levelConfig.exploration?.crossing){
+    const gap=s.geometry.pits[i],total=gap.count||1;
+    if(p.body.bottom>=(dir>0?gap.leftY:gap.rightY)-24){
+      const count=total>1?'Lompat '+(dir>0?gap.order:total+1-gap.order)+'/'+total+'   ·   ':'';
+      return count+(touch?'Arah + LOMPAT dekat patok jingga.':hintKeys('Tahan '+(dir<0?'A':'D')+' + Spasi dekat patok jingga.'));
+    }
   }
-  if(q?.target==='rewind')return touch?'Ketuk misi di atas, lalu pilih putar waktu.':'Tekan J, lalu pilih putar waktu.';
-  if(s.currentLevel!==1||!ground)return '';
+
+  if(!ground)return '';
+  if(q&&prefs.guided){
+    const dx=q.targetX-x;
+    if(!q.seals.active&&q.site&&Math.abs(dx)<92&&p.body.bottom<q.site.y-12)
+      return 'Turun ke tanah di bawah penanda emas.';
+    if(q.target==='dimas'&&x>320)return touch?'Ketuk Misi lalu pilih Kembali ke Dimas.':'Tekan J lalu pilih Kembali ke Dimas.';
+    if(q.seals.active&&Math.abs(dx)<69&&p.body.bottom<q.seals.next.y-10)return 'Turun ke tanah di dekat pilar emas.';
+    if(q.seals.active&&Math.abs(dx)<340)return touch?'Dekati pilar emas. Ketuk AKSI.':hintKeys('Dekati pilar emas. Tekan E.');
+    if(q.target==='warung'&&x>600)return 'Warung terlewat. Cari atap merah di kiri, dekat peti.';
+    if(q.target==='warung'&&x>260)return 'Temui Bu Ratih di warung beratap merah.';
+    if(q.target==='tower'&&x>1170&&x<1800)return 'Terus ke radio di bawah gardu kedua.';
+    if(q.target==='tower'&&x>2084)return 'Radio terlewat. Kembali ke kiri.';
+    if(q.target==='tower'&&x>1799&&x<2008)return touch?'Sentuh AKSI di radio sebelum jurang.':hintKeys('Tekan E di radio sebelum jurang.');
+    if(q.target==='tower'&&x>405&&x<674)return touch?'Lompati jurang di depan warung.':hintKeys('Lompati jurang di depan warung.');
+    if(q.target==='cabin'&&x>2303)return 'Kembali ke radio di kiri rumah tua.';
+    if(q.target==='gate'&&!q.seals.active&&x>q.targetX+38)return 'Kembali ke radio di kiri posko.';
+    if(q.target!=='dimas'&&x<255&&x>85)return touch?'Tahan ▶ dan LOMPAT melewati peti.':hintKeys('Tahan D dan Spasi untuk melompati peti.');
+    if(q.target==='laras'&&x<550)return 'Temui Laras setelah bendera pertama.';
+    if(q.target==='sari'&&x<550)return 'Cari Mbah Sari setelah prasasti.';
+  }
+  if(s.currentLevel!==1)return '';
   if(q?.target==='dimas'){
-    if(x<111)return touch?'Tahan ▶ untuk mendekati Dimas.':hintKeys('Tahan D atau → untuk mendekati Dimas.');
-    if(x>187)return touch?'Kembali ke Dimas di kiri.':hintKeys('Tahan A atau ← untuk kembali ke Dimas.');
+    if(x<=111)return touch?'Tahan ▶ untuk mendekati Dimas.':hintKeys('Tahan D atau → untuk mendekati Dimas.');
+    if(x>=187)return touch?'Kembali ke Dimas di kiri.':hintKeys('Tahan A atau ← untuk kembali ke Dimas.');
   }
   if(x<160&&!q)return touch?'Tahan ▶ untuk berjalan.':'Gunakan '+hintKeys('A dan D')+' untuk berjalan.';
   if(x>=160&&x<249)return touch?'Lompati peti dengan ▶ dan LOMPAT.':hintKeys('Tahan D dan tekan Spasi untuk melompati peti.');
-  if(x>=249&&x<356)return touch?'Gunakan NAIK di tangga untuk mencari catatan.':hintKeys('Tekan W di tangga untuk mencari catatan.');
+  if(x>=249&&x<356&&q?.target!=='dimas')return 'Catatan di atas opsional. Lanjut ke kanan.';
   if(x>548&&x<640)return 'Pondok bermata hijau adalah tempat berlindung.';
   return '';
 }

@@ -8,10 +8,10 @@
 // - Export Kode: hasilkan file src/config/levels.js agar
 //   perubahan menjadi permanen di source code.
 // ============================================================
-import Phaser from 'phaser';
-import { EditorStore } from '../editor/editorStore.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import { EditorStore } from "../editor/editorStore.js";
 
-import { WORLD_BOUNDS } from '../core/GameRules.js';
+import { WORLD_BOUNDS } from "../core/GameRules.js";
 const WORLD_W = WORLD_BOUNDS.width;
 const WORLD_H = 540;
 const MIN_GROUND_W = 80;

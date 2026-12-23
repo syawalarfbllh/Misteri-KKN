@@ -1,7 +1,7 @@
 // Original pixel scenery, painted once per scene. Static layers are sliced into
 // small textures so even a 12960 px level works on GPUs with a 2048 px limit.
-import {groundAt,terrain} from './Geometry.js';
-import {traversalLayout} from '../gameplay/TraversalLayout.js';
+import {groundAt,terrain} from "./Geometry.js";
+import {traversalLayout} from "../gameplay/TraversalLayout.js";
 const PALETTES={
   1:{rock:['#15141e','#221d27','#362830','#473238','#61413d','#87574a'],rim:['#422c27','#63532d','#989339','#c5bb50','#ffdd82'],leaf:['#132124','#25342c','#47552d','#827a32'],light:'#ffca68',mist:'#548099',wood:['#21161b','#4e302a','#925536','#bc7540','#f7bb65']},
   2:{rock:['#08121a','#101e25','#142b31','#1f393e','#304548','#4b6662'],rim:['#153731','#215647','#3b8861','#7abb7a','#cef4ab'],leaf:['#061a21','#0e302d','#185144','#387660'],light:'#a4f5c9',mist:'#56cfd3',wood:['#0b171c','#243434','#4e5541','#958058','#e1c382']},
@@ -79,12 +79,34 @@ export function paintLandscape(c,level,id){
     haze.addColorStop(0,'#04071100');haze.addColorStop(.45,'#060812ba');haze.addColorStop(1,'#040610');
     rect(x,y-24,sz,540-y+24,haze);
     for(let i=0;i<45;i++)rect(x+n(0,sz-12),n(y+60,538),n(2,11),1,t.mist+'33');
+    // Deep water, bamboo roots and embers remain below the walkable rims.
+    c.save();c.beginPath();c.rect(x,y+24,sz,540-y-24);c.clip();
+    if(id===1){
+      const river=c.createLinearGradient(0,y+56,0,540);
+      river.addColorStop(0,'#11304a00');river.addColorStop(.6,'#12415caa');river.addColorStop(1,'#050f21');
+      rect(x,y+56,sz,156,river);
+      for(let k=0;k<sz/3;k++){
+        const u=x+n(0,sz),v=n(y+84,539);
+        rect(u,v,n(3,18),1,k%4?'#6fc5d245':'#ebb16a7a');
+      }
+    }else if(id===2){
+      for(let k=0;k<sz/11;k++){
+        const u=x+n(0,sz),v=n(y+44,533),lean=n(-22,22);
+        line(u,540,u+lean,v,n(3,7),'#061522');
+        for(let j=0;j<3;j++)line(u+lean,v+10*j,u+lean+n(-20,20),v+10*j-12,2,'#123440');
+      }
+    }else{
+      for(let k=0;k<sz/55;k++)glow(x+n(0,sz),542,58,'#a5282b');
+      for(let k=0;k<sz/4;k++)rect(x+n(0,sz),n(y+42,540),2,n(1,4),k%4?'#e2603990':'#f59c62c0');
+    }
+    c.restore();
     for(const side of [-1,1]){
       const edge=side<0?pit.right:pit.left,top=side<0?pit.rightY:pit.leftY;
       for(let k=0;k<15;k++){
         const len=n(13,100),u=edge+side*n(0,6);
         line(u,top+12,u+side*n(3,8),top+len,n(1,2),a[n(1,3)]);
       }
+      if(exp&&pit===pits[exp.crossing])continue;
       const x0=edge-side*12;
       rect(x0-2,top-32,5,32,w[0]);rect(x0-1,top-31,2,30,w[2]);
       for(let dy=-31;dy<-13;dy+=7)rect(x0-2,top+dy,5,3,'#ff9453');

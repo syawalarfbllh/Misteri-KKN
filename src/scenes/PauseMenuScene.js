@@ -1,10 +1,13 @@
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
-import Difficulty from '../utils/DifficultyManager.js';
-import {GAME_MODES} from '../core/GameRules.js';
-import {fit,icon,letter,sans,serif} from '../ui/Ink.js';
-import {describe} from '../story/Signal.js';
-import {remaining} from '../ui/MovementHUD.js';
+import {planFor,directions} from "../ui/Guide.js";
+import {hintKeys} from "../ui/Preferences.js";
+import {CODES,codeIndex} from "../story/Signal.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import AudioManager from "../utils/AudioManager.js";
+import Difficulty from "../utils/DifficultyManager.js";
+import {GAME_MODES} from "../core/GameRules.js";
+import {fit,icon,letter,sans,serif} from "../ui/Ink.js";
+import {describe} from "../story/Signal.js";
+import {remaining} from "../ui/MovementHUD.js";
 
 export default class PauseMenuScene extends Phaser.Scene {
   constructor(){super('PauseMenuScene');}
@@ -62,11 +65,11 @@ export default class PauseMenuScene extends Phaser.Scene {
       return bg;
     });
     this.select(focus);
-    const label=page==='restart'?'KONFIRMASI':page==='settings'?'KESULITAN':q?'MISI SEKARANG':'TUJUAN';
+    const label=page==='restart'?'KONFIRMASI':page==='settings'?'KESULITAN':q?'MISI '+planFor(q).number+' / '+planFor(q).total:'TUJUAN';
     add(letter(this,515,109,label,14,'#94d6bd','bold'));
     const title=page==='restart'?'Kembali ke awal bab':page==='settings'?Difficulty.label:s.fieldHUD.objective.text;
     add(fit(letter(this,515,158,title,23,'#ffdda0','bold',0,serif),340));
-    const help=q?(q.seals.active?q.seals.hint:describe(q.memory,s.currentLevel)):'Ikuti jalur ke kanan. Lompati jurang dan capai posko di ujung jalur.';
+    const help=q?directions(q,this.touch?'AKSI':hintKeys('E'),CODES[codeIndex(q.memory)]).replace('Pilih “Putar waktu” di bawah','Buka MISI lalu pilih “Putar waktu”'):'Ikuti jalur ke kanan. Lompati jurang dan capai posko di ujung jalur.';
     const note=page==='restart'?'Skor dan koleksi yang kamu dapat di bab ini akan diulang. Bab sebelumnya tetap tersimpan.':
       page==='settings'?Difficulty.settings.desc+'. Jumlah nyawa baru berlaku saat mulai atau mengulang bab.':help;
     const body=add(this.add.text(515,197,note,{fontFamily:sans,fontSize:'17px',color:'#e3e8de',

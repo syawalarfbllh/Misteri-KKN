@@ -1,6 +1,0 @@
-* text=auto eol=lf
-*.bat text eol=crlf
-*.webp binary
-windows/media/* -diff
-windows/index.html -diff
-vendor/phaser.esm.min.js -diff

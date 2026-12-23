@@ -1,12 +1,12 @@
-import {frameShot} from '../world/Atmosphere.js';
-import {prefs} from '../ui/Preferences.js';
-import {reasons} from '../story/Journey.js';
-import {recordEnding} from '../story/Archive.js';
-import {endingText} from '../story/CaseFile.js';
-import {preparePixels} from '../horror/PixelArt.js';
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
-import SaveManager from '../utils/SaveManager.js';
+import {frameShot} from "../world/Atmosphere.js";
+import {prefs} from "../ui/Preferences.js";
+import {reasons} from "../story/Journey.js";
+import {recordEnding} from "../story/Archive.js";
+import {endingText} from "../story/CaseFile.js";
+import {preparePixels} from "../horror/PixelArt.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import AudioManager from "../utils/AudioManager.js";
+import SaveManager from "../utils/SaveManager.js";
 
 /**
  * EndingScene:
@@ -48,7 +48,7 @@ export default class EndingScene extends Phaser.Scene {
       {chapter:'EPILOG II   /   SETELAH LONCENG',actorKey:result?.id==='alone'?'radio':'naya',actorY:273,actorScale:7,
        text:result?.last||'Di atas meja ada sebuah radio. Seseorang memanggil nama Naya. Suara itu mirip suaramu sendiri.'},
       {chapter:'EPILOG III   /   CATATAN PERJALANAN',actorKey:'coin',actorScale:.12,actorY:270,isStats:true,
-       text:result?result.title+'   •   Bukti terhubung '+this.story.file.links.length+'/3   •   Titipan '+this.helped.length+'/3':'Hasil latihan'}
+       text:result?result.title+'   •   Bukti terhubung '+this.story.file.links.length+'/3\nPesanan warga '+this.story.village.orders.length+'/3   •   Titipan regu '+this.helped.length+'/3   •   Foto '+(this.story.trip?.photos?.length||0)+'/12':'Hasil latihan'}
     ];
 
     if(result)this.slides.splice(2,0,{chapter:'EPILOG III   /   AKIBAT PILIHANMU',actorKey:'radio',actorScale:6,actorY:259,text:reasons[result.id]});
@@ -74,49 +74,37 @@ export default class EndingScene extends Phaser.Scene {
 
     // Header Bab Epilog
     this.headerText = this.add.text(width / 2, 22, this.slides[0].chapter, {
-      fontSize: '12px',
+      fontSize: '14px',
       color: '#fbbf24',
       fontStyle: 'bold',
       letterSpacing: 2,
       fontFamily: 'serif'
     }).setOrigin(0.5).setDepth(21);
 
-    // Visual Aktor / Entitas Cerita (mengikuti ukuran layar)
-    const actorCy = Math.round(height * 0.52);
-    this.actorSprite = this.add.image(Math.round(width * 0.16), actorCy, 'posko')
-      .setScale(0.32)
-      .setDepth(10);
-
-    if(!prefs.steady)this.tweens.add({
-      targets: this.actorSprite,
-      y: actorCy - 7,
-      duration: 2000,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
+    this.add.rectangle(211,270,308,308,0x0b1622).setStrokeStyle(1.5,0xd8ae65).setDepth(8);
+    this.actorSprite=this.add.image(211,270,'epilog','gate').setDisplaySize(300,300).setDepth(10);
 
     // 4. Panel Narasi Sinematik
-    const boxX = Math.round(width * 0.65);
+    const boxX = 647;
     const boxY = Math.round(height * 0.50);
-    const boxW = Phaser.Math.Clamp(Math.round(width * 0.52), 380, 640);
-    const boxH = Phaser.Math.Clamp(Math.round(height * 0.52), 220, 340);
+    const boxW = 510;
+    const boxH = 308;
 
     this.dialogBox = this.add.rectangle(boxX, boxY, boxW, boxH, 0x090d16, 0.94)
-      .setStrokeStyle(1.5, 0x22c55e)
+      .setStrokeStyle(1.5, 0xd8ae65)
       .setDepth(15)
       .setInteractive({ useHandCursor: true });
 
     // Indikator Halaman
     this.dotsText = this.add.text(boxX, boxY - boxH / 2 + 22, '●  ○  ○', {
       fontSize: '13px',
-      color: '#22c55e',
+      color: '#f7ce88',
       fontFamily: 'monospace'
     }).setOrigin(0.5).setDepth(17);
 
     // Teks Narasi
     this.narrativeText = this.add.text(boxX - boxW / 2 + 30, boxY - boxH / 2 + 45, '', {
-      fontSize: '16px',
+      fontSize: '20px',
       color: '#e2e8f0',
       lineSpacing: 4,
       fontFamily: 'sans-serif',
@@ -129,14 +117,14 @@ export default class EndingScene extends Phaser.Scene {
 
     // Petunjuk Lanjut
     this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Ketuk kotak cerita atau tekan Spasi untuk lanjut ▶', {
-      fontSize: '11px',
+      fontSize: '14px',
       color: '#94a3b8',
       fontFamily: 'sans-serif'
     }).setOrigin(0.5).setDepth(17);
 
     if(!prefs.steady)this.tweens.add({
       targets: this.promptHint,
-      alpha: { from: 0.4, to: 0.9 },
+      alpha: { from: 0.85, to: 1 },
       duration: 700,
       yoyo: true,
       repeat: -1
@@ -149,7 +137,7 @@ export default class EndingScene extends Phaser.Scene {
     // 5. Tombol Navigasi Bawah
     const btnY = height - 68;
 
-    this.nextBtn = this.createEndingButton(width - 130, btnY, '▶  LANJUT', '#22c55e', 140, () => {
+    this.nextBtn = this.createEndingButton(width - 130, btnY, '▶  LANJUT', '#f7ce88', 140, () => {
       this.handleAdvance();
     });
 
@@ -180,36 +168,36 @@ export default class EndingScene extends Phaser.Scene {
   }
 
   setupStatsDisplay(container, width) {
-    let titleBadge = '⭐ SURVIVOR KKN';
+    let titleBadge = '★ PENJELAJAH DESA';
     let badgeColor = '#94a3b8';
 
     if (this.finalScore >= 250) {
-      titleBadge = '⭐⭐⭐ MAHASISWA TELADAN & PENAKLUK TEROR DESA';
+      titleBadge = '★★★ PENAKLUK TEROR DESA';
       badgeColor = '#fbbf24';
     } else if (this.finalScore >= 120) {
-      titleBadge = '⭐⭐ MAHASISWA PEMBERANI';
+      titleBadge = '★★ MAHASISWA PEMBERANI';
       badgeColor = '#38bdf8';
     }
 
     const scoreCard = this.add.rectangle(0, -10, width - 60, 80, 0x0f172a, 0.9)
       .setStrokeStyle(1, 0x334155);
 
-    const scoreText = this.add.text(0, -32, `🏆 SKOR AKHIR: ${this.finalScore} POIN`, {
-      fontSize: '16px',
+    const scoreText = this.add.text(0, -32, `SKOR AKHIR ${this.finalScore} POIN`, {
+      fontSize: '18px',
       color: '#facc15',
       fontStyle: 'bold',
       fontFamily: 'monospace'
     }).setOrigin(0.5);
 
     const totalStars = SaveManager.getTotalStars();
-    const detailsText = this.add.text(0, -10, `🪙 Koin: ${this.totalCoins}  •  🍶 Jamu: ${this.totalJamus}  •  ★ Bintang: ${totalStars.earned}/${totalStars.max}`, {
-      fontSize: '12px',
+    const detailsText = this.add.text(0, -10, `Bab terakhir   ${this.totalCoins} koin   ${this.totalJamus} jamu   •   ★ ${totalStars.earned}/${totalStars.max}`, {
+      fontSize: '14px',
       color: '#cbd5e1',
       fontFamily: 'sans-serif'
     }).setOrigin(0.5);
 
     const badgeText = this.add.text(0, 16, titleBadge, {
-      fontSize: '12px',
+      fontSize: '14px',
       color: badgeColor,
       fontStyle: 'bold',
       fontFamily: 'serif'
@@ -226,14 +214,13 @@ export default class EndingScene extends Phaser.Scene {
     this.currentSlideIndex = index;
     const slide = this.slides[index];
 
-    if (this.textures.exists(slide.actorKey)) {
-      this.actorSprite.setTexture(slide.actorKey);
-      this.actorSprite.setScale(slide.actorScale);
-      this.actorSprite.y = slide.actorY;
-    }
+    const picture=index===0?'gate':index===1?(this.outcome||'home'):
+      slide.isStats?(this.outcome||'gate'):'gate';
+    this.actorSprite.setTexture('epilog',picture).setDisplaySize(300,300);
 
     frameShot(this,index);
     this.headerText.setText(slide.chapter);
+    this.headerText.setScale(Math.min(1,871/this.headerText.width));
 
     const dots = this.slides.map(()=> '○');
     dots[index] = '●';
@@ -250,7 +237,9 @@ export default class EndingScene extends Phaser.Scene {
       this.statsContainer.setVisible(false);
     }
 
-    this.startTypewriter(slide.text);
+    this.isTyping=false;
+    this.narrativeText.setText(slide.text).setScale(1);
+    this.narrativeText.setScale(Math.min(1,(slide.isStats?62:205)/this.narrativeText.height));
   }
 
   startTypewriter(text) {
@@ -319,7 +308,7 @@ export default class EndingScene extends Phaser.Scene {
       .setStrokeStyle(1.5, 0x334155);
 
     const label = this.add.text(0, 0, text, {
-      fontSize: '12px',
+      fontSize: '14px',
       color: '#f8fafc',
       fontStyle: 'bold',
       fontFamily: 'sans-serif'

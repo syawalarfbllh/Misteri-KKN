@@ -7,8 +7,8 @@
 // - Save dihapus saat memulai permainan baru / menuntaskan permainan
 // ============================================================
 
-import { saveRepository } from '../systems/SaveRepository.js';
-import { storage } from '../core/Storage.js';
+import { saveRepository } from "../systems/SaveRepository.js";
+import { storage } from "../core/Storage.js";
 const RATINGS_STORAGE_KEY = 'kkn_level_ratings_v1';
 
 function sanitizeRatingEntry(entry) {

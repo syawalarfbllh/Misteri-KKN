@@ -1,1 +1,0 @@
-PASS: 84 JavaScript files; 262 local module/asset references.

@@ -1,5 +1,5 @@
-import { storage } from '../core/Storage.js';
-import {Soundtrack} from './Soundtrack.js';
+import { storage } from "../core/Storage.js";
+import {Soundtrack} from "./Soundtrack.js";
 
 /**
  * AudioManager:

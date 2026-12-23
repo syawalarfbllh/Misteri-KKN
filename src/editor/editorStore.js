@@ -1,6 +1,6 @@
-import { gaps } from '../world/Geometry.js';
-import { storage } from '../core/Storage.js';
-import { validateLevel, assertValidLevel } from '../data/LevelValidator.js';
+import { gaps } from "../world/Geometry.js";
+import { storage } from "../core/Storage.js";
+import { validateLevel, assertValidLevel } from "../data/LevelValidator.js";
 // ============================================================
 // FILE: src/editor/editorStore.js
 // Penyimpanan & akses konfigurasi level untuk Level Editor.
@@ -8,7 +8,7 @@ import { validateLevel, assertValidLevel } from '../data/LevelValidator.js';
 // - Export / import JSON
 // - Generator kode src/config/levels.js agar bisa di-hardcode permanen
 // ============================================================
-import { LEVEL_CONFIGS, CHASM_DEFAULT_TYPES } from '../config/levels.js';
+import { LEVEL_CONFIGS, CHASM_DEFAULT_TYPES } from "../config/levels.js";
 
 // v2: dunia diperluas ke 4860px — override lama (dunia 3240px) tidak dipakai lagi
 const STORAGE_KEY = 'kkn_level_overrides_v2';
@@ -45,6 +45,10 @@ export const EditorStore = {
     this.refreshCache();
     const num = Number(levelNum) || 1;
     const base = deepClone(LEVEL_CONFIGS[num] || LEVEL_CONFIGS[1]);
+    // Custom editor levels have no lever. Include a real crossing in the
+    // starting layout, which the author can move or remove like any ledge.
+    const pit=base.chasms[base.exploration.crossing];
+    base.platforms.push({x:(pit.left+pit.right)/2,y:pit.leftY+9,w:pit.right-pit.left,h:18});
     delete base.exploration; // Authored secrets cannot follow arbitrary layout overrides.
     const ovr = this.cache[num];
     if (!ovr) return base;

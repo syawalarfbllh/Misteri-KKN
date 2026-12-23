@@ -1,10 +1,10 @@
 // One reusable media element for the entire game. Changing scenes must not
 // decode nine minutes of audio into RAM or leave a second track running.
 export const tracks={
-  bgm_opening:new URL('../../assets/audio/Opening.mp3',import.meta.url).href,
-  bgm_level_1:new URL('../../assets/audio/Level 1.mp3',import.meta.url).href,
-  bgm_level_2:new URL('../../assets/audio/Level 2.mp3',import.meta.url).href,
-  bgm_level_3:new URL('../../assets/audio/Level 3.mp3',import.meta.url).href
+  bgm_opening:"./assets/audio/Opening.mp3",
+  bgm_level_1:"./assets/audio/Level 1.mp3",
+  bgm_level_2:"./assets/audio/Level 2.mp3",
+  bgm_level_3:"./assets/audio/Level 3.mp3"
 };
 
 // A short original looping metallophone and drone for a failed media request.

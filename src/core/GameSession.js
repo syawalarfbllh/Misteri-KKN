@@ -1,10 +1,10 @@
-import {variants,sideRepository} from '../story/Journey.js';
-import { nextChapter } from '../survival/Supplies.js';
-import { EventBus, EVENTS } from './EventBus.js';
-import { DebugTrace } from './DebugTrace.js';
-import { WorldState, fitSnapshot } from './WorldState.js';
-import { GAME_MODES, validMode, validLevel, validSlot, canSaveCampaign, canEarnRewards, asInt } from './GameRules.js';
-import { saveRepository } from '../systems/SaveRepository.js';
+import {variants,sideRepository} from "../story/Journey.js";
+import { nextChapter } from "../survival/Supplies.js";
+import { EventBus, EVENTS } from "./EventBus.js";
+import { DebugTrace } from "./DebugTrace.js";
+import { WorldState, fitSnapshot } from "./WorldState.js";
+import { GAME_MODES, validMode, validLevel, validSlot, canSaveCampaign, canEarnRewards, asInt } from "./GameRules.js";
+import { saveRepository } from "../systems/SaveRepository.js";
 export class GameSession {
   constructor(data = {}, config, lives, repository = saveRepository) {
     this.mode = validMode(data.mode);

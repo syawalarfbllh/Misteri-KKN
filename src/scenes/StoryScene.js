@@ -1,292 +1,85 @@
-import {frameShot} from '../world/Atmosphere.js';
-import {prefs} from '../ui/Preferences.js';
-import {preparePixels} from '../horror/PixelArt.js';
-import Phaser from 'phaser';
-import AudioManager from '../utils/AudioManager.js';
+import {paper,ink,rust,face,type} from "../ui/Notebook.js";
+import Phaser from "../../vendor/phaser-adapter.js";
+import {isTouch} from "../ui/MobileShell.js";
+import {letter,fit,serif} from "../ui/Ink.js";
+import AudioManager from "../utils/AudioManager.js";
 
-/**
- * StoryScene:
- * Cerita Pembuka Sinematik bergaya Pixel Art & Horor Tradisional.
- * Memperkenalkan latar belakang KKN, karakter utama, teror jurang & hantu,
- * serta misi mencapai Posko KKN sebelum memulai Level 1.
- */
+const story=[
+ ['16.30','Studio radio desa','Rekaman terakhir sebelum pulang',
+  'Namaku Rangga. Kami berlima lagi KKN di Dusun Wening. Sore ini kami rekaman.\nDi naskah, aku cuma punya satu kalimat. “Nay, kamu jangan ke rumah tua sendiri, ya.”','siaran','rekam'],
+ ['17.55','Dusun Wening','Lima orang, lima suara',
+  '“Sebelum pulang, absen dulu!” Suara Naya terdengar dari radio Dimas.\nDimas, Sinta, Bayu, aku, lalu Naya. Lengkap. Harusnya kami tinggal pulang ke posko.','prolog','scene0'],
+ ['17.56','Jalan ke rumah tua','Ada yang memanggil Naya lagi',
+  '“Nay, kamu ke rumah tua sendiri, ya.” Itu suaraku. Tapi kata “jangan” hilang.\n“Oke, Ga. Tunggu di sana.” Aku buru-buru meraih radioku. Dari tadi masih mati.','prolog','scene1'],
+ ['17.59','Rumah tua','“Ga, kamu di mana?”',
+  '“Aku udah di dalam. Kok gelap banget?” Naya memanggilku lewat radio Dimas.\nLalu terdengar pintu dibanting. “Ga, pintunya dikunci dari luar! Tolong…”','siaran','pintu'],
+ ['18.00  →  17.56','Tepi desa','Empat menit yang terulang',
+  'Begitu lonceng berbunyi, jamku mundur empat menit. Naya baru saja lewat lagi.\nKali ini aku bisa menyusulnya. Dimas masih di samping peti. Aku harus tanya dia.','prolog','scene2']
+];
 export default class StoryScene extends Phaser.Scene {
-  constructor() {
-    super('StoryScene');
+  constructor(){super('StoryScene')}
+  create(data={}){
+    this.replay=data.replay===true;
+    this.touch=isTouch(this);
+    this.locked=false;
+    AudioManager.playMusic(this,'bgm_opening',true);
+    this.add.rectangle(480,270,960,540,0x161c18);
+    this.shot=this.add.image(480,158,'prolog','scene0').setDisplaySize(960,316)
+      .setInteractive({useHandCursor:true}).on('pointerdown',()=>this.turn(1));
+    paper(this,-5,310,970,160,true);
+    this.add.rectangle(480,466,876,1,0xb8aa84);
+    this.stamp=letter(this,42,338,'',16,rust,'bold');
+    this.heading=letter(this,41,371,'',27,ink,'bold',0,face);
+    this.copy=this.add.text(42,398,'',{fontFamily:type,fontSize:'20px',lineSpacing:5,color:ink});
+    this.pages=letter(this,917,340,'',15,rust,'bold',1);
+    this.ticks=this.add.graphics();
+    const button=(x,w,label,action,primary=false)=>{
+      const button=this.add.rectangle(x,502,w,48,primary?0xf5cb81:0x24372f).setStrokeStyle(1,primary?0xffde99:0x596a55)
+        .setInteractive({useHandCursor:true}).on('pointerdown',action)
+        .on('pointerover',()=>button.setStrokeStyle(2,0xffde99))
+        .on('pointerout',()=>button.setStrokeStyle(1,primary?0xffde99:0x596a55));
+      return letter(this,x,502,label,17,primary?'#221b15':'#ecf2ee','bold',.5)
+    };
+    this.prev=button(127,170,'‹   Menu utama',()=>this.turn(-1));
+    this.skip=button(320,188,this.replay?'Tutup prolog':'Lewati cerita',()=>this.index===story.length-1?this.show(0):this.finish());
+    this.next=button(803,230,'',()=>this.turn(1),true);
+    this.hint=letter(this,551,502,this.touch?'Ketuk gambar':'Spasi untuk lanjut',14,'#afc4ce','normal',.5);
+    this.input.keyboard.on('keydown',this.key,this);
+    this.events.once('shutdown',()=>this.input.keyboard.off('keydown',this.key,this));
+    this.show(0);
   }
-
-  create() {
-    const { width, height } = this.scale;
-
-    // 1. Musik Latar Sinematik (Opening BGM)
-    AudioManager.playMusic(this, 'bgm_opening', true);
-
-    // 2. Daftar Adegan Cerita (3 Bab Berkelanjutan)
-    preparePixels(this);
-    this.slides = [
-      {chapter:'DUSUN WENING   /   17.55',bgKey:'bg_level_1',actorKey:'player',actorX:192,actorY:274,actorScale:.18,
-       text:'Namaku Rangga. Kami berlima datang untuk KKN. Sebelum berpencar, Naya selalu mengabsen kami lewat radio.\n\n“Rangga, Dimas, Sinta, Bayu…”\n\nBiasanya aku yang menjawab, “Naya! Lengkap.” Sore ini, ada yang mendahuluiku.'},
-      {chapter:'PANGGILAN KEENAM   /   17.56',bgKey:'bg_level_2',actorKey:'radio',actorX:191,actorY:272,actorScale:9,
-       text:'“Naya, ke rumah tua. Sendirian.”\n\nItu suaraku. Padahal radioku masih di dalam tas.\n\n“Aku berangkat sekarang, Ga.”\n\nLalu suara Naya terputus.'},
-      {chapter:'LONCENG   /   18.00',bgKey:'bg_level_1',actorKey:'naya',actorX:192,actorY:272,actorScale:7,
-       text:'Saat lonceng magrib berbunyi, jam tanganku mundur ke 17.56. Aku kembali ke jalan yang sama. Naya belum pulang.\n\nKamu bermain sebagai Rangga. Temui Dimas di samping peti. Cari Naya dan bawa regu pulang bersama.'}
-    ];
-
-    this.currentSlideIndex = 0;
-    this.isTyping = false;
-    this.fullText = '';
-    this.displayedText = '';
-    this.typewriterTimer = null;
-
-    // 3. Elemen Visual Latar & Sinematik
-    this.bg = this.add.image(width / 2, height / 2, this.slides[0].bgKey)
-      .setScale(height / this.textures.get('bg_level_1').getSourceImage().height)
-      .setTint(0x8899aa);
-
-    // Vignette & Letterbox Sinematik
-    const vignette = this.add.graphics();
-    vignette.fillStyle(0x020617, 0.40);
-    vignette.fillRect(0, 0, width, height);
-
-    // Letterbox bars (efek film bioskop)
-    this.add.rectangle(width / 2, 22, width, 44, 0x000000, 0.95).setDepth(20);
-    this.add.rectangle(width / 2, height - 22, width, 44, 0x000000, 0.95).setDepth(20);
-
-    // Judul Header Sinematik
-    this.headerText = this.add.text(width / 2, 22, this.slides[0].chapter, {
-      fontSize: '12px',
-      color: '#fbbf24',
-      fontStyle: 'bold',
-      letterSpacing: 2,
-      fontFamily: 'serif'
-    }).setOrigin(0.5).setDepth(21);
-
-    // Wadah Visual Karakter / Objek Adegan (mengikuti ukuran layar)
-    const actorCy = Math.round(height * 0.52);
-    this.actorSprite = this.add.image(Math.round(width * 0.16), actorCy, 'player')
-      .setScale(0.16)
-      .setDepth(10);
-
-    // Animasi mengambang / bernapas lembut pada aktor
-    if(!prefs.steady)this.tweens.add({
-      targets: this.actorSprite,
-      y: actorCy - 6,
-      duration: 1800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-
-    // 4. Panel Dialog Teks Narasi (Parchment Card)
-    const boxX = Math.round(width * 0.65);
-    const boxY = Math.round(height * 0.50);
-    const boxW = Phaser.Math.Clamp(Math.round(width * 0.52), 380, 640);
-    const boxH = Phaser.Math.Clamp(Math.round(height * 0.52), 220, 330);
-
-    const dialogBox = this.add.rectangle(boxX, boxY, boxW, boxH, 0x090d16, 0.92)
-      .setStrokeStyle(1.5, 0x334155)
-      .setDepth(15)
-      .setInteractive({ useHandCursor: true });
-
-    // Efek garis hiasan sudut emas
-    const cornerBorder = this.add.graphics().setDepth(16);
-    cornerBorder.lineStyle(1.5, 0xf59e0b, 0.8);
-    // Pojok kiri atas
-    cornerBorder.strokeLineShape(new Phaser.Geom.Line(boxX - boxW/2 + 8, boxY - boxH/2 + 8, boxX - boxW/2 + 28, boxY - boxH/2 + 8));
-    cornerBorder.strokeLineShape(new Phaser.Geom.Line(boxX - boxW/2 + 8, boxY - boxH/2 + 8, boxX - boxW/2 + 8, boxY - boxH/2 + 28));
-    // Pojok kanan bawah
-    cornerBorder.strokeLineShape(new Phaser.Geom.Line(boxX + boxW/2 - 8, boxY + boxH/2 - 8, boxX + boxW/2 - 28, boxY + boxH/2 - 8));
-    cornerBorder.strokeLineShape(new Phaser.Geom.Line(boxX + boxW/2 - 8, boxY + boxH/2 - 8, boxX + boxW/2 - 8, boxY + boxH/2 - 28));
-
-    // Indikator Halaman (Slide Dots)
-    this.dotsText = this.add.text(boxX, boxY - boxH / 2 + 22, '●  ○  ○', {
-      fontSize: '13px',
-      color: '#f59e0b',
-      fontFamily: 'monospace'
-    }).setOrigin(0.5).setDepth(17);
-
-    // Teks Narasi Typewriter
-    this.narrativeText = this.add.text(boxX - boxW / 2 + 30, boxY - boxH / 2 + 45, '', {
-      fontSize: '17px',
-      color: '#e2e8f0',
-      lineSpacing: 4,
-      fontFamily: 'sans-serif',
-      wordWrap: { width: boxW - 60 }
-    }).setDepth(17);
-
-    // Petunjuk klik untuk mempercepat
-    this.promptHint = this.add.text(boxX, boxY + boxH / 2 - 20, 'Ketuk kotak cerita atau tekan Spasi untuk lanjut ▶', {
-      fontSize: '11px',
-      color: '#94a3b8',
-      fontFamily: 'sans-serif'
-    }).setOrigin(0.5).setDepth(17);
-
-    if(!prefs.steady)this.tweens.add({
-      targets: this.promptHint,
-      alpha: { from: 0.4, to: 0.9 },
-      duration: 700,
-      yoyo: true,
-      repeat: -1
-    });
-
-    // Klik dialog box untuk lanjut / selesaikan teks
-    dialogBox.on('pointerdown', () => {
-      this.handleAdvance();
-    });
-
-    // 5. Tombol Navigasi Bawah: "LANJUT" & "LEWATI CERITA"
-    const btnY = height - 68;
-
-    this.createStoryButton(width - 120, btnY, '▶  LANJUT', '#22c55e', 140, () => {
-      this.handleAdvance();
-    });
-
-    this.createStoryButton(120, btnY, 'LEWATI CERITA', '#94a3b8', 160, () => {
-      this.skipStory();
-    });
-
-    // Kontrol Keyboard (Space & Enter)
-    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
-
-    // Jalankan Slide Pertama
-    this.displaySlide(0);
+  show(i){
+    this.index=i;
+    const [time,place,name,lines]=story[i];
+    this.shot.setTexture(story[i][4],story[i][5]).setDisplaySize(960,316);
+    this.stamp.setText(time+'    /    '+place.toUpperCase());
+    this.heading.setText(name);
+    this.copy.setText(lines).setScale(1);
+    this.copy.setScale(Math.min(1,874/this.copy.width,57/this.copy.height));
+    this.pages.setText('PROLOG     '+(i+1)+' / '+story.length);
+    this.ticks.clear();
+    for(let j=0;j<story.length;j++)this.ticks.fillStyle(j<=i?0x9e422a:0xcaba91).fillRoundedRect(791+j*26,364,22,4,2);
+    this.prev.setText(i?'‹   Sebelumnya':'‹   Menu utama');
+    this.next.setText(i===story.length-1?(this.replay?'Kembali ke menu':'Cari Naya   →'):'Lanjut   →');
+    this.skip.setText(i===story.length-1?(this.replay?'Dari awal':'Ulangi prolog'):(this.replay?'Tutup prolog':'Lewati cerita'));
   }
-
-  update() {
-    if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyEnter)) {
-      this.handleAdvance();
-    }
+  key(e){
+    if(this.locked||e.repeat)return;
+    if(['Enter','Space','ArrowRight'].includes(e.code))this.turn(1);
+    else if(e.code==='ArrowLeft')this.turn(-1);
+    else if(e.code==='Escape')this.finish(true);
   }
-
-  displaySlide(index) {
-    if (index >= this.slides.length) {
-      this.finishStory();
-      return;
-    }
-
-    this.currentSlideIndex = index;
-    const slide = this.slides[index];
-
-    // Ganti latar belakang dengan transisi halus
-    if (this.textures.exists(slide.bgKey)) {
-      this.bg.setTexture(slide.bgKey);
-    }
-
-    // Ganti aktor / fokus visual
-    if (this.textures.exists(slide.actorKey)) {
-      this.actorSprite.setTexture(slide.actorKey);
-      this.actorSprite.setPosition(slide.actorX, slide.actorY);
-      this.actorSprite.setScale(slide.actorScale);
-    }
-
-    // Perbarui header bab
-    frameShot(this,index);
-    this.headerText.setText(slide.chapter);
-
-    // Perbarui titik indikator
-    const dots = ['○', '○', '○'];
-    dots[index] = '●';
-    this.dotsText.setText(dots.join('   '));
-
-    // Mulai pengetikan narasi
-    this.startTypewriter(slide.text);
+  turn(n){
+    if(this.locked)return;
+    if(this.index+n<0)return this.finish(true);
+    if(this.index+n>=story.length)return this.finish();
+    AudioManager.playButtonClick();this.show(this.index+n);
   }
-
-  startTypewriter(text) {
-    if (this.typewriterTimer) {
-      this.typewriterTimer.remove();
-    }
-
-    this.fullText = text;
-    this.displayedText = '';
-    this.narrativeText.setText('');
-    this.isTyping = true;
-
-    let charIdx = 0;
-    this.typewriterTimer = this.time.addEvent({
-      delay: 24,
-      repeat: text.length - 1,
-      callback: () => {
-        charIdx++;
-        this.displayedText = text.substring(0, charIdx);
-        this.narrativeText.setText(this.displayedText);
-
-        if (charIdx >= text.length) {
-          this.isTyping = false;
-        }
-      }
-    });
-  }
-
-  handleAdvance() {
+  finish(menu=false){
+    if(this.locked)return;
+    this.locked=true;
     AudioManager.playButtonClick();
-
-    if (this.isTyping) {
-      // Jika sedang mengetik, langsung selesaikan teks utuh
-      if (this.typewriterTimer) {
-        this.typewriterTimer.remove();
-      }
-      this.isTyping = false;
-      this.narrativeText.setText(this.fullText);
-    } else {
-      // Jika teks sudah selesai, berpindah ke slide berikutnya
-      this.cameras.main.fade(200, 0, 0, 0);
-      this.time.delayedCall(220, () => {
-        this.cameras.main.fadeIn(200, 0, 0, 0);
-        this.displaySlide(this.currentSlideIndex + 1);
-      });
-    }
-  }
-
-  skipStory() {
-    AudioManager.playButtonClick();
-    this.finishStory();
-  }
-
-  finishStory() {
-    this.cameras.main.fade(320, 0, 0, 0);
-    this.time.delayedCall(340, () => {
-      // Alur: Story Telling -> Petunjuk Singkat sebelum Level 1
-      this.scene.start('InstructionsScene', {
-        mode: 'briefing',
-        returnTo: 'TitleScene'
-      });
-    });
-  }
-
-  createStoryButton(x, y, text, accentColor, width, callback) {
-    const container = this.add.container(x, y).setDepth(30);
-
-    const bg = this.add.rectangle(0, 0, width, 38, 0x090d16, 0.92)
-      .setStrokeStyle(1.5, 0x334155);
-
-    const label = this.add.text(0, 0, text, {
-      fontSize: '12px',
-      color: '#f8fafc',
-      fontStyle: 'bold',
-      fontFamily: 'sans-serif'
-    }).setOrigin(0.5);
-
-    container.add([bg, label]);
-    container.setSize(width, 38);
-    container.setInteractive({ useHandCursor: true });
-
-    container.on('pointerover', () => {
-      bg.setFillStyle(0x1e293b, 0.96);
-      bg.setStrokeStyle(1.5, Phaser.Display.Color.HexStringToColor(accentColor).color);
-      label.setColor(accentColor);
-    });
-
-    container.on('pointerout', () => {
-      bg.setFillStyle(0x090d16, 0.92);
-      bg.setStrokeStyle(1.5, 0x334155);
-      label.setColor('#f8fafc');
-    });
-
-    container.on('pointerdown', callback);
-
-    return container;
+    if(menu||this.replay)this.scene.start('TitleScene');
+    else this.scene.start('GameScene',{level:1,score:0,mode:'campaign'});
   }
 }
-

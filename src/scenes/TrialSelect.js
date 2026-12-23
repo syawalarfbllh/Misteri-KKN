@@ -1,10 +1,10 @@
-import Phaser from 'phaser';
-import {IDS,BOOK} from '../encounters/Trials.js';
-import {Effigy} from '../encounters/Effigy.js';
-import {backdrop,button,label,mint,gold} from '../encounters/Arena.js';
-import AudioManager from '../utils/AudioManager.js';
-import DifficultyManager from '../utils/DifficultyManager.js';
-import {isTouch} from '../ui/MobileShell.js';
+import Phaser from "../../vendor/phaser-adapter.js";
+import {IDS,BOOK} from "../encounters/Trials.js";
+import {Effigy} from "../encounters/Effigy.js";
+import {backdrop,button,label,mint,gold} from "../encounters/Arena.js";
+import AudioManager from "../utils/AudioManager.js";
+import DifficultyManager from "../utils/DifficultyManager.js";
+import {isTouch} from "../ui/MobileShell.js";
 
 export default class TrialSelect extends Phaser.Scene{
   constructor(){super('TrialSelect');}

@@ -1,4 +1,4 @@
-import {prefs} from '../ui/Preferences.js';
+import {prefs} from "../ui/Preferences.js";
 
 const mod=(n,d)=>(n%d+d)%d;
 const wave=Math.sin;
@@ -23,17 +23,17 @@ export function frameShot(s,index){
   if(!prefs.steady)s.tweens.add({targets:bg,scale:scale*1.09,x:480+(index%2?-31:31),duration:13500,ease:'Sine.easeOut'});
 }
 export function titleAir(s){
-  const sky=warm(s).setPosition(717,98).setScale(2.6).setDepth(.5).setAlpha(.24);
+  const sky=warm(s).setPosition(886,121).setScale(2.6).setDepth(.5).setAlpha(.24);
   const g=s.add.graphics().setDepth(1.5);
   return (ms,options)=>{
     const t=ms/1000,wind=options.steady?0:t;
-    const scale=Math.max(960/s.bg.width,540/s.bg.height)*(1+.035*(1-Math.cos(wind*.23)));
+    const scale=Math.max(960/s.bg.width,540/s.bg.height)*(1+.008*(1-Math.cos(wind*.23)));
     s.bg.setScale(scale).setPosition((960-s.bg.width*scale)*.69,(540-s.bg.height*scale)/2);
     sky.alpha=options.reduced ? .19:.19+.05*wave(t*.9);
-    if(s.cover)s.cover.lamp.rotation=.05*wave(wind*1.8);
+    if(s.cover?.lamp)s.cover.lamp.rotation=.05*wave(wind*1.8);
     g.clear();
     if(!options.weather)return;
-    for(let i=0;i<48;i++){
+    for(let i=0;i<27;i++){
       const x=392+mod(i*367-wind*(4+i%7),580),y=482-mod(i*71+wind*(3+i%4),338)+5*wave(i+wind);
       g.fillStyle(0xffcc73,.095).fillCircle(x,y,3+i%3);
       g.fillStyle(0xffeaac,.75).fillRect(x-1,y-1,i%2+1,2);
@@ -77,11 +77,13 @@ export class Atmosphere {
       s.soundscape?.foot(p.motionState==='sprint');
       if(prefs.weather)this.dust.push({x:p.x-7*p.controller.facing,y:p.body.bottom,d:p.controller.facing,t});
     }
-    if(this.tick>0&&this.weather===prefs.weather)return;
-    this.weather=prefs.weather;this.tick=32;
+    const lightMode=s.game.picture?.light;
+    if(this.tick>0&&this.weather===prefs.weather&&this.lightMode===lightMode)return;
+    this.lightMode=lightMode;
+    this.weather=prefs.weather;this.tick=lightMode?50:32;
     const sky=this.sky.clear(),fore=this.front.clear(),wake=this.wake.clear();
     const drift=prefs.steady?0:t;
-    this.mist.forEach((m,i)=>m.setVisible(prefs.weather)
+    this.mist.forEach((m,i)=>m.setVisible(prefs.weather&&(!lightMode||i===0||i===2))
       .setPosition(mod(i*263+drift*(7+i)-cx*(i%2 ? .23:.39),1510)-270,221+35*(i%4)+wave(i+drift*.34)*14)
       .setAlpha(this.rain ? .22:.13));
     if(!prefs.weather){this.dust=[];return;}
@@ -92,7 +94,7 @@ export class Atmosphere {
         .fillRect(a.x-a.d*(f*17+i*2),a.y-2-(3+3*i)*wave(f*3),3,2);
     }
     // The high-contrast navigable edge is never painted over by weather.
-    for(let i=0;i<(this.rain?85:43);i++){
+    for(let i=0;i<(lightMode?(this.rain?28:13):(this.rain?85:43));i++){
       const x=mod(i*311.4-drift*(this.rain?88:9+i%6)-cx*(.3+(i%3)*.13),998)-14;
       if(this.rain){
         const y=mod(i*83+drift*(278+13*(i%5)),460)-20;
@@ -100,11 +102,12 @@ export class Atmosphere {
       }else{
         const y=396-mod(i*97.7+drift*(6+i%8),300)+wave(i+drift)*6;
         const col=this.pale?0x88fff1:0xffdc74;
-        sky.fillStyle(col,.13).fillCircle(x,y,4).fillStyle(col,.78).fillRect(x,y,2,2);
+        if(!lightMode)sky.fillStyle(col,.07).fillRect(x-3,y-2,8,6).fillRect(x-2,y-3,6,8);
+        sky.fillStyle(col,.78).fillRect(x,y,2,2);
       }
     }
     // Close parallax layer stays within the bottom 45 px.
-    for(let i=0;i<36;i++){
+    for(let i=0;i<36;i+=lightMode?3:1){
       const x=mod(i*113.5-cx*1.13,1060)-50,y=546-i%5;
       const h=12+33*(.5+.5*wave(i*23)),wind=5*wave(drift*1.4+i);
       fore.fillStyle(i%2?0x050e18:0x0a1920,.8);

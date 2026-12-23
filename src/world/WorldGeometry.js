@@ -1,5 +1,5 @@
-import { terrain,framing } from './Geometry.js';
-import { installLandscape } from './Landscape.js';
+import { terrain,framing } from "./Geometry.js";
+import { installLandscape } from "./Landscape.js";
 
 export function createBackground(scene) {
   const key=scene.levelConfig.bgKey;
@@ -35,4 +35,37 @@ export function createGoal(scene){
   scene.physics.add.existing(scene.poskoGoalZone,true);
   scene.add.text(x,y-119,'POSKO KKN',{fontFamily:'Georgia,serif',fontSize:'13px',color:'#ffe1a0',
     backgroundColor:'#151523',padding:{x:10,y:4}}).setOrigin(.5).setDepth(4);
+}
+
+// Phaser's camera manager filters by render flags, even for objects far away.
+// Clip the draw list after camera.preRender without touching visibility, bodies,
+// tween state or the lists used by input and collision detection.
+export function trimDrawList(scene) {
+  const manager=scene.cameras,previous=manager.getVisibleChildren;
+  manager.getVisibleChildren=function(objects,camera){
+    if(camera!==manager.main||camera.rotation||camera.disableCull)return previous.call(this,objects,camera);
+    const v=camera.worldView,left=v.x-32,right=v.right+32;
+    const list=[];
+    for(const o of objects){
+      if(!o.willRender(camera))continue;
+      if(o.drawRange){
+        if(o.drawRange[0]>right||o.drawRange[1]<left)continue;
+      }else if(o.scrollFactorX===1&&!o.parentContainer){
+        // Only reliably bounded objects. Other Graphics can draw at arbitrary
+        // coordinates, while containers may include fixed overlays.
+        switch(o.type){
+          case 'Sprite':case 'Image':case 'Rectangle':case 'Text':case 'Ellipse':case 'Arc':{
+            if(!o.rotation&&o.scaleX>=0){
+              const l=o.x-o.displayOriginX*o.scaleX;
+              if(l>right||l+o.width*o.scaleX<left)continue;
+            }
+            break;
+          }
+        }
+      }
+      list.push(o);
+    }
+    return list;
+  };
+  scene.events.once('shutdown',()=>{manager.getVisibleChildren=previous;});
 }

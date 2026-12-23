@@ -1,13 +1,13 @@
-import {groundAt} from './Geometry.js';
+import {groundAt} from "./Geometry.js";
 
 export const ROOMS={
-  1:{x:3000,name:'Lumbung Terkunci',symbols:[0,1,2],sequence:[0,2,1],
+  1:{x:3492,name:'Lumbung Terkunci',symbols:[0,1,2],sequence:[0,2,1],
     reward:'Di balik jam ada foto regu KKN lama. Satu dari lima wajahnya memudar.',
     boards:[[228,314,144],[440,236,144],[713,314,164]],ladders:[[0,-1],[2,1]]},
-  2:{x:3294,name:'Paviliun Akar',symbols:[2,0,1],sequence:[1,0,2],
+  2:{x:3854,name:'Paviliun Akar',symbols:[2,0,1],sequence:[1,0,2],
     reward:'Gulungan pita membelit akar. Setiap potongan mengulang satu nama.',
     boards:[[220,310,130],[461,310,140],[651,230,146]],ladders:[[0,-1],[1,-1]]},
-  3:{x:3194,name:'Ruang Gema',symbols:[1,2,0],sequence:[2,1,0],
+  3:{x:3754,name:'Ruang Gema',symbols:[1,2,0],sequence:[2,1,0],
     reward:'Di dalam ruang itu, suaramu hanya memantul saat kamu menyebut satu nama.',
     boards:[[240,310,144],[440,232,132],[648,310,150]],ladders:[[0,-1],[2,1]]}
 };

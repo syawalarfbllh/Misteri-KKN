@@ -1,5 +1,5 @@
-import AudioManager from './AudioManager.js';
-import {prefs} from '../ui/Preferences.js';
+import AudioManager from "./AudioManager.js";
+import {prefs} from "../ui/Preferences.js";
 
 // Separate session gain from the user's persistent music volume.
 export function tensionMix(pressure,pursuers,safe){
